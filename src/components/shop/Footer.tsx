@@ -1,0 +1,18 @@
+import { Link } from "@tanstack/react-router";
+import { useStore } from "@/lib/store";
+import { Logo } from "./Logo";
+
+export function Footer() {
+  const s = useStore((x) => x.settings);
+  const roots = useStore((x) => x.categories).filter((c) => !c.parentId).slice(0, 7);
+  return (
+    <footer className="mt-16 border-t bg-muted pb-20 md:pb-0">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div className="space-y-3"><Logo /><p className="text-sm text-muted-foreground">Everything you need. Оформите заказ — мы позвоним для подтверждения. Оплата при получении.</p></div>
+        <div><h3 className="mb-3 font-bold">Категории</h3><ul className="space-y-1.5 text-sm text-muted-foreground">{roots.map((c) => <li key={c.id}><Link to="/category/$slug" params={{ slug: c.slug }} className="hover:text-primary">{c.name}</Link></li>)}</ul></div>
+        <div><h3 className="mb-3 font-bold">Контакты</h3><ul className="space-y-1.5 text-sm text-muted-foreground"><li>{s.phone}</li><li>{s.address}</li><li>{s.workingHours}</li></ul></div>
+      </div>
+      <div className="border-t py-4 text-center text-xs text-muted-foreground">© 2026 {s.storeName}</div>
+    </footer>
+  );
+}

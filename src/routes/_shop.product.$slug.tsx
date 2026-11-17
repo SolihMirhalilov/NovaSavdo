@@ -1,0 +1,87 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Heart, Minus, Plus, ShieldCheck, Truck } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ProductRail } from "@/components/shop/ProductCard";
+import { discountPercent, formatUZS } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import { seedProducts } from "@/lib/seed";
+import { cartService, favoritesService } from "@/lib/services";
+import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_shop/product/$slug")({
+  head: ({ params }) => {
+    const p = seedProducts.find((x) => x.slug === params.slug);
+    const title = p ? `${p.name} — Nova Savdo` : "Товар — Nova Savdo";
+    const desc = p ? `${p.name}, ${p.brand}. Цена ${formatUZS(p.price)}. Заказ с доставкой по Узбекистану.` : "Товар в Nova Savdo";
+    return { meta: [
+      { title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc },
+      { property: "og:type", content: "product" }, { name: "twitter:card", content: "summary_large_image" },
+      ...(p ? [{ property: "og:image", content: p.images[0] }, { name: "twitter:image", content: p.images[0] }] : []),
+    ] };
+  },
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const { slug } = Route.useParams();
+  const t = useT();
+  const products = useStore((s) => s.products);
+  const categories = useStore((s) => s.categories);
+  const favorites = useStore((s) => s.favorites);
+  const p = products.find((x) => x.slug === slug);
+  const [img, setImg] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [size, setSize] = useState<string | undefined>(p?.variants.sizes[0]);
+  const [color, setColor] = useState<string | undefined>(p?.variants.colors[0]);
+  if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">Товар не найден</h1><Link to="/catalog" className="mt-4 inline-block text-primary">В каталог</Link></div>;
+  const cat = categories.find((c) => c.id === p.categoryId);
+  const d = discountPercent(p.price, p.oldPrice);
+  const fav = favorites.includes(p.id);
+  const similar = products.filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.categoryId === cat?.parentId || categories.find((c) => c.id === x.categoryId)?.parentId === (cat?.parentId ?? cat?.id))).slice(0, 10);
+
+  return (
+    <div className="space-y-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row">
+          <div className="flex gap-2 sm:flex-col">
+            {p.images.map((src, i) => <button key={src} onClick={() => setImg(i)} className={cn("h-16 w-16 overflow-hidden rounded-lg border-2", i === img ? "border-primary" : "border-transparent")}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
+          </div>
+          <div className="relative flex-1 overflow-hidden rounded-3xl bg-muted"><img src={p.images[img]} alt={p.name} className="aspect-square w-full object-cover" />{d > 0 && <span className="absolute left-4 top-4 rounded-lg bg-sale px-3 py-1 font-bold text-sale-foreground">−{d}%</span>}</div>
+        </div>
+        <div className="space-y-5">
+          <div>
+            {cat && <Link to="/category/$slug" params={{ slug: cat.slug }} className="text-sm text-primary">{cat.name}</Link>}
+            <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{p.name}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Бренд: <b className="text-foreground">{p.brand}</b> · Арт. {p.sku} · Штрихкод {p.barcode}</p>
+          </div>
+          <div className="flex items-baseline gap-3"><span className="text-3xl font-extrabold">{formatUZS(p.price)}</span>{p.oldPrice && <span className="text-lg text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}</div>
+          {p.variants.colors.length > 0 && <Opt title={`Цвет: ${color ?? ""}`} values={p.variants.colors} value={color} onChange={setColor} />}
+          {p.variants.sizes.length > 0 && <Opt title="Размер" values={p.variants.sizes} value={size} onChange={setSize} />}
+          <p className={cn("text-sm font-semibold", p.stock > 0 ? "text-teal" : "text-sale")}>{p.stock > 0 ? `${t("inStock")}: ${p.stock} шт.` : t("outOfStock")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center rounded-xl border">
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3" aria-label="Меньше"><Minus className="h-4 w-4" /></button>
+              <span className="w-10 text-center font-bold tabular-nums">{qty}</span>
+              <button onClick={() => setQty((q) => Math.min(p.stock, q + 1))} className="p-3" aria-label="Больше"><Plus className="h-4 w-4" /></button>
+            </div>
+            <button disabled={p.stock <= 0} onClick={() => { cartService.add({ productId: p.id, quantity: qty, size, color }); toast.success("Товар добавлен в корзину"); }} className="flex-1 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
+            <button onClick={() => favoritesService.toggle(p.id)} className="rounded-xl border p-3" aria-label="Избранное"><Heart className={cn("h-5 w-5", fav && "fill-sale text-sale")} /></button>
+          </div>
+          <div className="grid gap-2 rounded-2xl bg-muted p-4 text-sm">
+            <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" />Доставка по Ташкенту и регионам</span>
+            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />Оплата при получении — менеджер позвонит для подтверждения</span>
+          </div>
+          <div><h2 className="mb-2 font-bold">Описание</h2><p className="text-sm leading-relaxed text-muted-foreground">{p.description}</p></div>
+          <div><h2 className="mb-2 font-bold">Характеристики</h2><dl className="divide-y rounded-xl border text-sm">{Object.entries(p.specs).map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}</dl></div>
+        </div>
+      </div>
+      <ProductRail title={t("similar")} products={similar} />
+    </div>
+  );
+}
+
+function Opt({ title, values, value, onChange }: { title: string; values: string[]; value?: string; onChange: (v: string) => void }) {
+  return <div><p className="mb-2 text-sm font-semibold">{title}</p><div className="flex flex-wrap gap-2">{values.map((v) => <button key={v} onClick={() => onChange(v)} className={cn("rounded-lg border-2 px-3 py-1.5 text-sm", v === value ? "border-primary text-primary" : "hover:border-primary/40")}>{v}</button>)}</div></div>;
+}

@@ -1,0 +1,51 @@
+import type React from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { OrderSummary } from "@/components/shop/OrderSummary";
+import { cartLines } from "@/lib/cart";
+import { checkoutSchema } from "@/lib/checkout";
+import { meta } from "@/lib/meta";
+import { orderService } from "@/lib/services";
+import { useStore } from "@/lib/store";
+
+export const Route = createFileRoute("/_shop/checkout")({
+  head: () => meta("Оформление заказа", "Оформите заказ в Nova Savdo: только имя и телефон, оплата при получении."),
+  component: Checkout,
+});
+
+function Checkout() {
+  const navigate = useNavigate();
+  const lines = cartLines(useStore((s) => s.cart), useStore((s) => s.products));
+  const profile = useStore((s) => s.profile);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  if (!lines.length) return <div className="py-20 text-center"><h1 className="text-xl font-bold">Корзина пуста</h1><Link to="/catalog" className="mt-3 inline-block text-primary">Перейти в каталог</Link></div>;
+
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const r = checkoutSchema.safeParse(Object.fromEntries(f));
+    if (!r.success) { setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]))); return; }
+    const order = orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined });
+    navigate({ to: "/order-success", search: { n: order.number } });
+  };
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-2xl font-extrabold">Оформление заказа</h1>
+      <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" noValidate>
+        <div className="space-y-4 rounded-2xl border p-5">
+          <Field name="customerName" label="Имя *" defaultValue={profile.name} error={errors.customerName} autoComplete="name" />
+          <Field name="phone" label="Телефон *" type="tel" placeholder="+998 90 123 45 67" defaultValue={profile.phone} error={errors.phone} autoComplete="tel" />
+          <Field name="address" label="Адрес доставки" defaultValue={profile.address} error={errors.address} autoComplete="street-address" />
+          <label className="block space-y-1.5"><span className="text-sm font-semibold">Комментарий</span><textarea name="comment" rows={3} maxLength={500} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary" /></label>
+          <p className="rounded-xl bg-primary/5 p-3 text-sm text-muted-foreground">Онлайн-оплата не нужна. После оформления менеджер позвонит вам, чтобы подтвердить заказ и доставку.</p>
+        </div>
+        <OrderSummary lines={lines}><button type="submit" className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">Подтвердить заказ</button></OrderSummary>
+      </form>
+    </div>
+  );
+}
+
+function Field({ label, error, ...props }: { label: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return <label className="block space-y-1.5"><span className="text-sm font-semibold">{label}</span><input {...props} maxLength={300} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary aria-[invalid=true]:border-destructive" aria-invalid={!!error} />{error && <span className="text-xs text-destructive">{error}</span>}</label>;
+}

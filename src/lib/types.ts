@@ -1,0 +1,136 @@
+export type Locale = "ru" | "uz" | "en";
+export type ID = string;
+
+export interface Category {
+  id: ID;
+  slug: string;
+  name: string;
+  parentId: ID | null;
+  icon: string; // lucide icon name
+  image?: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface ProductVariantOptions {
+  sizes: string[];
+  colors: string[];
+}
+
+export interface Product {
+  id: ID;
+  slug: string;
+  name: string;
+  description: string;
+  sku: string;
+  barcode: string;
+  brand: string;
+  categoryId: ID;
+  price: number;
+  oldPrice?: number;
+  images: string[];
+  stock: number;
+  specs: Record<string, string>;
+  variants: ProductVariantOptions;
+  popularity: number;
+  createdAt: string;
+  isFeatured: boolean;
+  isActive: boolean;
+}
+
+export interface CartItem {
+  productId: ID;
+  quantity: number;
+  size?: string;
+  color?: string;
+}
+
+export type OrderStatus = "new" | "confirmed" | "shipped" | "delivered" | "cancelled";
+
+export interface OrderItem {
+  productId: ID;
+  name: string;
+  price: number;
+  quantity: number;
+  size?: string;
+  color?: string;
+}
+
+export interface Order {
+  id: ID;
+  number: number;
+  customerName: string;
+  phone: string;
+  address?: string;
+  comment?: string;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  createdAt: string;
+}
+
+export type WidgetType =
+  | "hero_banner"
+  | "promo_banner"
+  | "flash_sale"
+  | "discounted"
+  | "popular"
+  | "new_arrivals"
+  | "featured"
+  | "category_grid"
+  | "category_carousel"
+  | "custom_collection"
+  | "countdown"
+  | "info_banner";
+
+export interface HomeWidget {
+  id: ID;
+  type: WidgetType;
+  title: string;
+  subtitle?: string;
+  image?: string;
+  link?: string;
+  endsAt?: string;
+  productIds?: ID[];
+  limit?: number;
+  isEnabled: boolean;
+  sortOrder: number;
+}
+
+export interface Promotion {
+  id: ID;
+  name: string;
+  discountPercent: number;
+  categoryId: ID | null;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+}
+
+export interface StoreSettings {
+  storeName: string;
+  phone: string;
+  address: string;
+  workingHours: string;
+  defaultLocale: Locale;
+}
+
+export interface CustomerProfile {
+  name: string;
+  phone: string;
+  address: string;
+}
+
+export interface StoreState {
+  categories: Category[];
+  products: Product[];
+  orders: Order[];
+  widgets: HomeWidget[];
+  promotions: Promotion[];
+  settings: StoreSettings;
+  cart: CartItem[];
+  favorites: ID[];
+  searchHistory: string[];
+  profile: CustomerProfile;
+  locale: Locale;
+}

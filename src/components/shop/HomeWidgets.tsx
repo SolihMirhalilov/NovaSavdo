@@ -1,0 +1,108 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Info, Timer, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { discountPercent } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import type { HomeWidget, Product } from "@/lib/types";
+import { CategoryIcon } from "./CategoryIcon";
+import { ProductRail } from "./ProductCard";
+
+function useCountdown(endsAt?: string) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (!endsAt || now == null) return null;
+  const ms = Math.max(0, new Date(endsAt).getTime() - now);
+  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+}
+
+function Countdown({ endsAt }: { endsAt?: string }) {
+  const c = useCountdown(endsAt);
+  const cells = c ? [[c.d, "дн"], [c.h, "ч"], [c.m, "мин"], [c.s, "сек"]] : [["–", "дн"], ["–", "ч"], ["–", "мин"], ["–", "сек"]];
+  return <div className="flex gap-2">{cells.map(([v, l]) => <div key={l} className="min-w-14 rounded-xl bg-background/20 px-2 py-1.5 text-center"><div className="text-xl font-extrabold tabular-nums">{String(v).padStart(2, "0")}</div><div className="text-[10px] uppercase">{l}</div></div>)}</div>;
+}
+
+export function selectWidgetProducts(w: HomeWidget, products: Product[]): Product[] {
+  const active = products.filter((p) => p.isActive);
+  const lim = w.limit ?? 10;
+  switch (w.type) {
+    case "discounted": case "flash_sale": return active.filter((p) => discountPercent(p.price, p.oldPrice) > 0).sort((a, b) => discountPercent(b.price, b.oldPrice) - discountPercent(a.price, a.oldPrice)).slice(0, lim);
+    case "popular": return [...active].sort((a, b) => b.popularity - a.popularity).slice(0, lim);
+    case "new_arrivals": return [...active].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, lim);
+    case "featured": return active.filter((p) => p.isFeatured).slice(0, lim);
+    case "custom_collection": return active.filter((p) => w.productIds?.includes(p.id)).slice(0, lim);
+    default: return [];
+  }
+}
+
+export function WidgetView({ w }: { w: HomeWidget }) {
+  const products = useStore((s) => s.products);
+  const categories = useStore((s) => s.categories).filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+
+  switch (w.type) {
+    case "hero_banner":
+      return (
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-brand text-primary-foreground">
+          {w.image && <img src={w.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay" />}
+          <div className="relative grid gap-6 p-6 sm:p-12 md:grid-cols-[1.3fr_1fr] md:items-center">
+            <div className="space-y-4">
+              <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Everything you need</span>
+              <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">{w.title}</h1>
+              {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
+              <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">В каталог <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="hidden grid-cols-2 gap-3 md:grid">
+              {products.filter((p) => p.isFeatured).slice(0, 4).map((p) => <img key={p.id} src={p.images[0]} alt={p.name} className="aspect-square rounded-2xl object-cover shadow-lg" />)}
+            </div>
+          </div>
+        </section>
+      );
+    case "promo_banner":
+      return (
+        <a href={w.link ?? "#"} className="flex items-center justify-between gap-4 rounded-3xl bg-gradient-warm p-6 text-accent-foreground sm:p-8">
+          <div><h2 className="text-xl font-extrabold sm:text-3xl">{w.title}</h2>{w.subtitle && <p className="mt-1 opacity-80">{w.subtitle}</p>}</div>
+          <ArrowRight className="h-8 w-8 shrink-0" />
+        </a>
+      );
+    case "info_banner":
+      return <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-5"><Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h3 className="font-bold">{w.title}</h3>{w.subtitle && <p className="text-sm text-muted-foreground">{w.subtitle}</p>}</div></div>;
+    case "countdown":
+      return (
+        <section className="flex flex-col gap-4 rounded-3xl bg-secondary-foreground p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex items-center gap-3"><Timer className="h-8 w-8 text-accent" /><div><h2 className="text-xl font-extrabold sm:text-2xl">{w.title}</h2>{w.subtitle && <p className="text-sm opacity-80">{w.subtitle}</p>}</div></div>
+          <Countdown endsAt={w.endsAt} />
+        </section>
+      );
+    case "category_grid":
+      return (
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold sm:text-2xl">{w.title}</h2>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            {categories.map((c) => (
+              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="flex flex-col items-center gap-2 rounded-2xl bg-muted p-4 text-center transition hover:bg-primary/10">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-background text-primary"><CategoryIcon name={c.icon} className="h-6 w-6" /></span>
+                <span className="text-xs font-semibold leading-tight sm:text-sm">{c.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      );
+    case "category_carousel":
+      return (
+        <section className="space-y-3"><h2 className="text-xl font-extrabold">{w.title}</h2>
+          <div className="flex gap-2 overflow-x-auto scrollbar-none">{categories.map((c) => <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:border-primary hover:text-primary"><CategoryIcon name={c.icon} className="h-4 w-4" />{c.name}</Link>)}</div>
+        </section>
+      );
+    case "flash_sale":
+      return (
+        <div className="space-y-3 rounded-3xl bg-sale/5 p-4 sm:p-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <span className="flex items-center gap-2 text-sale"><Zap className="h-5 w-5 fill-current" /><span className="text-sm font-bold uppercase">Flash sale</span></span>
+            <div className="text-sale"><Countdown endsAt={w.endsAt} /></div>
+          </div>
+          <ProductRail title={w.title} products={selectWidgetProducts(w, products)} link="/search?sort=price_asc" />
+        </div>
+      );
+    default:
+      return <ProductRail title={w.title} products={selectWidgetProducts(w, products)} link={w.type === "new_arrivals" ? "/search?sort=newest" : w.type === "popular" ? "/search?sort=popular" : "/search"} />;
+  }
+}

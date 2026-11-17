@@ -1,0 +1,74 @@
+import type React from "react";
+import { Link } from "@tanstack/react-router";
+import { Heart, LayoutGrid, MapPin, Phone, ShoppingCart, User } from "lucide-react";
+import { useState } from "react";
+import { useT } from "@/lib/i18n";
+import { profileService } from "@/lib/services";
+import { useStore } from "@/lib/store";
+import type { Locale } from "@/lib/types";
+import { CategoryIcon } from "./CategoryIcon";
+import { Logo } from "./Logo";
+import { SearchBox } from "./SearchBox";
+
+export function Header() {
+  const t = useT();
+  const cartCount = useStore((s) => s.cart.reduce((a, c) => a + c.quantity, 0));
+  const favCount = useStore((s) => s.favorites.length);
+  const settings = useStore((s) => s.settings);
+  const locale = useStore((s) => s.locale);
+  const roots = useStore((s) => s.categories).filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+  const [menu, setMenu] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+      <div className="hidden bg-secondary text-xs text-secondary-foreground md:block">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4">
+          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{settings.address}</span>
+          <div className="flex items-center gap-4">
+            <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>
+            <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold" aria-label="Язык">
+              <option value="ru">RU</option><option value="uz">UZ</option><option value="en">EN</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 md:flex md:gap-4">
+        <Logo />
+        <div className="flex min-w-0 items-center gap-2 md:flex-1">
+          <button onClick={() => setMenu((v) => !v)} className="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15 md:flex">
+            <LayoutGrid className="h-5 w-5" />{t("catalog")}
+          </button>
+          <SearchBox />
+        </div>
+        <nav className="hidden shrink-0 items-center gap-1 md:flex">
+          <HeaderLink to="/account" icon={<User className="h-5 w-5" />} label={t("account")} />
+          <HeaderLink to="/favorites" icon={<Heart className="h-5 w-5" />} label={t("favorites")} badge={favCount} />
+          <HeaderLink to="/cart" icon={<ShoppingCart className="h-5 w-5" />} label={t("cart")} badge={cartCount} />
+        </nav>
+      </div>
+      <div className="mx-auto hidden max-w-7xl gap-5 overflow-x-auto px-4 pb-2 text-sm text-muted-foreground scrollbar-none md:flex">
+        {roots.map((c) => <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="shrink-0 hover:text-primary">{c.name}</Link>)}
+      </div>
+      {menu && (
+        <div className="absolute inset-x-0 top-full hidden border-b bg-background shadow-xl md:block" onMouseLeave={() => setMenu(false)}>
+          <div className="mx-auto grid max-w-7xl grid-cols-4 gap-2 p-4">
+            {roots.map((c) => (
+              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} onClick={() => setMenu(false)} className="flex items-center gap-3 rounded-lg p-3 hover:bg-muted">
+                <CategoryIcon name={c.icon} className="h-5 w-5 text-primary" /><span className="text-sm font-medium">{c.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function HeaderLink({ to, icon, label, badge }: { to: "/account" | "/favorites" | "/cart"; icon: React.ReactNode; label: string; badge?: number }) {
+  return (
+    <Link to={to} className="relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted" activeProps={{ className: "text-primary" }}>
+      {icon}<span>{label}</span>
+      {!!badge && <span className="absolute left-6 top-0.5 min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-bold text-accent-foreground">{badge}</span>}
+    </Link>
+  );
+}

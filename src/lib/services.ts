@@ -67,7 +67,7 @@ export const adminService = {
       const list = [...s.widgets].sort((a, b) => a.sortOrder - b.sortOrder);
       const i = list.findIndex((w) => w.id === id); const j = i + dir;
       if (j < 0 || j >= list.length) return {};
-      [list[i], list[j]] = [list[j], list[i]];
+      const tmp = list[i]!; list[i] = list[j]!; list[j] = tmp;
       return { widgets: list.map((w, k) => ({ ...w, sortOrder: k + 1 })) };
     });
   },

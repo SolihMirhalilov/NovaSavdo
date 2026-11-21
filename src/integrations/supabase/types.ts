@@ -41,6 +41,9 @@ export type Database = {
       categories: {
         Row: {
           created_at: string
+          description_en: string | null
+          description_ru: string | null
+          description_uz: string | null
           icon: string
           id: string
           image: string | null
@@ -55,6 +58,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          description_en?: string | null
+          description_ru?: string | null
+          description_uz?: string | null
           icon?: string
           id?: string
           image?: string | null
@@ -69,6 +75,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          description_en?: string | null
+          description_ru?: string | null
+          description_uz?: string | null
           icon?: string
           id?: string
           image?: string | null
@@ -136,6 +145,7 @@ export type Database = {
           link: string | null
           product_ids: string[]
           sort_order: number
+          starts_at: string | null
           subtitle_en: string | null
           subtitle_ru: string | null
           subtitle_uz: string | null
@@ -156,6 +166,7 @@ export type Database = {
           link?: string | null
           product_ids?: string[]
           sort_order?: number
+          starts_at?: string | null
           subtitle_en?: string | null
           subtitle_ru?: string | null
           subtitle_uz?: string | null
@@ -176,6 +187,7 @@ export type Database = {
           link?: string | null
           product_ids?: string[]
           sort_order?: number
+          starts_at?: string | null
           subtitle_en?: string | null
           subtitle_ru?: string | null
           subtitle_uz?: string | null
@@ -184,6 +196,39 @@ export type Database = {
           title_uz?: string | null
           type?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      import_history: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_count: number
+          errors: Json
+          file_name: string
+          id: string
+          skipped_count: number
+          updated_count: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_count?: number
+          errors?: Json
+          file_name: string
+          id?: string
+          skipped_count?: number
+          updated_count?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_count?: number
+          errors?: Json
+          file_name?: string
+          id?: string
+          skipped_count?: number
+          updated_count?: number
         }
         Relationships: []
       }
@@ -208,6 +253,47 @@ export type Database = {
             foreignKeyName: "inventory_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_movements: {
+        Row: {
+          change: number
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          product_id: string
+          quantity_after: number
+          reason: string
+        }
+        Insert: {
+          change: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          product_id: string
+          quantity_after: number
+          reason?: string
+        }
+        Update: {
+          change?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          product_id?: string
+          quantity_after?: number
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
@@ -269,6 +355,7 @@ export type Database = {
           customer_id: string | null
           customer_name: string
           id: string
+          internal_note: string | null
           number: number
           phone: string
           status: Database["public"]["Enums"]["order_status"]
@@ -283,6 +370,7 @@ export type Database = {
           customer_id?: string | null
           customer_name: string
           id?: string
+          internal_note?: string | null
           number?: number
           phone: string
           status?: Database["public"]["Enums"]["order_status"]
@@ -297,6 +385,7 @@ export type Database = {
           customer_id?: string | null
           customer_name?: string
           id?: string
+          internal_note?: string | null
           number?: number
           phone?: string
           status?: Database["public"]["Enums"]["order_status"]
@@ -534,6 +623,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          product_ids: string[]
           starts_at: string
         }
         Insert: {
@@ -544,6 +634,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          product_ids?: string[]
           starts_at: string
         }
         Update: {
@@ -554,6 +645,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          product_ids?: string[]
           starts_at?: string
         }
         Relationships: [
@@ -590,28 +682,52 @@ export type Database = {
       store_settings: {
         Row: {
           address: string
+          currency: string
           default_locale: string
+          delivery_info: string | null
+          email: string | null
           id: number
+          instagram: string | null
+          languages: string[]
+          logo: string | null
           phone: string
+          return_policy: string | null
           store_name: string
+          telegram: string | null
           updated_at: string
           working_hours: string
         }
         Insert: {
           address: string
+          currency?: string
           default_locale?: string
+          delivery_info?: string | null
+          email?: string | null
           id: number
+          instagram?: string | null
+          languages?: string[]
+          logo?: string | null
           phone: string
+          return_policy?: string | null
           store_name: string
+          telegram?: string | null
           updated_at?: string
           working_hours: string
         }
         Update: {
           address?: string
+          currency?: string
           default_locale?: string
+          delivery_info?: string | null
+          email?: string | null
           id?: number
+          instagram?: string | null
+          languages?: string[]
+          logo?: string | null
           phone?: string
+          return_policy?: string | null
           store_name?: string
+          telegram?: string | null
           updated_at?: string
           working_hours?: string
         }
@@ -640,6 +756,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_stock: {
+        Args: {
+          _delta: number
+          _note: string
+          _product: string
+          _reason: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -660,8 +785,22 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "customer"
-      order_status: "new" | "confirmed" | "shipped" | "delivered" | "cancelled"
+      app_role:
+        | "admin"
+        | "customer"
+        | "owner"
+        | "product_manager"
+        | "order_manager"
+        | "inventory_manager"
+      order_status:
+        | "new"
+        | "pending"
+        | "confirmed"
+        | "processing"
+        | "ready"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -789,8 +928,24 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "customer"],
-      order_status: ["new", "confirmed", "shipped", "delivered", "cancelled"],
+      app_role: [
+        "admin",
+        "customer",
+        "owner",
+        "product_manager",
+        "order_manager",
+        "inventory_manager",
+      ],
+      order_status: [
+        "new",
+        "pending",
+        "confirmed",
+        "processing",
+        "ready",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ],
     },
   },
 } as const

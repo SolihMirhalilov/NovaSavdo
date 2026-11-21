@@ -8,6 +8,13 @@
       "when": 1795096680795,
       "tag": "0000_nova_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795282430520,
+      "tag": "0001_admin_phase3",
+      "breakpoints": true
     }
   ]
 }

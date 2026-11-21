@@ -1,6 +1,7 @@
 import type React from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { OrderSummary } from "@/components/shop/OrderSummary";
 import { cartLines } from "@/lib/cart";
 import { checkoutSchema } from "@/lib/checkout";
@@ -18,15 +19,22 @@ function Checkout() {
   const lines = cartLines(useStore((s) => s.cart), useStore((s) => s.products));
   const profile = useStore((s) => s.profile);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
   if (!lines.length) return <div className="py-20 text-center"><h1 className="text-xl font-bold">Корзина пуста</h1><Link to="/catalog" className="mt-3 inline-block text-primary">Перейти в каталог</Link></div>;
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const r = checkoutSchema.safeParse(Object.fromEntries(f));
     if (!r.success) { setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]))); return; }
-    const order = orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined });
-    navigate({ to: "/order-success", search: { n: order.number } });
+    setErrors({}); setBusy(true);
+    try {
+      const order = await orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined });
+      navigate({ to: "/order-success", search: { n: order.number } });
+    } catch (err) {
+      const m = err instanceof Error ? err.message : "";
+      toast.error(m.includes("out_of_stock") ? "Kechirasiz, ba'zi mahsulotlar omborda yetarli emas" : "Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.");
+    } finally { setBusy(false); }
   };
 
   return (
@@ -40,7 +48,7 @@ function Checkout() {
           <label className="block space-y-1.5"><span className="text-sm font-semibold">Комментарий</span><textarea name="comment" rows={3} maxLength={500} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary" /></label>
           <p className="rounded-xl bg-primary/5 p-3 text-sm text-muted-foreground">Онлайн-оплата не нужна. После оформления менеджер позвонит вам, чтобы подтвердить заказ и доставку.</p>
         </div>
-        <OrderSummary lines={lines}><button type="submit" className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">Подтвердить заказ</button></OrderSummary>
+        <OrderSummary lines={lines}><button type="submit" disabled={busy} className="w-full disabled:opacity-60 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">Подтвердить заказ</button></OrderSummary>
       </form>
     </div>
   );

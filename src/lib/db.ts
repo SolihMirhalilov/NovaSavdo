@@ -1,0 +1,54 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Category, HomeWidget, Product, StoreSettings, Locale } from "./types";
+
+/** Loads the public catalog from the database and maps rows to the app's types. */
+export async function fetchCatalog(locale: Locale) {
+  const pick = (r: Record<string, unknown>, base: string) =>
+    (r[`${base}_${locale}`] as string | null) || (r[`${base}_ru`] as string | null) || (r[`${base}_uz`] as string | null) || "";
+  const [cats, prods, widgets, settings] = await Promise.all([
+    supabase.from("categories").select("*").order("sort_order"),
+    supabase.from("products").select("*, brands(name), product_images(url, sort_order), inventory(quantity)").eq("is_active", true),
+    supabase.from("home_widgets").select("*").eq("is_published", true).order("sort_order"),
+    supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+  ]);
+  const err = cats.error || prods.error || widgets.error || settings.error;
+  if (err) throw new Error(err.message);
+
+  const categories: Category[] = (cats.data ?? []).map((c) => ({
+    id: c.id, slug: c.slug, name: pick(c, "name"), parentId: c.parent_id, icon: c.icon, image: c.image ?? undefined,
+    sortOrder: c.sort_order, isActive: c.is_active,
+  }));
+  const products: Product[] = (prods.data ?? []).map((p) => {
+    const imgs = [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url);
+    const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
+    return {
+      id: p.id, slug: p.slug, name: pick(p, "name"), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
+      brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
+      images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
+      variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active,
+    };
+  });
+  const now = Date.now();
+  const homeWidgets: HomeWidget[] = (widgets.data ?? [])
+    .filter((w) => !w.starts_at || new Date(w.starts_at).getTime() <= now)
+    .map((w) => ({
+      id: w.id, type: w.type as HomeWidget["type"], title: pick(w, "title"), subtitle: pick(w, "subtitle") || undefined,
+      image: w.image ?? undefined, link: w.link ?? undefined, endsAt: w.ends_at ?? undefined, productIds: w.product_ids,
+      limit: w.item_limit, isEnabled: w.is_enabled, sortOrder: w.sort_order,
+    }));
+  const s = settings.data;
+  const storeSettings: StoreSettings | null = s ? { storeName: s.store_name, phone: s.phone, address: s.address, workingHours: s.working_hours, defaultLocale: s.default_locale as Locale } : null;
+  return { categories, products, widgets: homeWidgets, settings: storeSettings };
+}
+
+export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string }[] }) {
+  const { data, error } = await supabase.rpc("place_order", {
+    _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,
+  });
+  if (error) throw new Error(error.message);
+  return data as { id: string; number: number; total: number };
+}
+
+export function logSearch(q: string) {
+  void supabase.rpc("log_search", { _q: q });
+}

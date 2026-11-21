@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ShopRouteImport } from './routes/_shop'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ShopIndexRouteImport } from './routes/_shop.index'
 import { Route as ShopAccountRouteImport } from './routes/_shop.account'
 import { Route as ShopCartRouteImport } from './routes/_shop.cart'
@@ -18,11 +19,17 @@ import { Route as ShopCheckoutRouteImport } from './routes/_shop.checkout'
 import { Route as ShopFavoritesRouteImport } from './routes/_shop.favorites'
 import { Route as ShopOrderSuccessRouteImport } from './routes/_shop.order-success'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/_shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
@@ -65,6 +72,11 @@ const ShopSearchRoute = ShopSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => ShopRoute,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ShopCategorySlugRoute = ShopCategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -78,6 +90,7 @@ const ShopProductSlugRoute = ShopProductSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/account': typeof ShopAccountRoute
   '/cart': typeof ShopCartRoute
   '/catalog': typeof ShopCatalogRoute
@@ -85,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/favorites': typeof ShopFavoritesRoute
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
+  '/admin/': typeof AdminIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
   '/product/$slug': typeof ShopProductSlugRoute
 }
@@ -97,12 +111,14 @@ export interface FileRoutesByTo {
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
   '/': typeof ShopIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
   '/product/$slug': typeof ShopProductSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_shop': typeof ShopRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/_shop/account': typeof ShopAccountRoute
   '/_shop/cart': typeof ShopCartRoute
   '/_shop/catalog': typeof ShopCatalogRoute
@@ -111,6 +127,7 @@ export interface FileRoutesById {
   '/_shop/order-success': typeof ShopOrderSuccessRoute
   '/_shop/search': typeof ShopSearchRoute
   '/_shop/': typeof ShopIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/_shop/category/$slug': typeof ShopCategorySlugRoute
   '/_shop/product/$slug': typeof ShopProductSlugRoute
 }
@@ -118,6 +135,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/account'
     | '/cart'
     | '/catalog'
@@ -125,6 +143,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/order-success'
     | '/search'
+    | '/admin/'
     | '/category/$slug'
     | '/product/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -137,11 +156,13 @@ export interface FileRouteTypes {
     | '/order-success'
     | '/search'
     | '/'
+    | '/admin'
     | '/category/$slug'
     | '/product/$slug'
   id:
     | '__root__'
     | '/_shop'
+    | '/admin'
     | '/_shop/account'
     | '/_shop/cart'
     | '/_shop/catalog'
@@ -150,12 +171,14 @@ export interface FileRouteTypes {
     | '/_shop/order-success'
     | '/_shop/search'
     | '/_shop/'
+    | '/admin/'
     | '/_shop/category/$slug'
     | '/_shop/product/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   ShopRoute: typeof ShopRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -165,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_shop/': {
@@ -223,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopSearchRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_shop/category/$slug': {
       id: '/_shop/category/$slug'
       path: '/category/$slug'
@@ -268,8 +305,19 @@ const ShopRouteChildren: ShopRouteChildren = {
 
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,7 @@
 import { addToCart, setQuantity } from "./cart";
 import { uid } from "./format";
-import { getState, setState } from "./store";
+import { getState, refreshCatalog, setState } from "./store";
+import { logSearch, placeOrder } from "./db";
 import type { CartItem, Category, HomeWidget, Order, Product, Promotion, StoreSettings, CustomerProfile, Locale } from "./types";
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -29,30 +30,28 @@ export const searchService = {
   remember(q: string) {
     const t = q.trim();
     if (!t) return;
+    logSearch(t);
     setState((s) => ({ searchHistory: [t, ...s.searchHistory.filter((x) => x !== t)].slice(0, 8) }));
   },
   clearHistory() { setState(() => ({ searchHistory: [] })); },
 };
 
 export const orderService = {
-  create(input: { customerName: string; phone: string; address?: string; comment?: string }): Order {
+  async create(input: { customerName: string; phone: string; address?: string; comment?: string }): Promise<Order> {
     const s = getState();
     const items = s.cart.flatMap((c) => {
       const p = s.products.find((x) => x.id === c.productId);
       return p ? [{ productId: p.id, name: p.name, price: p.price, quantity: c.quantity, size: c.size, color: c.color }] : [];
     });
-    const order: Order = {
-      id: uid(), number: 1000 + s.orders.length + 1, ...input, items,
-      total: items.reduce((a, i) => a + i.price * i.quantity, 0), status: "new", createdAt: new Date().toISOString(),
-    };
+    const res = await placeOrder({ ...input, items });
+    const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), status: "new", createdAt: new Date().toISOString() };
     setState((st) => ({
       orders: [order, ...st.orders], cart: [],
       profile: { name: input.customerName, phone: input.phone, address: input.address ?? st.profile.address },
-      products: st.products.map((p) => { const it = items.find((i) => i.productId === p.id); return it ? { ...p, stock: Math.max(0, p.stock - it.quantity) } : p; }),
     }));
+    void refreshCatalog();
     return order;
   },
-  setStatus(id: string, status: Order["status"]) { setState((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })); },
 };
 
 export const adminService = {
@@ -80,5 +79,5 @@ export const adminService = {
 
 export const profileService = {
   save(profile: CustomerProfile) { setState(() => ({ profile })); },
-  setLocale(locale: Locale) { setState(() => ({ locale })); },
+  setLocale(locale: Locale) { setState(() => ({ locale })); void refreshCatalog(); },
 };

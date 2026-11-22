@@ -1,5 +1,8 @@
+import { getState } from "./store";
+
+const CURRENCY = { uz: "so'm", ru: "сум", en: "UZS" } as const;
 export function formatUZS(n: number): string {
-  return new Intl.NumberFormat("ru-RU").format(Math.round(n)).replace(/\u00a0/g, " ") + " сум";
+  return new Intl.NumberFormat("ru-RU").format(Math.round(n)).replace(/\u00a0/g, " ") + " " + CURRENCY[getState().locale];
 }
 export function discountPercent(price: number, oldPrice?: number): number {
   if (!oldPrice || oldPrice <= price) return 0;

@@ -42,7 +42,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
   switch (w.type) {
     case "hero_banner":
       return (
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-brand text-primary-foreground">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-brand text-sale-foreground">
           {w.image && <img src={w.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay" />}
           <div className="relative grid gap-6 p-6 sm:p-12 md:grid-cols-[1.3fr_1fr] md:items-center">
             <div className="space-y-4">

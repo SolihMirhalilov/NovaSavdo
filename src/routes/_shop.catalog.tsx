@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { CategoryIcon } from "@/components/shop/CategoryIcon";
 import { meta } from "@/lib/meta";
 import { useStore } from "@/lib/store";
+import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/catalog")({
   head: () => meta("Каталог товаров", "Все категории Nova Savdo: мужские и женские товары, для дома, для детей, аксессуары и развлечения."),
@@ -13,7 +14,7 @@ function Catalog() {
   const roots = cats.filter((c) => !c.parentId).sort((a, b) => a.sortOrder - b.sortOrder);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Каталог</h1>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{tr("Каталог")}</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {roots.map((c) => (
           <div key={c.id} className="rounded-2xl border p-5">

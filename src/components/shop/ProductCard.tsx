@@ -7,6 +7,7 @@ import { cartService, favoritesService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/tr";
 
 export function ProductCard({ product: p }: { product: Product }) {
   const t = useT();
@@ -20,7 +21,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         {d > 0 && <span className="absolute bottom-2 left-2 rounded-md bg-sale px-2 py-0.5 text-xs font-bold text-sale-foreground">−{d}%</span>}
         {out && <span className="absolute inset-x-2 bottom-2 rounded-md bg-background/90 py-1 text-center text-xs font-semibold">{t("outOfStock")}</span>}
       </Link>
-      <button onClick={() => favoritesService.toggle(p.id)} aria-label={fav ? "Убрать из избранного" : "В избранное"} className="absolute right-2 top-2 rounded-full bg-background/80 p-2 backdrop-blur">
+      <button onClick={() => favoritesService.toggle(p.id)} aria-label={fav ? tr("Убрать из избранного") : tr("В избранное")} className="absolute right-2 top-2 rounded-full bg-background/80 p-2 backdrop-blur">
         <Heart className={cn("h-4 w-4", fav ? "fill-sale text-sale" : "text-foreground")} />
       </button>
       <div className="flex flex-1 flex-col gap-1 p-2">
@@ -29,10 +30,10 @@ export function ProductCard({ product: p }: { product: Product }) {
           {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}
         </div>
         <Link to="/product/$slug" params={{ slug: p.slug }} className="line-clamp-2 text-sm leading-snug hover:text-primary">{p.name}</Link>
-        <span className="text-[11px] text-muted-foreground">Арт. {p.sku} · {out ? t("outOfStock") : `${t("inStock")}: ${p.stock}`}</span>
+        <span className="text-[11px] text-muted-foreground">{tr("Арт.")} {p.sku} · {out ? t("outOfStock") : `${t("inStock")}: ${p.stock}`}</span>
         <button
           disabled={out}
-          onClick={() => { cartService.add({ productId: p.id, quantity: 1, size: p.variants.sizes[0], color: p.variants.colors[0] }); toast.success("Товар добавлен в корзину"); }}
+          onClick={() => { cartService.add({ productId: p.id, quantity: 1, size: p.variants.sizes[0], color: p.variants.colors[0] }); toast.success(tr("Товар добавлен в корзину")); }}
           className="mt-auto flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />{t("addToCart")}
@@ -52,7 +53,7 @@ export function ProductRail({ title, products, link }: { title: string; products
     <section className="space-y-3">
       <div className="flex items-end justify-between gap-2">
         <h2 className="text-xl font-extrabold sm:text-2xl">{title}</h2>
-        {link && <a href={link} className="shrink-0 text-sm font-semibold text-primary">Смотреть все</a>}
+        {link && <a href={link} className="shrink-0 text-sm font-semibold text-primary">{tr("Смотреть все")}</a>}
       </div>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-none">
         {products.map((p) => <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[19%]"><ProductCard product={p} /></div>)}

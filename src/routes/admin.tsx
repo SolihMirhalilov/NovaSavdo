@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Btn, Field } from "@/components/admin/ui";
 import { useAdmin } from "@/components/admin/useAdmin";
 import { Logo } from "@/components/shop/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ function AdminLayout() {
           <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Menyu"><Menu className="h-5 w-5" /></button>
           <Link to="/" className="text-sm text-primary">Do'konni ochish →</Link>
           <div className="flex min-w-0 items-center gap-3">
+            <ThemeToggle />
             <span className="truncate text-sm text-muted-foreground">{session.user.email}</span>
             <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label="Chiqish"><LogOut className="h-4 w-4" /></Btn>
           </div>

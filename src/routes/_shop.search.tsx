@@ -3,6 +3,7 @@ import { zodValidator } from "@tanstack/zod-adapter";
 import { Listing } from "@/components/shop/Listing";
 import { meta } from "@/lib/meta";
 import { listingSearchSchema } from "@/lib/searchParams";
+import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/search")({
   validateSearch: zodValidator(listingSearchSchema),
@@ -15,7 +16,7 @@ function SearchPage() {
   const navigate = Route.useNavigate();
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{search.q ? <>Результаты по запросу «{search.q}»</> : "Все товары"}</h1>
+      <h1 className="text-2xl font-extrabold">{search.q ? <>Результаты по запросу «{search.q}»</> : tr("Все товары")}</h1>
       <Listing key={search.q ?? ""} search={search} onChange={(s) => navigate({ to: ".", search: s, replace: true })} />
     </div>
   );

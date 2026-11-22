@@ -6,6 +6,7 @@ import { searchProducts, descendantIds, type SortKey } from "@/lib/search";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ProductGrid } from "./ProductCard";
+import { tr } from "@/lib/tr";
 
 const SORTS: [SortKey, string][] = [["relevance", "По релевантности"], ["popular", "Популярные"], ["price_asc", "Сначала дешевле"], ["price_desc", "Сначала дороже"], ["newest", "Новинки"]];
 
@@ -46,18 +47,18 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
 
   const filters = (
     <div className="space-y-6">
-      <FacetGroup title="Цена, сум">
+      <FacetGroup title={tr("Цена, сум")}>
         <div className="flex gap-2">
-          <input type="number" placeholder="от" defaultValue={search.min} onBlur={(e) => onChange({ ...search, min: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
-          <input type="number" placeholder="до" defaultValue={search.max} onBlur={(e) => onChange({ ...search, max: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          <input type="number" placeholder={tr("от")} defaultValue={search.min} onBlur={(e) => onChange({ ...search, min: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          <input type="number" placeholder={tr("до")} defaultValue={search.max} onBlur={(e) => onChange({ ...search, max: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
       </FacetGroup>
-      <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={!!search.stock} onChange={(e) => onChange({ ...search, stock: e.target.checked || undefined })} className="h-4 w-4 accent-primary" />Только в наличии</label>
-      {facets.cats.length > 1 && <FacetGroup title="Категория">{facets.cats.map((c) => <Check key={c.id} label={c.name} checked={!!search.cat?.includes(c.id)} onChange={() => toggle("cat", c.id)} />)}</FacetGroup>}
-      <FacetGroup title="Бренд">{facets.brands.map((b) => <Check key={b} label={b} checked={!!search.brand?.includes(b)} onChange={() => toggle("brand", b)} />)}</FacetGroup>
-      {facets.sizes.length > 0 && <FacetGroup title="Размер"><div className="flex flex-wrap gap-1.5">{facets.sizes.map((s) => <Chip key={s} label={s} active={!!search.size?.includes(s)} onClick={() => toggle("size", s)} />)}</div></FacetGroup>}
-      {facets.colors.length > 0 && <FacetGroup title="Цвет"><div className="flex flex-wrap gap-1.5">{facets.colors.map((s) => <Chip key={s} label={s} active={!!search.color?.includes(s)} onClick={() => toggle("color", s)} />)}</div></FacetGroup>}
-      <button onClick={() => onChange({ q: search.q })} className="text-sm font-semibold text-primary">Сбросить фильтры</button>
+      <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={!!search.stock} onChange={(e) => onChange({ ...search, stock: e.target.checked || undefined })} className="h-4 w-4 accent-primary" />{tr("Только в наличии")}</label>
+      {facets.cats.length > 1 && <FacetGroup title={tr("Категория")}>{facets.cats.map((c) => <Check key={c.id} label={c.name} checked={!!search.cat?.includes(c.id)} onChange={() => toggle("cat", c.id)} />)}</FacetGroup>}
+      <FacetGroup title={tr("Бренд")}>{facets.brands.map((b) => <Check key={b} label={b} checked={!!search.brand?.includes(b)} onChange={() => toggle("brand", b)} />)}</FacetGroup>
+      {facets.sizes.length > 0 && <FacetGroup title={tr("Размер")}><div className="flex flex-wrap gap-1.5">{facets.sizes.map((s) => <Chip key={s} label={s} active={!!search.size?.includes(s)} onClick={() => toggle("size", s)} />)}</div></FacetGroup>}
+      {facets.colors.length > 0 && <FacetGroup title={tr("Цвет")}><div className="flex flex-wrap gap-1.5">{facets.colors.map((s) => <Chip key={s} label={s} active={!!search.color?.includes(s)} onClick={() => toggle("color", s)} />)}</div></FacetGroup>}
+      <button onClick={() => onChange({ q: search.q })} className="text-sm font-semibold text-primary">{tr("Сбросить фильтры")}</button>
     </div>
   );
 
@@ -66,21 +67,21 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
       <aside className="hidden md:block">{filters}</aside>
       <div className="min-w-0 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted-foreground">Найдено: <b className="text-foreground">{results.length}</b></span>
+          <span className="text-sm text-muted-foreground">{tr("Найдено:")} <b className="text-foreground">{results.length}</b></span>
           <div className="flex gap-2">
-            <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm md:hidden"><SlidersHorizontal className="h-4 w-4" />Фильтры</button>
-            <select value={sort} onChange={(e) => onChange({ ...search, sort: e.target.value })} className="rounded-lg border bg-background px-3 py-2 text-sm" aria-label="Сортировка">
-              {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm md:hidden"><SlidersHorizontal className="h-4 w-4" />{tr("Фильтры")}</button>
+            <select value={sort} onChange={(e) => onChange({ ...search, sort: e.target.value })} className="rounded-lg border bg-background px-3 py-2 text-sm" aria-label={tr("Сортировка")}>
+              {SORTS.map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}
             </select>
           </div>
         </div>
-        {results.length ? <ProductGrid products={results} /> : <div className="rounded-2xl bg-muted p-10 text-center text-muted-foreground">По вашему запросу ничего не найдено. Попробуйте изменить фильтры.</div>}
+        {results.length ? <ProductGrid products={results} /> : <div className="rounded-2xl bg-muted p-10 text-center text-muted-foreground">{tr("По вашему запросу ничего не найдено. Попробуйте изменить фильтры.")}</div>}
       </div>
       {open && (
         <div className="fixed inset-0 z-50 overflow-auto bg-background p-5 md:hidden">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">Фильтры</h2><button onClick={() => setOpen(false)} aria-label="Закрыть"><X /></button></div>
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("Фильтры")}</h2><button onClick={() => setOpen(false)} aria-label={tr("Закрыть")}><X /></button></div>
           {filters}
-          <button onClick={() => setOpen(false)} className="mt-6 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground">Показать {results.length} товаров</button>
+          <button onClick={() => setOpen(false)} className="mt-6 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground">{tr("Показать")} {results.length} {tr("товаров")}</button>
         </div>
       )}
     </div>

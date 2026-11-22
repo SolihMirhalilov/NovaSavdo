@@ -5,6 +5,7 @@ import { Listing } from "@/components/shop/Listing";
 import { listingSearchSchema } from "@/lib/searchParams";
 import { seedCategories } from "@/lib/seed";
 import { useStore } from "@/lib/store";
+import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/category/$slug")({
   validateSearch: zodValidator(listingSearchSchema),
@@ -25,13 +26,13 @@ function CategoryPage() {
   const navigate = Route.useNavigate();
   const categories = useStore((s) => s.categories);
   const cat = categories.find((c) => c.slug === slug);
-  if (!cat) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">Категория не найдена</h1><Link to="/catalog" className="mt-4 inline-block text-primary">В каталог</Link></div>;
+  if (!cat) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Категория не найдена")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   const parent = categories.find((c) => c.id === cat.parentId);
   const subs = categories.filter((c) => c.parentId === cat.id && c.isActive);
   return (
     <div className="space-y-5">
       <nav className="flex items-center gap-1 text-sm text-muted-foreground">
-        <Link to="/">Главная</Link><ChevronRight className="h-3 w-3" /><Link to="/catalog">Каталог</Link>
+        <Link to="/">{tr("Главная")}</Link><ChevronRight className="h-3 w-3" /><Link to="/catalog">{tr("Каталог")}</Link>
         {parent && <><ChevronRight className="h-3 w-3" /><Link to="/category/$slug" params={{ slug: parent.slug }}>{parent.name}</Link></>}
       </nav>
       <h1 className="text-2xl font-extrabold sm:text-3xl">{cat.name}</h1>

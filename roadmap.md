@@ -1,0 +1,6 @@
+# NOVA roadmap
+- [ ] Phase 2: full uz/ru/en translations of the shop (in progress)
+- [ ] Phase 2: light/dark theme switch, saved preference
+- [ ] Phase 2: storage buckets — blocked: workspace disallows public buckets
+- [ ] Phase 3: admin sections (products, categories, orders, customers, inventory, homepage, promotions, import/export, settings)
+- [ ] Phase 4: recently viewed, comparison, typo-tolerant search + analytics, notifications (in-app/email/Telegram), order automation, analytics/reports, CRM, campaigns, stock alerts, performance, SEO (sitemap, structured data), security hardening, testing

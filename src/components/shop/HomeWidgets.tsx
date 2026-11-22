@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import type { HomeWidget, Product } from "@/lib/types";
 import { CategoryIcon } from "./CategoryIcon";
 import { ProductRail } from "./ProductCard";
+import { tr } from "@/lib/tr";
 
 function useCountdown(endsAt?: string) {
   const [now, setNow] = useState<number | null>(null);
@@ -17,7 +18,7 @@ function useCountdown(endsAt?: string) {
 
 function Countdown({ endsAt }: { endsAt?: string }) {
   const c = useCountdown(endsAt);
-  const cells = c ? [[c.d, "дн"], [c.h, "ч"], [c.m, "мин"], [c.s, "сек"]] : [["–", "дн"], ["–", "ч"], ["–", "мин"], ["–", "сек"]];
+  const cells = c ? [[c.d, tr("дн")], [c.h, tr("ч")], [c.m, tr("мин")], [c.s, tr("сек")]] : [["–", tr("дн")], ["–", tr("ч")], ["–", tr("мин")], ["–", tr("сек")]];
   return <div className="flex gap-2">{cells.map(([v, l]) => <div key={l} className="min-w-14 rounded-xl bg-background/20 px-2 py-1.5 text-center"><div className="text-xl font-extrabold tabular-nums">{String(v).padStart(2, "0")}</div><div className="text-[10px] uppercase">{l}</div></div>)}</div>;
 }
 
@@ -48,7 +49,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
               <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Everything you need</span>
               <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">{w.title}</h1>
               {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
-              <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">В каталог <ArrowRight className="h-4 w-4" /></a>
+              <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("В каталог")} <ArrowRight className="h-4 w-4" /></a>
             </div>
             <div className="hidden grid-cols-2 gap-3 md:grid">
               {products.filter((p) => p.isFeatured).slice(0, 4).map((p) => <img key={p.id} src={p.images[0]} alt={p.name} className="aspect-square rounded-2xl object-cover shadow-lg" />)}

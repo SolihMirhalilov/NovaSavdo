@@ -6,9 +6,11 @@ import { useT } from "@/lib/i18n";
 import { profileService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import type { Locale } from "@/lib/types";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { CategoryIcon } from "./CategoryIcon";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
+import { tr } from "@/lib/tr";
 
 export function Header() {
   const t = useT();
@@ -26,14 +28,15 @@ export function Header() {
           <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{settings.address}</span>
           <div className="flex items-center gap-4">
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>
-            <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold" aria-label="Язык">
-              <option value="ru">RU</option><option value="uz">UZ</option><option value="en">EN</option>
+            <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold" aria-label={tr("Язык")}>
+              <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
             </select>
+            <ThemeToggle className="rounded p-1 hover:bg-background/50" />
           </div>
         </div>
       </div>
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 md:flex md:gap-4">
-        <Logo />
+        <div className="flex items-center gap-1"><Logo compact /><div className="flex items-center md:hidden"><ThemeToggle /><select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent text-xs font-semibold" aria-label="Til"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></div></div>
         <div className="flex min-w-0 items-center gap-2 md:flex-1">
           <button onClick={() => setMenu((v) => !v)} className="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15 md:flex">
             <LayoutGrid className="h-5 w-5" />{t("catalog")}

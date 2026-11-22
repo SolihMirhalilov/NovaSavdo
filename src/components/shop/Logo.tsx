@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/nova-logo.jpg.asset.json";
+import { tr } from "@/lib/tr";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Nova Savdo — на главную">
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={tr("Nova Savdo — на главную")}>
       <span className="h-10 w-10 overflow-hidden rounded-xl bg-background">
         <img src={logo.url} alt="" className="h-full w-full scale-[2.1] object-cover object-[50%_38%]" />
       </span>

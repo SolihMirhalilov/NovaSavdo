@@ -25,14 +25,14 @@ function Page() {
       supabase.from("products").select("*, brands(name), product_images(id,url,sort_order), inventory(quantity)").order("created_at", { ascending: false }),
       supabase.from("categories").select("id,name_ru,parent_id").order("sort_order"),
     ]);
-    if (p.error) return setErr(p.error);
+    if (p.error) { setErr(p.error); return; }
     setRows(p.data as unknown as Row[]); setCats(c.data ?? []);
   };
   useEffect(() => { void load(); }, []);
   const del = async (r: Row) => {
     if (!confirm(`"${r.name_ru}" o'chirilsinmi?`)) return;
     const { error } = await supabase.from("products").update({ is_active: false }).eq("id", r.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Mahsulot yashirildi"); void load(); void refreshCatalog();
   };
   const list = (rows ?? []).filter((r) => !q || `${r.name_ru} ${r.sku} ${r.barcode ?? ""}`.toLowerCase().includes(q.toLowerCase()));
@@ -72,7 +72,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
     e.preventDefault();
     const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
     const price = Number(g("price")), old = g("old_price") ? Number(g("old_price")) : null, stock = Math.max(0, Math.floor(Number(g("stock") || 0)));
-    if (!(price > 0)) return toast.error("Narx noto'g'ri");
+    if (!(price > 0)) { toast.error("Narx noto'g'ri"); return; }
     setBusy(true);
     try {
       let brand_id: string | null = null;

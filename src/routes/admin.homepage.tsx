@@ -70,7 +70,7 @@ function Editor({ row, nextOrder, onClose, onSaved }: { row: W | null; nextOrder
     setBusy(true);
     const r = row ? await supabase.from("home_widgets").update(payload).eq("id", row.id) : await supabase.from("home_widgets").insert({ ...payload, sort_order: nextOrder });
     setBusy(false);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) { toast.error(r.error.message); return; }
     toast.success("Saqlandi"); onSaved();
   };
   return (

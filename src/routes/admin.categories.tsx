@@ -22,7 +22,7 @@ function Page() {
     e.preventDefault(); const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
     const p = { name_ru: g("name_ru"), name_uz: g("name_uz") || g("name_ru"), name_en: g("name_en") || g("name_ru"), parent_id: g("parent_id") || null, icon: g("icon") || "Package", sort_order: Number(g("sort_order") || 0), is_active: f.get("is_active") === "on" };
     const r = edit && edit !== "new" ? await supabase.from("categories").update(p).eq("id", edit.id) : await supabase.from("categories").insert({ ...p, slug: slugify(p.name_ru) });
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) { toast.error(r.error.message); return; }
     toast.success("Saqlandi"); setEdit(null); void load(); void refreshCatalog();
   };
   const row = edit && edit !== "new" ? edit : null;

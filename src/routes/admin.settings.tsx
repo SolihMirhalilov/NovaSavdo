@@ -17,7 +17,7 @@ function Page() {
     e.preventDefault();
     const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
     const r = await supabase.from("store_settings").update({ store_name: g("store_name"), phone: g("phone"), address: g("address"), working_hours: g("working_hours"), email: g("email") || null, telegram: g("telegram") || null, instagram: g("instagram") || null, delivery_info: g("delivery_info") || null, return_policy: g("return_policy") || null }).eq("id", 1);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) { toast.error(r.error.message); return; }
     toast.success("Saqlandi"); void refreshCatalog();
   };
   return (

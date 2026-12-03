@@ -1,8 +1,137 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Empty, PageHeader } from "@/components/admin/ui";
+import { Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Area, Btn, Empty, ErrorBox, Field, Loading, Modal, PageHeader, Select, Table, Td, Th, errMsg } from "@/components/admin/ui";
+import { slugify, uploadImage } from "@/components/admin/upload";
+import { supabase } from "@/integrations/supabase/client";
+import { formatUZS } from "@/lib/format";
+import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
 
+type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; inventory: { quantity: number } | { quantity: number }[] | null };
+type Cat = { id: string; name_ru: string; parent_id: string | null };
+const qty = (r: Row) => (Array.isArray(r.inventory) ? r.inventory[0]?.quantity : r.inventory?.quantity) ?? 0;
+
 function Page() {
-  return <div><PageHeader title="Mahsulotlar" /><Empty text="Bu bo'lim hali tayyor emas." /></div>;
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [cats, setCats] = useState<Cat[]>([]);
+  const [err, setErr] = useState<unknown>(null);
+  const [q, setQ] = useState("");
+  const [edit, setEdit] = useState<Row | "new" | null>(null);
+  const load = async () => {
+    const [p, c] = await Promise.all([
+      supabase.from("products").select("*, brands(name), product_images(id,url,sort_order), inventory(quantity)").order("created_at", { ascending: false }),
+      supabase.from("categories").select("id,name_ru,parent_id").order("sort_order"),
+    ]);
+    if (p.error) return setErr(p.error);
+    setRows(p.data as unknown as Row[]); setCats(c.data ?? []);
+  };
+  useEffect(() => { void load(); }, []);
+  const del = async (r: Row) => {
+    if (!confirm(`"${r.name_ru}" o'chirilsinmi?`)) return;
+    const { error } = await supabase.from("products").update({ is_active: false }).eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Mahsulot yashirildi"); void load(); void refreshCatalog();
+  };
+  const list = (rows ?? []).filter((r) => !q || `${r.name_ru} ${r.sku} ${r.barcode ?? ""}`.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div>
+      <PageHeader title="Mahsulotlar" actions={<Btn onClick={() => setEdit("new")}><Plus className="h-4 w-4" />Mahsulot qo'shish</Btn>} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomi, SKU yoki shtrix-kod…" className="mb-3 w-full max-w-sm rounded-lg border bg-background px-3 py-2 text-sm" />
+      {err ? <ErrorBox error={err} /> : !rows ? <Loading /> : !list.length ? <Empty text="Mahsulot yo'q" /> : (
+        <Table><thead><tr><Th /><Th>Nomi</Th><Th>SKU</Th><Th>Narx</Th><Th>Qoldiq</Th><Th>Holat</Th><Th /></tr></thead><tbody>
+          {list.map((r) => (
+            <tr key={r.id}>
+              <Td><img src={[...r.product_images].sort((a, b) => a.sort_order - b.sort_order)[0]?.url ?? "/placeholder.svg"} alt="" className="h-10 w-10 rounded object-cover" /></Td>
+              <Td className="max-w-64 truncate font-medium">{r.name_ru}</Td><Td>{r.sku}</Td><Td>{formatUZS(Number(r.price))}</Td><Td>{qty(r)}</Td>
+              <Td>{r.is_active ? <span className="text-success">Faol</span> : <span className="text-muted-foreground">Yashirin</span>}</Td>
+              <Td className="whitespace-nowrap"><Btn variant="ghost" onClick={() => setEdit(r)} aria-label="Tahrirlash"><Pencil className="h-4 w-4" /></Btn><Btn variant="ghost" onClick={() => del(r)} aria-label="O'chirish"><Trash2 className="h-4 w-4" /></Btn></Td>
+            </tr>
+          ))}
+        </tbody></Table>
+      )}
+      {edit && <Editor row={edit === "new" ? null : edit} cats={cats} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void load(); void refreshCatalog(); }} />}
+    </div>
+  );
+}
+
+function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[]; onClose: () => void; onSaved: () => void }) {
+  const [images, setImages] = useState<string[]>(row ? [...row.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url) : []);
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const onFiles = async (files: FileList | null) => {
+    if (!files) return;
+    setUploading(true);
+    try { for (const f of Array.from(files)) { const url = await uploadImage(f, "products"); setImages((x) => [...x, url]); } }
+    catch (e) { toast.error(errMsg(e)); }
+    setUploading(false);
+  };
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
+    const price = Number(g("price")), old = g("old_price") ? Number(g("old_price")) : null, stock = Math.max(0, Math.floor(Number(g("stock") || 0)));
+    if (!(price > 0)) return toast.error("Narx noto'g'ri");
+    setBusy(true);
+    try {
+      let brand_id: string | null = null;
+      const brand = g("brand");
+      if (brand) {
+        const ex = await supabase.from("brands").select("id").ilike("name", brand).maybeSingle();
+        brand_id = ex.data?.id ?? null;
+        if (!brand_id) { const ins = await supabase.from("brands").insert({ name: brand, slug: slugify(brand) + "-" + Date.now().toString(36) }).select("id").single(); if (ins.error) throw ins.error; brand_id = ins.data.id; }
+      }
+      const list = (k: string) => g(k).split(",").map((s) => s.trim()).filter(Boolean);
+      const payload = {
+        name_ru: g("name_ru"), name_uz: g("name_uz") || null, name_en: g("name_en") || null, sku: g("sku"), barcode: g("barcode") || null,
+        description_ru: g("description_ru"), description_uz: g("description_uz") || null, description_en: g("description_en") || null,
+        price, old_price: old && old > price ? old : null, category_id: g("category_id"), brand_id, sizes: list("sizes"), colors: list("colors"),
+        is_active: f.get("is_active") === "on", is_featured: f.get("is_featured") === "on",
+      };
+      let id = row?.id;
+      if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
+      else { const r = await supabase.from("products").insert({ ...payload, slug: `${slugify(payload.name_ru)}-${Date.now().toString(36)}` }).select("id").single(); if (r.error) throw r.error; id = r.data.id; }
+      const d = await supabase.from("product_images").delete().eq("product_id", id); if (d.error) throw d.error;
+      if (images.length) { const r = await supabase.from("product_images").insert(images.map((url, i) => ({ product_id: id!, url, sort_order: i }))); if (r.error) throw r.error; }
+      const cur = row ? qty(row) : 0;
+      if (!row || stock !== cur) { const r = await supabase.rpc("adjust_stock", { _product: id, _delta: stock - cur, _reason: "adjustment", _note: "Admin" }); if (r.error) throw r.error; }
+      toast.success("Saqlandi"); onSaved();
+    } catch (e) { toast.error(errMsg(e).includes("duplicate") ? "Bu SKU allaqachon mavjud" : errMsg(e)); }
+    setBusy(false);
+  };
+  return (
+    <Modal open onClose={onClose} title={row ? "Mahsulotni tahrirlash" : "Yangi mahsulot"}>
+      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <Field label="Nomi (RU) *" name="name_ru" required defaultValue={row?.name_ru} />
+        <Field label="Nomi (UZ)" name="name_uz" defaultValue={row?.name_uz ?? ""} />
+        <Field label="Nomi (EN)" name="name_en" defaultValue={row?.name_en ?? ""} />
+        <Field label="SKU / artikul *" name="sku" required defaultValue={row?.sku} />
+        <Field label="Shtrix-kod" name="barcode" defaultValue={row?.barcode ?? ""} />
+        <Field label="Brend" name="brand" defaultValue={row?.brands?.name ?? ""} />
+        <Field label="Narx (so'm) *" name="price" type="number" min={1} required defaultValue={row?.price} />
+        <Field label="Eski narx (chegirma uchun)" name="old_price" type="number" min={0} defaultValue={row?.old_price ?? ""} />
+        <Select label="Kategoriya *" name="category_id" required defaultValue={row?.category_id ?? ""}>
+          <option value="" disabled>Tanlang…</option>
+          {cats.filter((c) => !c.parent_id).map((c) => [<option key={c.id} value={c.id}>{c.name_ru}</option>, ...cats.filter((s) => s.parent_id === c.id).map((s) => <option key={s.id} value={s.id}>— {s.name_ru}</option>)])}
+        </Select>
+        <Field label="Ombordagi soni" name="stock" type="number" min={0} defaultValue={row ? qty(row) : 0} />
+        <Field label="O'lchamlar (vergul bilan)" name="sizes" defaultValue={row?.sizes.join(", ")} />
+        <Field label="Ranglar (vergul bilan)" name="colors" defaultValue={row?.colors.join(", ")} />
+        <div className="sm:col-span-2"><Area label="Tavsif (RU)" name="description_ru" defaultValue={row?.description_ru} /></div>
+        <Area label="Tavsif (UZ)" name="description_uz" defaultValue={row?.description_uz ?? ""} />
+        <Area label="Tavsif (EN)" name="description_en" defaultValue={row?.description_en ?? ""} />
+        <div className="space-y-2 sm:col-span-2">
+          <span className="text-xs font-semibold text-muted-foreground">Rasmlar</span>
+          <div className="flex flex-wrap gap-2">
+            {images.map((u, i) => <div key={u} className="relative"><img src={u} alt="" className="h-20 w-20 rounded-lg object-cover" /><button type="button" onClick={() => setImages(images.filter((_, j) => j !== i))} className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-destructive-foreground" aria-label="Olib tashlash"><X className="h-3 w-3" /></button></div>)}
+            <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted">{uploading ? "…" : <Upload className="h-5 w-5" />}<input type="file" accept="image/*" multiple hidden onChange={(e) => onFiles(e.target.files)} /></label>
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={row?.is_active ?? true} />Saytda ko'rsatish</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" defaultChecked={row?.is_featured} />Tavsiya etilgan</label>
+        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="outline" onClick={onClose}>Bekor</Btn><Btn type="submit" disabled={busy || uploading}>{busy ? "Saqlanmoqda…" : "Saqlash"}</Btn></div>
+      </form>
+    </Modal>
+  );
 }

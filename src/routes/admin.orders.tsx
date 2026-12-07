@@ -1,8 +1,55 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Empty, PageHeader } from "@/components/admin/ui";
+import { Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Btn, Empty, ErrorBox, Loading, Modal, ORDER_STATUSES, PageHeader, Select, Table, Td, Th, Area, statusLabel } from "@/components/admin/ui";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+import { formatUZS } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/orders")({ component: Page });
+type O = Database["public"]["Tables"]["orders"]["Row"] & { order_items: Database["public"]["Tables"]["order_items"]["Row"][] };
+type St = Database["public"]["Enums"]["order_status"];
 
 function Page() {
-  return <div><PageHeader title="Buyurtmalar" /><Empty text="Bu bo'lim hali tayyor emas." /></div>;
+  const [rows, setRows] = useState<O[] | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [filter, setFilter] = useState("");
+  const [open, setOpen] = useState<O | null>(null);
+  const load = async () => {
+    let q = supabase.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }).limit(200);
+    if (filter) q = q.eq("status", filter as St);
+    const r = await q; if (r.error) setErr(r.error); else setRows(r.data as O[]);
+  };
+  useEffect(() => { void load(); }, [filter]);
+  const setStatus = async (o: O, status: St) => { const r = await supabase.from("orders").update({ status }).eq("id", o.id); if (r.error) toast.error(r.error.message); else toast.success("Saqlandi"); void load(); };
+  const del = async (o: O) => { if (!confirm("Buyurtma o'chirilsinmi?")) return; const r = await supabase.from("orders").delete().eq("id", o.id); if (r.error) toast.error(r.error.message); setOpen(null); void load(); };
+  const saveNote = async (o: O, note: string) => { const r = await supabase.from("orders").update({ internal_note: note || null }).eq("id", o.id); if (r.error) toast.error(r.error.message); else toast.success("Saqlandi"); void load(); };
+  return (
+    <div>
+      <PageHeader title="Buyurtmalar" actions={<Select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">Barchasi</option>{ORDER_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>} />
+      {err ? <ErrorBox error={err} /> : !rows ? <Loading /> : !rows.length ? <Empty text="Buyurtmalar yo'q" /> : (
+        <Table><thead><tr><Th>№</Th><Th>Sana</Th><Th>Mijoz</Th><Th>Telefon</Th><Th>Summa</Th><Th>Holat</Th><Th /></tr></thead><tbody>
+          {rows.map((o) => <tr key={o.id} className="cursor-pointer" onClick={() => setOpen(o)}>
+            <Td className="font-semibold">#{o.number}</Td><Td className="text-xs">{new Date(o.created_at).toLocaleString()}</Td><Td>{o.customer_name}</Td>
+            <Td><a href={`tel:${o.phone}`} onClick={(e) => e.stopPropagation()} className="text-primary">{o.phone}</a></Td><Td>{formatUZS(Number(o.total))}</Td>
+            <Td><span onClick={(e) => e.stopPropagation()}><Select value={o.status} onChange={(e) => setStatus(o, e.target.value as St)}>{ORDER_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></span></Td>
+            <Td><Btn variant="ghost" onClick={(e) => { e.stopPropagation(); void del(o); }} aria-label="O'chirish"><Trash2 className="h-4 w-4" /></Btn></Td></tr>)}
+        </tbody></Table>
+      )}
+      <Modal open={!!open} onClose={() => setOpen(null)} title={open ? `Buyurtma #${open.number} — ${statusLabel(open.status)}` : ""}>
+        {open && <div className="space-y-3 text-sm">
+          <p><b>{open.customer_name}</b> · <a className="text-primary" href={`tel:${open.phone}`}>{open.phone}</a></p>
+          {open.address && <p>Manzil: {open.address}</p>}{open.comment && <p>Izoh: {open.comment}</p>}
+          <Table><thead><tr><Th>Mahsulot</Th><Th>Narx</Th><Th>Soni</Th><Th>Jami</Th></tr></thead><tbody>
+            {open.order_items.map((i) => <tr key={i.id}><Td>{i.name}{i.size ? ` · ${i.size}` : ""}{i.color ? ` · ${i.color}` : ""}</Td><Td>{formatUZS(Number(i.price))}</Td><Td>{i.quantity}</Td><Td>{formatUZS(Number(i.price) * i.quantity)}</Td></tr>)}
+          </tbody></Table>
+          <p className="text-right text-base font-bold">Jami: {formatUZS(Number(open.total))}</p>
+          <form onSubmit={(e) => { e.preventDefault(); void saveNote(open, String(new FormData(e.currentTarget).get("note") ?? "")); }} className="space-y-2">
+            <Area label="Ichki izoh" name="note" defaultValue={open.internal_note ?? ""} /><div className="flex justify-end"><Btn type="submit">Saqlash</Btn></div>
+          </form>
+        </div>}
+      </Modal>
+    </div>
+  );
 }

@@ -1,8 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Empty, PageHeader } from "@/components/admin/ui";
+import { toast } from "sonner";
+import { Btn, Card, PageHeader } from "@/components/admin/ui";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/import-export")({ component: Page });
 
+const toCsv = (rows: Record<string, unknown>[]) => {
+  if (!rows.length) return "";
+  const keys = Object.keys(rows[0]!);
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return "\uFEFF" + [keys.join(","), ...rows.map((r) => keys.map((k) => esc(r[k])).join(","))].join("\n");
+};
+const download = (name: string, text: string) => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+};
+
 function Page() {
-  return <div><PageHeader title="Import / Eksport" /><Empty text="Bu bo'lim hali tayyor emas." /></div>;
+  const exp = async (table: "products" | "orders" | "customers") => {
+    const r = await supabase.from(table).select("*");
+    if (r.error) { toast.error(r.error.message); return; }
+    download(`${table}.csv`, toCsv(r.data as Record<string, unknown>[]));
+  };
+  return (
+    <div>
+      <PageHeader title="Eksport" />
+      <Card className="flex flex-wrap gap-2">
+        <Btn onClick={() => exp("products")}>Mahsulotlar (CSV/Excel)</Btn>
+        <Btn onClick={() => exp("orders")}>Buyurtmalar (CSV/Excel)</Btn>
+        <Btn onClick={() => exp("customers")}>Mijozlar (CSV/Excel)</Btn>
+      </Card>
+    </div>
+  );
 }

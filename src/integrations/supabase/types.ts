@@ -136,6 +136,37 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_entries: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          direction: string
+          entry_date: string
+          id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          direction: string
+          entry_date?: string
+          id?: string
+          note?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          direction?: string
+          entry_date?: string
+          id?: string
+          note?: string
+        }
+        Relationships: []
+      }
       home_widgets: {
         Row: {
           created_at: string
@@ -308,7 +339,9 @@ export type Database = {
       }
       order_items: {
         Row: {
+          china_departed_at: string | null
           color: string | null
+          delivery_stage: string
           id: string
           name: string
           order_id: string
@@ -319,7 +352,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          china_departed_at?: string | null
           color?: string | null
+          delivery_stage?: string
           id?: string
           name: string
           order_id: string
@@ -329,7 +364,9 @@ export type Database = {
           size?: string | null
         }
         Update: {
+          china_departed_at?: string | null
           color?: string | null
+          delivery_stage?: string
           id?: string
           name?: string
           order_id?: string
@@ -360,10 +397,12 @@ export type Database = {
           address: string | null
           comment: string | null
           created_at: string
+          customer_contacted: boolean
           customer_id: string | null
           customer_name: string
           id: string
           internal_note: string | null
+          is_paid: boolean
           number: number
           phone: string
           status: Database["public"]["Enums"]["order_status"]
@@ -376,10 +415,12 @@ export type Database = {
           address?: string | null
           comment?: string | null
           created_at?: string
+          customer_contacted?: boolean
           customer_id?: string | null
           customer_name: string
           id?: string
           internal_note?: string | null
+          is_paid?: boolean
           number?: number
           phone: string
           status?: Database["public"]["Enums"]["order_status"]
@@ -391,10 +432,12 @@ export type Database = {
           address?: string | null
           comment?: string | null
           created_at?: string
+          customer_contacted?: boolean
           customer_id?: string | null
           customer_name?: string
           id?: string
           internal_note?: string | null
+          is_paid?: boolean
           number?: number
           phone?: string
           status?: Database["public"]["Enums"]["order_status"]

@@ -1,6 +1,6 @@
 import type React from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { BarChart3, Boxes, FolderTree, Home, Import, LogOut, Menu, Package, Percent, Settings, ShoppingBag, Users } from "lucide-react";
+import { BarChart3, Boxes, FolderTree, Home, Import, LogOut, Menu, Package, Percent, Settings, ShoppingBag, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field } from "@/components/admin/ui";
@@ -18,6 +18,8 @@ export const Route = createFileRoute("/admin")({
 
 const nav = [
   { to: "/admin", label: "Bosh sahifa", icon: BarChart3 },
+  { to: "/admin/analytics", label: "Аналитика", icon: BarChart3 },
+  { to: "/admin/finance", label: "Доходы и расходы", icon: Wallet },
   { to: "/admin/products", label: "Mahsulotlar", icon: Package },
   { to: "/admin/categories", label: "Kategoriyalar", icon: FolderTree },
   { to: "/admin/orders", label: "Buyurtmalar", icon: ShoppingBag },

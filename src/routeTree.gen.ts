@@ -20,8 +20,10 @@ import { Route as ShopFavoritesRouteImport } from './routes/_shop.favorites'
 import { Route as ShopOrderSuccessRouteImport } from './routes/_shop.order-success'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
 import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
 import { Route as AdminImportExportRouteImport } from './routes/admin.import-export'
 import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
@@ -86,6 +88,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
@@ -94,6 +101,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFinanceRoute = AdminFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHomepageRoute = AdminHomepageRouteImport.update({
@@ -152,8 +164,10 @@ export interface FileRoutesByFullPath {
   '/favorites': typeof ShopFavoritesRoute
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/finance': typeof AdminFinanceRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/import-export': typeof AdminImportExportRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -173,8 +187,10 @@ export interface FileRoutesByTo {
   '/favorites': typeof ShopFavoritesRoute
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/finance': typeof AdminFinanceRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/import-export': typeof AdminImportExportRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -198,8 +214,10 @@ export interface FileRoutesById {
   '/_shop/favorites': typeof ShopFavoritesRoute
   '/_shop/order-success': typeof ShopOrderSuccessRoute
   '/_shop/search': typeof ShopSearchRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/finance': typeof AdminFinanceRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/import-export': typeof AdminImportExportRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -224,8 +242,10 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/order-success'
     | '/search'
+    | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
+    | '/admin/finance'
     | '/admin/homepage'
     | '/admin/import-export'
     | '/admin/inventory'
@@ -245,8 +265,10 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/order-success'
     | '/search'
+    | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
+    | '/admin/finance'
     | '/admin/homepage'
     | '/admin/import-export'
     | '/admin/inventory'
@@ -269,8 +291,10 @@ export interface FileRouteTypes {
     | '/_shop/favorites'
     | '/_shop/order-success'
     | '/_shop/search'
+    | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
+    | '/admin/finance'
     | '/admin/homepage'
     | '/admin/import-export'
     | '/admin/inventory'
@@ -368,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/categories': {
       id: '/admin/categories'
       path: '/categories'
@@ -380,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/finance': {
+      id: '/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AdminFinanceRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/homepage': {
@@ -477,8 +515,10 @@ const ShopRouteChildren: ShopRouteChildren = {
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 interface AdminRouteChildren {
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminFinanceRoute: typeof AdminFinanceRoute
   AdminHomepageRoute: typeof AdminHomepageRoute
   AdminImportExportRoute: typeof AdminImportExportRoute
   AdminInventoryRoute: typeof AdminInventoryRoute
@@ -490,8 +530,10 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCustomersRoute: AdminCustomersRoute,
+  AdminFinanceRoute: AdminFinanceRoute,
   AdminHomepageRoute: AdminHomepageRoute,
   AdminImportExportRoute: AdminImportExportRoute,
   AdminInventoryRoute: AdminInventoryRoute,

@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep admin finance in an RLS-protected ledger separate from order totals so manually recorded income is never double-counted as paid orders.
+- Track delivery per order item and payment/contact per order so mixed shipments remain editable without changing order lifecycle statuses.
+- Use shared pure accounting and delivery calculations for admin summaries; test them to keep estimates and revenue distinctions consistent.

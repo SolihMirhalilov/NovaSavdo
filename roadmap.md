@@ -1,4 +1,5 @@
 # NOVA roadmap
+- [ ] Admin request: analytics, customer order delivery/payment/contact tracking, income and expense ledger; verify saved data and permissions.
 - [x] Phase 2: uz/ru/en shop interface text (product names/descriptions still Russian-only until entered in other languages)
 - [x] Phase 2: light/dark theme switch, saved preference
 - [ ] Phase 2: storage buckets — blocked: workspace disallows public buckets

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Card, ErrorBox, Field, Loading, PageHeader, Select, statusLabel } from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
+import { orderMetrics } from "@/lib/adminAnalytics";
+import { meta } from "@/lib/meta";
 
-export const Route = createFileRoute("/admin/")({ component: Dashboard });
+export const Route = createFileRoute("/admin/")({ head: () => meta("Обзор магазина", "Основные показатели и заказы Nova Savdo"), component: Dashboard });
 
 function range(p: string, from: string, to: string): [string, string] {
   const now = new Date(); const start = new Date(now); start.setHours(0, 0, 0, 0);
@@ -27,7 +29,7 @@ function Dashboard() {
         supabase.from("categories").select("id", { count: "exact", head: true }),
         supabase.from("customers").select("id", { count: "exact", head: true }),
         supabase.from("inventory").select("quantity, products(name_ru, sku)"),
-        supabase.from("orders").select("id, number, customer_name, phone, total, status, created_at").gte("created_at", start).lte("created_at", end).order("created_at", { ascending: false }),
+        supabase.from("orders").select("id, number, customer_name, phone, total, status, is_paid, created_at").gte("created_at", start).lte("created_at", end).order("created_at", { ascending: false }),
         supabase.from("order_items").select("name, quantity, price, orders!inner(created_at, status)").gte("orders.created_at", start).lte("orders.created_at", end),
       ]);
       const e = products.error || cats.error || customers.error || inv.error || orders.error || items.error;
@@ -55,9 +57,9 @@ function Dashboard() {
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} /> : q.data && (() => {
         const d = q.data; const os = d.orders;
         const by = (s: string[]) => os.filter((o) => s.includes(o.status)).length;
-        const revenue = os.filter((o) => o.status !== "cancelled").reduce((a, o) => a + Number(o.total), 0);
+        const metrics = orderMetrics(os);
         const stats: [string, string | number][] = [
-          ["Savdo summasi", formatUZS(revenue)], ["Jami buyurtmalar", os.length], ["Kutilayotgan", by(["new", "pending"])], ["Tasdiqlangan", by(["confirmed", "processing", "ready"])],
+          ["Подтверждённые заказы", formatUZS(metrics.confirmed)], ["Сумма заявок", formatUZS(metrics.requests)], ["Оплаченные заказы", formatUZS(metrics.paid)], ["Jami buyurtmalar", os.length], ["Kutilayotgan", by(["new", "pending"])], ["Tasdiqlangan", by(["confirmed", "processing", "ready"])],
           ["Yakunlangan", by(["delivered"])], ["Bekor qilingan", by(["cancelled"])], ["Mahsulotlar", d.products], ["Kategoriyalar", d.categories],
           ["Mijozlar", d.customers], ["Kam qolgan", d.low.length], ["Tugagan", d.out.length],
         ];

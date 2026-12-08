@@ -11,7 +11,8 @@ export function OrderTracking({ order, onChange }: { order: TrackedOrder; onChan
   const [busy, setBusy] = useState(false);
   const flags = async (key: "is_paid" | "customer_contacted", value: boolean) => {
     setBusy(true);
-    const { error } = await supabase.from("orders").update({ [key]: value }).eq("id", order.id).select("id").single();
+    const patch = key === "is_paid" ? { is_paid: value } : { customer_contacted: value };
+    const { error } = await supabase.from("orders").update(patch).eq("id", order.id).select("id").single();
     setBusy(false); if (error) toast.error(error.message); else { toast.success("Сохранено"); onChange(); }
   };
   const item = async (id: string, patch: { delivery_stage?: string; china_departed_at?: string | null }) => {

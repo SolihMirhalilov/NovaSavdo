@@ -17,6 +17,13 @@ const download = (name: string, text: string) => {
 
 function Page() {
   const exp = async (table: "products" | "orders" | "customers") => {
+    if (table === "customers") {
+      // The stored counter misses the first order, so count the real orders instead.
+      const c = await supabase.from("customers").select("*, orders(count)");
+      if (c.error) { toast.error(c.error.message); return; }
+      download("customers.csv", toCsv(c.data.map(({ orders, ...row }) => ({ ...row, orders_count: orders[0]?.count ?? 0 }))));
+      return;
+    }
     const r = await supabase.from(table).select("*");
     if (r.error) { toast.error(r.error.message); return; }
     download(`${table}.csv`, toCsv(r.data as Record<string, unknown>[]));

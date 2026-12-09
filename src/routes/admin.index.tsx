@@ -10,11 +10,13 @@ import { meta } from "@/lib/meta";
 export const Route = createFileRoute("/admin/")({ head: () => meta("Обзор магазина", "Основные показатели и заказы Nova Savdo"), component: Dashboard });
 
 function range(p: string, from: string, to: string): [string, string] {
-  const now = new Date(); const start = new Date(now); start.setHours(0, 0, 0, 0);
+  // Whole days only: a range ending at "now" changes every render and the query never settles.
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const end = new Date(start); end.setHours(23, 59, 59, 999);
   if (p === "week") start.setDate(start.getDate() - 6);
   if (p === "month") start.setDate(start.getDate() - 29);
-  if (p === "custom" && from) return [new Date(from).toISOString(), new Date((to || from) + "T23:59:59").toISOString()];
-  return [start.toISOString(), now.toISOString()];
+  if (p === "custom" && from) return [new Date(from + "T00:00:00").toISOString(), new Date((to || from) + "T23:59:59.999").toISOString()];
+  return [start.toISOString(), end.toISOString()];
 }
 
 function Dashboard() {

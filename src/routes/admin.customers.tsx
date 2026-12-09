@@ -23,7 +23,7 @@ function Page() {
     const result = await supabase.from("orders").select("*, order_items(*)").eq("customer_id", customer.id).order("created_at", { ascending: false });
     if (result.error) setOrderError(new Error(result.error.message)); else { setOrderError(null); setOrders(result.data); }
   };
-  const load = async () => { const r = await supabase.from("customers").select("*").order("created_at", { ascending: false }).limit(500); if (r.error) setErr(r.error); else setRows(r.data); };
+  const load = async () => { const r = await supabase.from("customers").select("*, orders(count)").order("created_at", { ascending: false }).limit(500); if (r.error) setErr(r.error); else setRows(r.data.map(({ orders, ...c }) => ({ ...c, orders_count: orders[0]?.count ?? 0 }))); };
   useEffect(() => { void load(); }, []);
   const del = async (c: C) => { if (!confirm("O'chirilsinmi?")) return; const r = await supabase.from("customers").delete().eq("id", c.id); if (r.error) toast.error("Mijozning buyurtmalari bor, o'chirib bo'lmaydi"); void load(); };
   const list = (rows ?? []).filter((c) => !q || `${c.name} ${c.phone}`.toLowerCase().includes(q.toLowerCase()));

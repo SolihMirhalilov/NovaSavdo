@@ -25,11 +25,12 @@ function Cart() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ul className="divide-y rounded-2xl border">
           {lines.map((l) => (
-            <li key={`${l.productId}-${l.size}-${l.color}`} className="flex gap-4 p-4">
+            <li key={`${l.productId}-${l.size}-${l.color}-${l.outfitGroupId ?? "regular"}`} className="flex gap-4 p-4">
               <Link to="/product/$slug" params={{ slug: l.product.slug }} className="shrink-0"><img src={l.product.images[0]} alt="" className="h-24 w-24 rounded-xl object-cover" /></Link>
               <div className="min-w-0 flex-1 space-y-1">
                 <Link to="/product/$slug" params={{ slug: l.product.slug }} className="line-clamp-2 font-medium hover:text-primary">{l.product.name}</Link>
-                <p className="text-xs text-muted-foreground">{[l.color, l.size].filter(Boolean).join(" · ")} · {formatUZS(l.product.price)} / {tr("шт.")}</p>
+                <p className="text-xs text-muted-foreground">{[l.color, l.size].filter(Boolean).join(" · ")} · {formatUZS(l.unitPrice ?? l.product.price)} / {tr("шт.")}</p>
+                {!!l.outfitDiscountPercent && <p className="text-xs font-semibold text-sale">Скидка образа −{l.outfitDiscountPercent}% · <span className="line-through opacity-70">{formatUZS(l.originalUnitPrice ?? l.product.price)}</span></p>}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center rounded-lg border">
                     <button onClick={() => cartService.setQty(l, l.quantity - 1)} className="p-2" aria-label={tr("Меньше")}><Minus className="h-3.5 w-3.5" /></button>

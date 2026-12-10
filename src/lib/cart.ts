@@ -5,17 +5,17 @@ export interface CartLine extends CartItem { product: Product; lineTotal: number
 export function cartLines(cart: CartItem[], products: Product[]): CartLine[] {
   return cart.flatMap((i) => {
     const product = products.find((p) => p.id === i.productId);
-    return product ? [{ ...i, product, lineTotal: product.price * i.quantity }] : [];
+    return product ? [{ ...i, product, lineTotal: (i.unitPrice ?? product.price) * i.quantity }] : [];
   });
 }
 export function cartTotals(lines: CartLine[]) {
-  const subtotal = lines.reduce((s, l) => s + (l.product.oldPrice ?? l.product.price) * l.quantity, 0);
+  const subtotal = lines.reduce((s, l) => s + (l.originalUnitPrice ?? l.product.oldPrice ?? l.product.price) * l.quantity, 0);
   const total = lines.reduce((s, l) => s + l.lineTotal, 0);
   const count = lines.reduce((s, l) => s + l.quantity, 0);
   return { subtotal, total, discount: subtotal - total, count };
 }
 export const sameLine = (a: CartItem, b: CartItem) =>
-  a.productId === b.productId && a.size === b.size && a.color === b.color;
+  a.productId === b.productId && a.size === b.size && a.color === b.color && a.outfitGroupId === b.outfitGroupId;
 
 export function addToCart(cart: CartItem[], item: CartItem, maxStock: number): CartItem[] {
   const existing = cart.find((c) => sameLine(c, item));

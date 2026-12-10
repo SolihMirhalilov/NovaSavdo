@@ -17,6 +17,15 @@ export interface ProductVariantOptions {
   colors: string[];
 }
 
+export interface ProductOutfitSettings {
+  enabled: boolean;
+  category: string;
+  defaultPosition: "auto" | "center" | "left" | "right" | "top" | "bottom";
+  defaultScale: number;
+  layerPriority: number;
+  images: Record<string, string>;
+}
+
 export interface Product {
   id: ID;
   slug: string;
@@ -36,6 +45,7 @@ export interface Product {
   createdAt: string;
   isFeatured: boolean;
   isActive: boolean;
+  outfit?: ProductOutfitSettings;
 }
 
 export interface CartItem {
@@ -43,6 +53,11 @@ export interface CartItem {
   quantity: number;
   size?: string;
   color?: string;
+  outfitGroupId?: string;
+  outfitRuleId?: string;
+  outfitDiscountPercent?: number;
+  unitPrice?: number;
+  originalUnitPrice?: number;
 }
 
 export type OrderStatus = "new" | "confirmed" | "shipped" | "delivered" | "cancelled";
@@ -54,6 +69,9 @@ export interface OrderItem {
   quantity: number;
   size?: string;
   color?: string;
+  originalPrice?: number;
+  outfitRuleId?: string;
+  outfitDiscountPercent?: number;
 }
 
 export interface Order {

@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Category, HomeWidget, Product, StoreSettings, Locale } from "./types";
+import type { Category, HomeWidget, Product, ProductOutfitSettings, StoreSettings, Locale } from "./types";
 
 /** Loads the public catalog from the database and maps rows to the app's types. */
 export async function fetchCatalog(locale: Locale) {
@@ -7,7 +7,7 @@ export async function fetchCatalog(locale: Locale) {
     (r[`${base}_${locale}`] as string | null) || (r[`${base}_ru`] as string | null) || (r[`${base}_uz`] as string | null) || "";
   const [cats, prods, widgets, settings] = await Promise.all([
     supabase.from("categories").select("*").order("sort_order"),
-    supabase.from("products").select("*, brands(name), product_images(url, sort_order), inventory(quantity)").eq("is_active", true),
+    supabase.from("products").select("*, brands(name), product_images(url, sort_order), product_outfit_images(color, image_url), inventory(quantity)").eq("is_active", true),
     supabase.from("home_widgets").select("*").eq("is_published", true).order("sort_order"),
     supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
   ]);
@@ -26,6 +26,11 @@ export async function fetchCatalog(locale: Locale) {
       brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
       images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
       variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active,
+      outfit: {
+        enabled: p.outfit_enabled, category: p.outfit_category ?? "", defaultPosition: p.outfit_default_position as ProductOutfitSettings["defaultPosition"],
+        defaultScale: Number(p.outfit_default_scale), layerPriority: p.outfit_layer_priority,
+        images: Object.fromEntries((p.product_outfit_images ?? []).map((image) => [image.color, image.image_url])),
+      },
     };
   });
   const now = Date.now();
@@ -41,7 +46,7 @@ export async function fetchCatalog(locale: Locale) {
   return { categories, products, widgets: homeWidgets, settings: storeSettings };
 }
 
-export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string }[] }) {
+export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
   const { data, error } = await supabase.rpc("place_order", {
     _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,
   });

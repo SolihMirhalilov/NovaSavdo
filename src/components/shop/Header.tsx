@@ -1,6 +1,6 @@
 import type React from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, LayoutGrid, MapPin, Phone, ShoppingCart, User } from "lucide-react";
+import { Heart, LayoutGrid, MapPin, Phone, ShoppingCart, User, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { profileService } from "@/lib/services";
@@ -44,6 +44,7 @@ export function Header() {
           <SearchBox />
         </div>
         <nav className="hidden shrink-0 items-center gap-1 md:flex">
+          <HeaderLink to="/create-your-look" icon={<WandSparkles className="h-5 w-5" />} label="Образ" />
           <HeaderLink to="/account" icon={<User className="h-5 w-5" />} label={t("account")} />
           <HeaderLink to="/favorites" icon={<Heart className="h-5 w-5" />} label={t("favorites")} badge={favCount} />
           <HeaderLink to="/cart" icon={<ShoppingCart className="h-5 w-5" />} label={t("cart")} badge={cartCount} />
@@ -67,7 +68,7 @@ export function Header() {
   );
 }
 
-function HeaderLink({ to, icon, label, badge }: { to: "/account" | "/favorites" | "/cart"; icon: React.ReactNode; label: string; badge?: number }) {
+function HeaderLink({ to, icon, label, badge }: { to: "/create-your-look" | "/account" | "/favorites" | "/cart"; icon: React.ReactNode; label: string; badge?: number }) {
   return (
     <Link to={to} className="relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted" activeProps={{ className: "text-primary" }}>
       {icon}<span>{label}</span>

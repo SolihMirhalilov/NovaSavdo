@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Heart, Minus, Plus, ShieldCheck, Truck } from "lucide-react";
+import { Heart, Minus, Plus, ShieldCheck, Truck, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
@@ -41,6 +41,7 @@ function ProductPage() {
   const d = discountPercent(p.price, p.oldPrice);
   const fav = favorites.includes(p.id);
   const similar = products.filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.categoryId === cat?.parentId || categories.find((c) => c.id === x.categoryId)?.parentId === (cat?.parentId ?? cat?.id))).slice(0, 10);
+  const outfitReady = p.outfit?.enabled && p.stock > 0 && Boolean(p.outfit.images[color ?? ""]);
 
   return (
     <div className="space-y-12">
@@ -76,6 +77,10 @@ function ProductPage() {
           </div>
           <div><h2 className="mb-2 font-bold">{tr("Описание")}</h2><p className="text-sm leading-relaxed text-muted-foreground">{p.description}</p></div>
           <div><h2 className="mb-2 font-bold">{tr("Характеристики")}</h2><dl className="divide-y rounded-xl border text-sm">{Object.entries(p.specs).map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}</dl></div>
+          {outfitReady && <section className="rounded-2xl border bg-primary/5 p-5">
+            <div className="flex items-start gap-3"><WandSparkles className="mt-1 h-6 w-6 shrink-0 text-primary" /><div><h2 className="font-extrabold">Подбери себе лук</h2><p className="mt-1 text-sm text-muted-foreground">Вы можете собрать собственный образ из наших товаров и получить скидку.</p></div></div>
+            <Link to="/create-your-look" search={{ product: p.id, color, size }} className="mt-4 block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">Создать свой образ</Link>
+          </section>}
         </div>
       </div>
       <ProductRail title={t("similar")} products={similar} />

@@ -13,6 +13,14 @@ export const cartService = {
     if (!p || p.stock <= 0) return;
     setState((s) => ({ cart: addToCart(s.cart, item, p.stock) }));
   },
+  addOutfit(items: CartItem[]) {
+    setState((s) => ({
+      cart: items.reduce((cart, item) => {
+        const p = s.products.find((x) => x.id === item.productId);
+        return p && p.stock > 0 ? addToCart(cart, item, p.stock) : cart;
+      }, s.cart),
+    }));
+  },
   setQty(item: CartItem, q: number) {
     const p = getState().products.find((x) => x.id === item.productId);
     setState((s) => ({ cart: setQuantity(s.cart, item, q, p?.stock ?? 0) }));
@@ -41,7 +49,11 @@ export const orderService = {
     const s = getState();
     const items = s.cart.flatMap((c) => {
       const p = s.products.find((x) => x.id === c.productId);
-      return p ? [{ productId: p.id, name: p.name, price: p.price, quantity: c.quantity, size: c.size, color: c.color }] : [];
+      return p ? [{
+        productId: p.id, name: p.name, price: c.unitPrice ?? p.price, originalPrice: c.originalUnitPrice ?? p.price,
+        quantity: c.quantity, size: c.size, color: c.color, outfitGroupId: c.outfitGroupId,
+        outfitRuleId: c.outfitRuleId, outfitDiscountPercent: c.outfitDiscountPercent,
+      }] : [];
     });
     const res = await placeOrder({ ...input, items });
     const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), status: "new", createdAt: new Date().toISOString() };

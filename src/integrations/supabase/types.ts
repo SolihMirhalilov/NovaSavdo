@@ -345,6 +345,9 @@ export type Database = {
           id: string
           name: string
           order_id: string
+          original_price: number | null
+          outfit_discount_percent: number
+          outfit_rule_id: string | null
           price: number
           product_id: string | null
           quantity: number
@@ -358,6 +361,9 @@ export type Database = {
           id?: string
           name: string
           order_id: string
+          original_price?: number | null
+          outfit_discount_percent?: number
+          outfit_rule_id?: string | null
           price: number
           product_id?: string | null
           quantity: number
@@ -370,6 +376,9 @@ export type Database = {
           id?: string
           name?: string
           order_id?: string
+          original_price?: number | null
+          outfit_discount_percent?: number
+          outfit_rule_id?: string | null
           price?: number
           product_id?: string | null
           quantity?: number
@@ -381,6 +390,13 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_outfit_rule_id_fkey"
+            columns: ["outfit_rule_id"]
+            isOneToOne: false
+            referencedRelation: "outfit_discount_rules"
             referencedColumns: ["id"]
           },
           {
@@ -455,6 +471,58 @@ export type Database = {
           },
         ]
       }
+      outfit_discount_rules: {
+        Row: {
+          additional_categories: string[]
+          created_at: string
+          discount_percentage: number
+          discount_scope: string
+          ends_at: string
+          id: string
+          is_active: boolean
+          minimum_quantity: number
+          name: string
+          priority: number
+          required_categories: string[]
+          required_product_ids: string[]
+          starts_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          additional_categories?: string[]
+          created_at?: string
+          discount_percentage: number
+          discount_scope?: string
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity?: number
+          name: string
+          priority?: number
+          required_categories?: string[]
+          required_product_ids?: string[]
+          starts_at?: string
+          updated_at?: string
+        }
+        Update: {
+          additional_categories?: string[]
+          created_at?: string
+          discount_percentage?: number
+          discount_scope?: string
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity?: number
+          name?: string
+          priority?: number
+          required_categories?: string[]
+          required_product_ids?: string[]
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       popular_searches: {
         Row: {
           hits: number
@@ -500,6 +568,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_outfit_images: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          image_url: string
+          product_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          image_url: string
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_outfit_images_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
@@ -566,6 +670,11 @@ export type Database = {
           name_ru: string
           name_uz: string | null
           old_price: number | null
+          outfit_category: string | null
+          outfit_default_position: string
+          outfit_default_scale: number
+          outfit_enabled: boolean
+          outfit_layer_priority: number
           popularity: number
           price: number
           sizes: string[]
@@ -591,6 +700,11 @@ export type Database = {
           name_ru: string
           name_uz?: string | null
           old_price?: number | null
+          outfit_category?: string | null
+          outfit_default_position?: string
+          outfit_default_scale?: number
+          outfit_enabled?: boolean
+          outfit_layer_priority?: number
           popularity?: number
           price: number
           sizes?: string[]
@@ -615,6 +729,11 @@ export type Database = {
           name_ru?: string
           name_uz?: string | null
           old_price?: number | null
+          outfit_category?: string | null
+          outfit_default_position?: string
+          outfit_default_scale?: number
+          outfit_enabled?: boolean
+          outfit_layer_priority?: number
           popularity?: number
           price?: number
           sizes?: string[]
@@ -715,6 +834,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      saved_outfits: {
+        Row: {
+          composition_data: NonNullable<Json>
+          created_at: string
+          id: string
+          name: string
+          selected_items: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          composition_data?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          name: string
+          selected_items?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          composition_data?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          name?: string
+          selected_items?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       search_history: {
         Row: {
@@ -834,6 +984,10 @@ export type Database = {
         Returns: boolean
       }
       log_search: { Args: { _q: string }; Returns: undefined }
+      outfit_category_matches: {
+        Args: { _actual: string; _required: string }
+        Returns: boolean
+      }
       place_order: {
         Args: {
           _address: string
@@ -844,6 +998,7 @@ export type Database = {
         }
         Returns: Json
       }
+      quote_outfit: { Args: { _items: Json }; Returns: Json }
     }
     Enums: {
       app_role:

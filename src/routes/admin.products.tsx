@@ -3,14 +3,14 @@ import { Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Area, Btn, Empty, ErrorBox, Field, Loading, Modal, PageHeader, Select, Table, Td, Th, errMsg } from "@/components/admin/ui";
-import { slugify, uploadImage } from "@/components/admin/upload";
+import { slugify, uploadImage, uploadOutfitImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
 
-type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; inventory: { quantity: number } | { quantity: number }[] | null };
+type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; outfit_enabled: boolean; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; product_outfit_images: { id: string; color: string; image_url: string }[]; inventory: { quantity: number } | { quantity: number }[] | null };
 type Cat = { id: string; name_ru: string; parent_id: string | null };
 const qty = (r: Row) => (Array.isArray(r.inventory) ? r.inventory[0]?.quantity : r.inventory?.quantity) ?? 0;
 
@@ -22,7 +22,7 @@ function Page() {
   const [edit, setEdit] = useState<Row | "new" | null>(null);
   const load = async () => {
     const [p, c] = await Promise.all([
-      supabase.from("products").select("*, brands(name), product_images(id,url,sort_order), inventory(quantity)").order("created_at", { ascending: false }),
+      supabase.from("products").select("*, brands(name), product_images(id,url,sort_order), product_outfit_images(id,color,image_url), inventory(quantity)").order("created_at", { ascending: false }),
       supabase.from("categories").select("id,name_ru,parent_id").order("sort_order"),
     ]);
     if (p.error) { setErr(p.error); return; }
@@ -59,14 +59,23 @@ function Page() {
 
 function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[]; onClose: () => void; onSaved: () => void }) {
   const [images, setImages] = useState<string[]>(row ? [...row.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url) : []);
+  const [outfitImage, setOutfitImage] = useState(row?.product_outfit_images.find((image) => image.color === "")?.image_url ?? "");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [outfitUploading, setOutfitUploading] = useState(false);
   const onFiles = async (files: FileList | null) => {
     if (!files) return;
     setUploading(true);
     try { for (const f of Array.from(files)) { const url = await uploadImage(f, "products"); setImages((x) => [...x, url]); } }
     catch (e) { toast.error(errMsg(e)); }
     setUploading(false);
+  };
+  const onOutfitFile = async (file: File | undefined) => {
+    if (!file) return;
+    setOutfitUploading(true);
+    try { setOutfitImage(await uploadOutfitImage(file)); }
+    catch (e) { toast.error(errMsg(e)); }
+    setOutfitUploading(false);
   };
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -88,12 +97,19 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         description_ru: g("description_ru"), description_uz: g("description_uz") || null, description_en: g("description_en") || null,
         price, old_price: old && old > price ? old : null, category_id: g("category_id"), brand_id, sizes: list("sizes"), colors: list("colors"),
         is_active: f.get("is_active") === "on", is_featured: f.get("is_featured") === "on",
+        outfit_enabled: f.get("outfit_enabled") === "on",
       };
       let id = row?.id;
       if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
       else { const r = await supabase.from("products").insert({ ...payload, slug: `${slugify(payload.name_ru)}-${Date.now().toString(36)}` }).select("id").single(); if (r.error) throw r.error; id = r.data.id; }
       const d = await supabase.from("product_images").delete().eq("product_id", id); if (d.error) throw d.error;
       if (images.length) { const r = await supabase.from("product_images").insert(images.map((url, i) => ({ product_id: id!, url, sort_order: i }))); if (r.error) throw r.error; }
+      const removeOutfit = await supabase.from("product_outfit_images").delete().eq("product_id", id).eq("color", "");
+      if (removeOutfit.error) throw removeOutfit.error;
+      if (outfitImage) {
+        const savedOutfit = await supabase.from("product_outfit_images").insert({ product_id: id, color: "", image_url: outfitImage });
+        if (savedOutfit.error) throw savedOutfit.error;
+      }
       const cur = row ? qty(row) : 0;
       if (!row || stock !== cur) { const r = await supabase.rpc("adjust_stock", { _product: id, _delta: stock - cur, _reason: "adjustment", _note: "Admin" }); if (r.error) throw r.error; }
       toast.success("Saqlandi"); onSaved();
@@ -128,9 +144,17 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
             <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted">{uploading ? "…" : <Upload className="h-5 w-5" />}<input type="file" accept="image/*" multiple hidden onChange={(e) => onFiles(e.target.files)} /></label>
           </div>
         </div>
+        <div className="space-y-3 rounded-xl border p-4 sm:col-span-2">
+          <div><h3 className="font-semibold">Outfit Builder PNG</h3><p className="text-xs text-muted-foreground">Shaffof PNG rasm. Oddiy mahsulot rasmlari o'zgarmaydi.</p></div>
+          <div className="flex flex-wrap items-center gap-3">
+            {outfitImage && <div className="relative rounded-lg border bg-muted p-1"><img src={outfitImage} alt="Outfit Builder PNG" className="h-28 w-28 object-contain" /><button type="button" onClick={() => setOutfitImage("")} className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-destructive-foreground" aria-label="Outfit PNG ni olib tashlash"><X className="h-3 w-3" /></button></div>}
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm hover:bg-muted"><Upload className="h-4 w-4" />{outfitUploading ? "Yuklanmoqda…" : outfitImage ? "PNG ni almashtirish" : "PNG yuklash"}<input type="file" accept="image/png,.png" hidden onChange={(e) => void onOutfitFile(e.target.files?.[0])} /></label>
+          </div>
+          <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="outfit_enabled" defaultChecked={row?.outfit_enabled ?? false} />Available in Outfit Builder</label>
+        </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={row?.is_active ?? true} />Saytda ko'rsatish</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" defaultChecked={row?.is_featured} />Tavsiya etilgan</label>
-        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="outline" onClick={onClose}>Bekor</Btn><Btn type="submit" disabled={busy || uploading}>{busy ? "Saqlanmoqda…" : "Saqlash"}</Btn></div>
+        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="outline" onClick={onClose}>Bekor</Btn><Btn type="submit" disabled={busy || uploading || outfitUploading}>{busy ? "Saqlanmoqda…" : "Saqlash"}</Btn></div>
       </form>
     </Modal>
   );

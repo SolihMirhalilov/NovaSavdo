@@ -16,6 +16,7 @@ import { Route as ShopAccountRouteImport } from './routes/_shop.account'
 import { Route as ShopCartRouteImport } from './routes/_shop.cart'
 import { Route as ShopCatalogRouteImport } from './routes/_shop.catalog'
 import { Route as ShopCheckoutRouteImport } from './routes/_shop.checkout'
+import { Route as ShopCreateYourLookRouteImport } from './routes/_shop.create-your-look'
 import { Route as ShopFavoritesRouteImport } from './routes/_shop.favorites'
 import { Route as ShopOrderSuccessRouteImport } from './routes/_shop.order-success'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
@@ -66,6 +67,11 @@ const ShopCatalogRoute = ShopCatalogRouteImport.update({
 const ShopCheckoutRoute = ShopCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopCreateYourLookRoute = ShopCreateYourLookRouteImport.update({
+  id: '/create-your-look',
+  path: '/create-your-look',
   getParentRoute: () => ShopRoute,
 } as any)
 const ShopFavoritesRoute = ShopFavoritesRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof ShopCartRoute
   '/catalog': typeof ShopCatalogRoute
   '/checkout': typeof ShopCheckoutRoute
+  '/create-your-look': typeof ShopCreateYourLookRoute
   '/favorites': typeof ShopFavoritesRoute
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/cart': typeof ShopCartRoute
   '/catalog': typeof ShopCatalogRoute
   '/checkout': typeof ShopCheckoutRoute
+  '/create-your-look': typeof ShopCreateYourLookRoute
   '/favorites': typeof ShopFavoritesRoute
   '/order-success': typeof ShopOrderSuccessRoute
   '/search': typeof ShopSearchRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/_shop/cart': typeof ShopCartRoute
   '/_shop/catalog': typeof ShopCatalogRoute
   '/_shop/checkout': typeof ShopCheckoutRoute
+  '/_shop/create-your-look': typeof ShopCreateYourLookRoute
   '/_shop/favorites': typeof ShopFavoritesRoute
   '/_shop/order-success': typeof ShopOrderSuccessRoute
   '/_shop/search': typeof ShopSearchRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/catalog'
     | '/checkout'
+    | '/create-your-look'
     | '/favorites'
     | '/order-success'
     | '/search'
@@ -262,6 +272,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/catalog'
     | '/checkout'
+    | '/create-your-look'
     | '/favorites'
     | '/order-success'
     | '/search'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/_shop/cart'
     | '/_shop/catalog'
     | '/_shop/checkout'
+    | '/_shop/create-your-look'
     | '/_shop/favorites'
     | '/_shop/order-success'
     | '/_shop/search'
@@ -362,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof ShopCheckoutRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/create-your-look': {
+      id: '/_shop/create-your-look'
+      path: '/create-your-look'
+      fullPath: '/create-your-look'
+      preLoaderRoute: typeof ShopCreateYourLookRouteImport
       parentRoute: typeof ShopRoute
     }
     '/_shop/favorites': {
@@ -491,6 +510,7 @@ interface ShopRouteChildren {
   ShopCartRoute: typeof ShopCartRoute
   ShopCatalogRoute: typeof ShopCatalogRoute
   ShopCheckoutRoute: typeof ShopCheckoutRoute
+  ShopCreateYourLookRoute: typeof ShopCreateYourLookRoute
   ShopFavoritesRoute: typeof ShopFavoritesRoute
   ShopOrderSuccessRoute: typeof ShopOrderSuccessRoute
   ShopSearchRoute: typeof ShopSearchRoute
@@ -504,6 +524,7 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopCartRoute: ShopCartRoute,
   ShopCatalogRoute: ShopCatalogRoute,
   ShopCheckoutRoute: ShopCheckoutRoute,
+  ShopCreateYourLookRoute: ShopCreateYourLookRoute,
   ShopFavoritesRoute: ShopFavoritesRoute,
   ShopOrderSuccessRoute: ShopOrderSuccessRoute,
   ShopSearchRoute: ShopSearchRoute,

@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the Outfit Builder page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/create-your-look");
+
+    expect(matches.at(-1)?.routeId).toBe("/_shop/create-your-look");
+  });
 });

@@ -5,8 +5,8 @@ import viteReact from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 
-// Standard Vite config (no Lovable). Deploy target is chosen by Nitro:
-// on Vercel it is detected automatically; locally it builds a Node server.
+// Standard Vite config (no Lovable). Builds for Cloudflare Workers by default;
+// set NITRO_PRESET=node-server to build a plain Node server instead.
 export default defineConfig(({ command }) => ({
   css: { transformer: "lightningcss" },
   resolve: {
@@ -32,7 +32,14 @@ export default defineConfig(({ command }) => ({
       // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
       server: { entry: "server" },
     }),
-    ...(command === "build" ? [nitro()] : []),
+    ...(command === "build"
+      ? [
+          nitro({
+            preset: process.env["NITRO_PRESET"] || "cloudflare-module",
+            cloudflare: { nodeCompat: true, deployConfig: true, wrangler: { name: "novasavdo" } },
+          }),
+        ]
+      : []),
     viteReact(),
   ],
 }));

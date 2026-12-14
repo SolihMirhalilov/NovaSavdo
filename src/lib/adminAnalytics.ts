@@ -15,9 +15,14 @@ export function estimatedArrival(departure: string | null): string | null {
 }
 export interface AnalyticsOrder { total: number; status: string; is_paid: boolean }
 export interface FinanceEntry { amount: number; direction: string }
+/** Statuses that mean the shop accepted the order (a sale, not just a request). */
+export const CONFIRMED_STATUSES = ["confirmed", "processing", "ready", "shipped", "delivered"] as const;
+export function isConfirmedStatus(status: string): boolean {
+  return (CONFIRMED_STATUSES as readonly string[]).includes(status);
+}
 export function orderMetrics(orders: AnalyticsOrder[]) {
   const active = orders.filter((o) => o.status !== "cancelled");
-  const confirmed = active.filter((o) => ["confirmed", "processing", "ready", "shipped", "delivered"].includes(o.status));
+  const confirmed = active.filter((o) => isConfirmedStatus(o.status));
   const sum = (list: AnalyticsOrder[]) => list.reduce((a, o) => a + Number(o.total), 0);
   const paid = active.filter((o) => o.is_paid);
   return { requests: sum(active), confirmed: sum(confirmed), paid: sum(paid), delivered: sum(active.filter((o) => o.status === "delivered")), average: confirmed.length ? sum(confirmed) / confirmed.length : 0, cancelled: orders.filter((o) => o.status === "cancelled").length };

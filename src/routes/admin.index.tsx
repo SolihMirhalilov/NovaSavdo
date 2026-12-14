@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, ErrorBox, Field, Loading, PageHeader, Select, statusLabel } from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
-import { orderMetrics } from "@/lib/adminAnalytics";
+import { isConfirmedStatus, orderMetrics } from "@/lib/adminAnalytics";
 import { meta } from "@/lib/meta";
 
 export const Route = createFileRoute("/admin/")({ head: () => meta("Обзор магазина", "Основные показатели и заказы Nova Savdo"), component: Dashboard });
@@ -39,7 +39,8 @@ function Dashboard() {
       const os = orders.data ?? [];
       const best = new Map<string, { qty: number; sum: number }>();
       for (const i of items.data ?? []) {
-        if ((i.orders as { status: string }).status === "cancelled") continue;
+        // Best sellers count only accepted orders, not unconfirmed requests.
+        if (!isConfirmedStatus((i.orders as { status: string }).status)) continue;
         const b = best.get(i.name) ?? { qty: 0, sum: 0 }; b.qty += i.quantity; b.sum += i.quantity * Number(i.price); best.set(i.name, b);
       }
       return {
@@ -61,7 +62,7 @@ function Dashboard() {
         const by = (s: string[]) => os.filter((o) => s.includes(o.status)).length;
         const metrics = orderMetrics(os);
         const stats: [string, string | number][] = [
-          ["Подтверждённые заказы", formatUZS(metrics.confirmed)], ["Сумма заявок", formatUZS(metrics.requests)], ["Оплаченные заказы", formatUZS(metrics.paid)], ["Jami buyurtmalar", os.length], ["Kutilayotgan", by(["new", "pending"])], ["Tasdiqlangan", by(["confirmed", "processing", "ready"])],
+          ["Tasdiqlangan buyurtmalar summasi", formatUZS(metrics.confirmed)], ["Barcha arizalar summasi", formatUZS(metrics.requests)], ["To'langan buyurtmalar summasi", formatUZS(metrics.paid)], ["Jami buyurtmalar", os.length], ["Kutilayotgan", by(["new", "pending"])], ["Tasdiqlangan", by(["confirmed", "processing", "ready"])],
           ["Yakunlangan", by(["delivered"])], ["Bekor qilingan", by(["cancelled"])], ["Mahsulotlar", d.products], ["Kategoriyalar", d.categories],
           ["Mijozlar", d.customers], ["Kam qolgan", d.low.length], ["Tugagan", d.out.length],
         ];

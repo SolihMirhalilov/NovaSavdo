@@ -36,8 +36,32 @@ const CATEGORY_BAND: Record<string, { top: number; height: number; side: "left" 
   accessory: { top: 10, height: 26, side: "right", width: 24 },
 };
 
-function bandFor(category: string | undefined): (typeof CATEGORY_BAND)[string] {
-  return CATEGORY_BAND[(category ?? "").toLowerCase()] ?? CATEGORY_BAND.accessory!;
+/**
+ * Keyword fallback (RU/UZ) used only while a product has no outfit_category set in
+ * admin — most existing catalog items predate that field. Matched against the
+ * product's own name, longest keyword first so e.g. "спортивная обувь" doesn't
+ * get caught by a shorter unrelated word.
+ */
+const CATEGORY_KEYWORDS: [string, string[]][] = [
+  ["outerwear", ["куртк", "пальто", "пуховик", "бушлат", "ветровк", "kurtka", "palto", "plash"]],
+  ["shoes", ["кроссов", "ботин", "туфл", "сандал", "кед", "сапог", "krossov", "poyabzal", "oyoq kiyim", "botinka", "tufli", "sandal", "etik"]],
+  ["bottoms", ["брюк", "штан", "джинс", "шорт", "легинс", "shim", "jins", "shortiq"]],
+  ["bags", ["сумк", "рюкзак", "sumka", "ryukzak"]],
+  ["hats", ["шапк", "кепк", "панам", "shapka", "kepka", "bosh kiyim"]],
+  ["tops", ["рубашк", "футболк", "свитер", "кофт", "худи", "джемпер", "толстовк", "rubashka", "futbolka", "sviter", "hudi", "kofta"]],
+];
+
+function guessCategory(product: Product): string {
+  const text = product.name.toLowerCase();
+  for (const [category, words] of CATEGORY_KEYWORDS) {
+    if (words.some((w) => text.includes(w))) return category;
+  }
+  return "accessory";
+}
+
+function bandFor(product: Product): (typeof CATEGORY_BAND)[string] {
+  const category = product.outfit?.category || guessCategory(product);
+  return CATEGORY_BAND[category.toLowerCase()] ?? CATEGORY_BAND.accessory!;
 }
 
 export interface OutfitLayoutStyle {
@@ -56,7 +80,7 @@ export interface OutfitLayoutStyle {
  */
 export function outfitLayoutStyle(product: Product, order: number): OutfitLayoutStyle {
   const settings = product.outfit;
-  const band = bandFor(settings?.category);
+  const band = bandFor(product);
   const scale = Math.min(2, Math.max(0.5, settings?.defaultScale ?? 1));
   const height = Math.min(92, band.height * scale);
   const position = settings?.defaultPosition && settings.defaultPosition !== "auto" ? settings.defaultPosition : undefined;

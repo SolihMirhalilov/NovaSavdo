@@ -67,6 +67,16 @@ describe("minimal Outfit Builder", () => {
     expect(outfitLayoutStyle(bag, 0).left).toBe("4%");
   });
 
+  it("guesses a layout category from the product name when outfit_category wasn't set in admin (legacy catalog items)", () => {
+    const jacket = product("jacket", 299000);
+    jacket.name = "Qishki issiq kurtka (uniseks)";
+    const pants = product("pants", 89000);
+    pants.name = "Qalin issiq jogger shim";
+    const jacketLayout = outfitLayoutStyle(jacket, 0);
+    const pantsLayout = outfitLayoutStyle(pants, 1);
+    expect(parseFloat(pantsLayout.top)).toBeGreaterThan(parseFloat(jacketLayout.top));
+  });
+
   it("gives an explicit layerPriority precedence over selection order", () => {
     const back = product("back", 40000);
     back.outfit = { enabled: true, category: "outerwear", defaultPosition: "auto", defaultScale: 1, layerPriority: 1, images: {} };

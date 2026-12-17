@@ -46,6 +46,34 @@ export async function fetchCatalog(locale: Locale) {
   return { categories, products, widgets: homeWidgets, settings: storeSettings };
 }
 
+export interface OutfitQuoteItem { productId: string; color?: string; size?: string; quantity: number }
+export interface OutfitQuoteResultItem { productId: string; color?: string; size?: string; quantity: number; originalPrice: number; unitPrice: number }
+export interface OutfitQuote {
+  items: OutfitQuoteResultItem[];
+  originalTotal: number;
+  total: number;
+  savings: number;
+  ruleId: string | null;
+  discountPercentage: number;
+}
+
+/** Server-side priced quote for a "look" (outfit) selection, including any category-combination discount. */
+export async function quoteOutfit(items: OutfitQuoteItem[]): Promise<OutfitQuote> {
+  const { data, error } = await supabase.rpc("quote_outfit", {
+    _items: items.map((i) => ({ productId: i.productId, color: i.color ?? "", size: i.size ?? "", quantity: i.quantity })),
+  });
+  if (error) throw new Error(error.message);
+  const d = data as { items: { productId: string; color: string; size: string; quantity: string; originalPrice: string; unitPrice: string }[]; originalTotal: number; total: number; savings: number; ruleId: string | null; discountPercentage: number };
+  return {
+    items: d.items.map((i) => ({
+      productId: i.productId, color: i.color || undefined, size: i.size || undefined,
+      quantity: Number(i.quantity), originalPrice: Number(i.originalPrice), unitPrice: Number(i.unitPrice),
+    })),
+    originalTotal: Number(d.originalTotal), total: Number(d.total), savings: Number(d.savings),
+    ruleId: d.ruleId, discountPercentage: Number(d.discountPercentage),
+  };
+}
+
 export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
   const { data, error } = await supabase.rpc("place_order", {
     _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,

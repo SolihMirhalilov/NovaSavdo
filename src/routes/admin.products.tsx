@@ -10,7 +10,27 @@ import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
 
-type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; outfit_enabled: boolean; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; product_outfit_images: { id: string; color: string; image_url: string }[]; inventory: { quantity: number } | { quantity: number }[] | null };
+type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; outfit_enabled: boolean; outfit_category: string | null; outfit_default_position: string | null; outfit_default_scale: number | null; outfit_layer_priority: number | null; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; product_outfit_images: { id: string; color: string; image_url: string }[]; inventory: { quantity: number } | { quantity: number }[] | null };
+
+/** Must match outfit_category_matches() in drizzle/migrations/0004_add_outfit_builder.sql and the discount rules' required_categories/additional_categories. */
+const OUTFIT_CATEGORIES = [
+  { value: "", label: "— tanlanmagan —" },
+  { value: "outerwear", label: "Tashqi kiyim (куртка, пальто)" },
+  { value: "tops", label: "Yuqori kiyim (футболка, свитер)" },
+  { value: "bottoms", label: "Quyi kiyim (брюки, джинсы)" },
+  { value: "shoes", label: "Oyoq kiyim" },
+  { value: "hats", label: "Bosh kiyim" },
+  { value: "bags", label: "Sumka" },
+  { value: "accessory", label: "Aksessuar" },
+];
+const OUTFIT_POSITIONS = [
+  { value: "auto", label: "Avtomatik (kategoriya bo'yicha)" },
+  { value: "center", label: "Markazda" },
+  { value: "left", label: "Chapda" },
+  { value: "right", label: "O'ngda" },
+  { value: "top", label: "Yuqorida" },
+  { value: "bottom", label: "Pastda" },
+];
 type Cat = { id: string; name_ru: string; parent_id: string | null };
 const qty = (r: Row) => (Array.isArray(r.inventory) ? r.inventory[0]?.quantity : r.inventory?.quantity) ?? 0;
 
@@ -59,10 +79,18 @@ function Page() {
 
 function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[]; onClose: () => void; onSaved: () => void }) {
   const [images, setImages] = useState<string[]>(row ? [...row.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url) : []);
-  const [outfitImage, setOutfitImage] = useState(row?.product_outfit_images.find((image) => image.color === "")?.image_url ?? "");
+  // Outfit cutout PNGs keyed by color ("" = generic/no-color fallback, used when the product has no color variants).
+  const [outfitImages, setOutfitImages] = useState<Record<string, string>>(
+    Object.fromEntries((row?.product_outfit_images ?? []).map((i) => [i.color, i.image_url])),
+  );
+  const [outfitCategory, setOutfitCategory] = useState(row?.outfit_category ?? "");
+  const [outfitPosition, setOutfitPosition] = useState(row?.outfit_default_position ?? "auto");
+  const [outfitScale, setOutfitScale] = useState(row?.outfit_default_scale ?? 1);
+  const [outfitLayer, setOutfitLayer] = useState(row?.outfit_layer_priority ?? 0);
+  const [colorsText, setColorsText] = useState(row?.colors.join(", ") ?? "");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [outfitUploading, setOutfitUploading] = useState(false);
+  const [outfitUploading, setOutfitUploading] = useState<string | null>(null);
   const onFiles = async (files: FileList | null) => {
     if (!files) return;
     setUploading(true);
@@ -70,13 +98,17 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
     catch (e) { toast.error(errMsg(e)); }
     setUploading(false);
   };
-  const onOutfitFile = async (file: File | undefined) => {
+  const onOutfitFile = async (color: string, file: File | undefined) => {
     if (!file) return;
-    setOutfitUploading(true);
-    try { setOutfitImage(await uploadOutfitImage(file)); }
+    setOutfitUploading(color);
+    try { const url = await uploadOutfitImage(file); setOutfitImages((x) => ({ ...x, [color]: url })); }
     catch (e) { toast.error(errMsg(e)); }
-    setOutfitUploading(false);
+    setOutfitUploading(null);
   };
+  // Distinct colors declared for this product; quote_outfit() requires an exact-color
+  // product_outfit_images row whenever the product has colors, so each one needs its own cutout.
+  const outfitColorSlots = colorsText.split(",").map((s) => s.trim()).filter(Boolean);
+  if (!outfitColorSlots.length) outfitColorSlots.push("");
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
@@ -98,16 +130,21 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         price, old_price: old && old > price ? old : null, category_id: g("category_id"), brand_id, sizes: list("sizes"), colors: list("colors"),
         is_active: f.get("is_active") === "on", is_featured: f.get("is_featured") === "on",
         outfit_enabled: f.get("outfit_enabled") === "on",
+        outfit_category: outfitCategory || null,
+        outfit_default_position: outfitPosition,
+        outfit_default_scale: outfitScale,
+        outfit_layer_priority: outfitLayer,
       };
       let id = row?.id;
       if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
       else { const r = await supabase.from("products").insert({ ...payload, slug: `${slugify(payload.name_ru)}-${Date.now().toString(36)}` }).select("id").single(); if (r.error) throw r.error; id = r.data.id; }
       const d = await supabase.from("product_images").delete().eq("product_id", id); if (d.error) throw d.error;
       if (images.length) { const r = await supabase.from("product_images").insert(images.map((url, i) => ({ product_id: id!, url, sort_order: i }))); if (r.error) throw r.error; }
-      const removeOutfit = await supabase.from("product_outfit_images").delete().eq("product_id", id).eq("color", "");
+      const removeOutfit = await supabase.from("product_outfit_images").delete().eq("product_id", id);
       if (removeOutfit.error) throw removeOutfit.error;
-      if (outfitImage) {
-        const savedOutfit = await supabase.from("product_outfit_images").insert({ product_id: id, color: "", image_url: outfitImage });
+      const outfitRows = Object.entries(outfitImages).filter(([, url]) => url);
+      if (outfitRows.length) {
+        const savedOutfit = await supabase.from("product_outfit_images").insert(outfitRows.map(([color, image_url]) => ({ product_id: id!, color, image_url })));
         if (savedOutfit.error) throw savedOutfit.error;
       }
       const cur = row ? qty(row) : 0;
@@ -133,7 +170,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         </Select>
         <Field label="Ombordagi soni" name="stock" type="number" min={0} defaultValue={row ? qty(row) : 0} />
         <Field label="O'lchamlar (vergul bilan)" name="sizes" defaultValue={row?.sizes.join(", ")} />
-        <Field label="Ranglar (vergul bilan)" name="colors" defaultValue={row?.colors.join(", ")} />
+        <Field label="Ranglar (vergul bilan)" name="colors" value={colorsText} onChange={(e) => setColorsText(e.target.value)} />
         <div className="sm:col-span-2"><Area label="Tavsif (RU)" name="description_ru" defaultValue={row?.description_ru} /></div>
         <Area label="Tavsif (UZ)" name="description_uz" defaultValue={row?.description_uz ?? ""} />
         <Area label="Tavsif (EN)" name="description_en" defaultValue={row?.description_en ?? ""} />
@@ -145,16 +182,31 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
           </div>
         </div>
         <div className="space-y-3 rounded-xl border p-4 sm:col-span-2">
-          <div><h3 className="font-semibold">Outfit Builder PNG</h3><p className="text-xs text-muted-foreground">Shaffof PNG rasm. Oddiy mahsulot rasmlari o'zgarmaydi.</p></div>
-          <div className="flex flex-wrap items-center gap-3">
-            {outfitImage && <div className="relative rounded-lg border bg-muted p-1"><img src={outfitImage} alt="Outfit Builder PNG" className="h-28 w-28 object-contain" /><button type="button" onClick={() => setOutfitImage("")} className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-destructive-foreground" aria-label="Outfit PNG ni olib tashlash"><X className="h-3 w-3" /></button></div>}
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm hover:bg-muted"><Upload className="h-4 w-4" />{outfitUploading ? "Yuklanmoqda…" : outfitImage ? "PNG ni almashtirish" : "PNG yuklash"}<input type="file" accept="image/png,.png" hidden onChange={(e) => void onOutfitFile(e.target.files?.[0])} /></label>
+          <div><h3 className="font-semibold">Obraz (Outfit Builder)</h3><p className="text-xs text-muted-foreground">Shaffof PNG kesmalar. Har bir rang uchun alohida rasm kerak — aks holda mijoz o'sha rangni tanlasa, "образ" tasdiqlanmaydi.</p></div>
+          <div className="space-y-2">
+            {outfitColorSlots.map((color) => (
+              <div key={color || "__generic"} className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/40 p-2">
+                <span className="w-24 shrink-0 text-xs font-semibold text-muted-foreground">{color || "Rangsiz"}</span>
+                {outfitImages[color] && <div className="relative rounded-lg border bg-background p-1"><img src={outfitImages[color]} alt="" className="h-16 w-16 object-contain" /><button type="button" onClick={() => setOutfitImages((x) => { const n = { ...x }; delete n[color]; return n; })} className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-destructive-foreground" aria-label="Olib tashlash"><X className="h-3 w-3" /></button></div>}
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs hover:bg-muted"><Upload className="h-3.5 w-3.5" />{outfitUploading === color ? "Yuklanmoqda…" : outfitImages[color] ? "Almashtirish" : "PNG yuklash"}<input type="file" accept="image/png,.png" hidden onChange={(e) => void onOutfitFile(color, e.target.files?.[0])} /></label>
+              </div>
+            ))}
           </div>
           <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="outfit_enabled" defaultChecked={row?.outfit_enabled ?? false} />Available in Outfit Builder</label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Select label="Obraz kategoriyasi" value={outfitCategory} onChange={(e) => setOutfitCategory(e.target.value)}>
+              {OUTFIT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </Select>
+            <Select label="Joylashuvi" value={outfitPosition} onChange={(e) => setOutfitPosition(e.target.value)}>
+              {OUTFIT_POSITIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </Select>
+            <Field label="O'lcham (0.5–2)" type="number" min={0.5} max={2} step={0.1} value={outfitScale} onChange={(e) => setOutfitScale(Number(e.target.value))} />
+            <Field label="Qatlam tartibi (layer)" type="number" step={1} value={outfitLayer} onChange={(e) => setOutfitLayer(Number(e.target.value))} />
+          </div>
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={row?.is_active ?? true} />Saytda ko'rsatish</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" defaultChecked={row?.is_featured} />Tavsiya etilgan</label>
-        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="outline" onClick={onClose}>Bekor</Btn><Btn type="submit" disabled={busy || uploading || outfitUploading}>{busy ? "Saqlanmoqda…" : "Saqlash"}</Btn></div>
+        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="outline" onClick={onClose}>Bekor</Btn><Btn type="submit" disabled={busy || uploading || !!outfitUploading}>{busy ? "Saqlanmoqda…" : "Saqlash"}</Btn></div>
       </form>
     </Modal>
   );

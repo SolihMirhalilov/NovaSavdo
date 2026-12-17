@@ -4,9 +4,11 @@ import { Check, Plus, Shirt, ShoppingCart, Trash2, WandSparkles } from "lucide-r
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
+import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { outfitImage, outfitTotal, toggleOutfitProduct, type OutfitSelection } from "@/lib/outfit";
+import { outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct, type OutfitSelection } from "@/lib/outfit";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -30,6 +32,8 @@ function OutfitBuilder() {
   const categories = useStore((state) => state.categories);
   const status = useCatalogStatus();
   const [selections, setSelections] = useState<OutfitSelection[]>([]);
+  const [quote, setQuote] = useState<OutfitQuote | null>(null);
+  const [quoteError, setQuoteError] = useState(false);
 
   useEffect(() => {
     if (!initialProduct) return;
@@ -55,12 +59,39 @@ function OutfitBuilder() {
       products: available.filter((product) => product.categoryId === category.id),
     }))
     .filter((group) => group.products.length > 0);
-  const total = outfitTotal(selections, products);
+  const naiveTotal = outfitTotal(selections, products);
+
+  useEffect(() => {
+    if (!selected.length) { setQuote(null); setQuoteError(false); return; }
+    let cancelled = false;
+    quoteOutfit(selected.map(({ selection }) => ({ productId: selection.productId, color: selection.color, size: selection.size, quantity: 1 })))
+      .then((q) => { if (!cancelled) { setQuote(q); setQuoteError(false); } })
+      .catch(() => { if (!cancelled) { setQuote(null); setQuoteError(true); } });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(selections)]);
+
+  const total = quote?.total ?? naiveTotal;
+  const savings = quote?.savings ?? 0;
 
   const addToCart = () => {
     if (!selected.length) return;
-    cartService.addOutfit(selected.map(({ selection }) => ({ ...selection, quantity: 1 })));
-    toast.success("Образ добавлен в корзину");
+    const groupId = uid();
+    const priced = new Map(quote?.items.map((i) => [`${i.productId}:${i.color ?? ""}:${i.size ?? ""}`, i]));
+    cartService.addOutfit(selected.map(({ selection, product }) => {
+      const key = `${selection.productId}:${selection.color ?? ""}:${selection.size ?? ""}`;
+      const pricedItem = priced.get(key);
+      return {
+        ...selection,
+        quantity: 1,
+        outfitGroupId: groupId,
+        outfitRuleId: quote?.ruleId ?? undefined,
+        outfitDiscountPercent: quote?.discountPercentage ?? undefined,
+        unitPrice: pricedItem?.unitPrice ?? product.price,
+        originalUnitPrice: pricedItem?.originalPrice ?? product.price,
+      };
+    }));
+    toast.success(savings > 0 ? `Образ добавлен в корзину — скидка ${formatUZS(savings)}` : "Образ добавлен в корзину");
     void navigate({ to: "/cart" });
   };
 
@@ -80,15 +111,18 @@ function OutfitBuilder() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="space-y-4 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
           <div className="relative h-[420px] overflow-hidden rounded-3xl border bg-muted sm:h-[520px]">
-            {selected.length ? selected.map(({ selection, product }, index) => (
-              <img
-                key={product.id}
-                src={outfitImage(product, selection.color)}
-                alt={product.name}
-                className="absolute inset-0 h-full w-full object-contain p-6"
-                style={{ zIndex: index + 1 }}
-              />
-            )) : (
+            {selected.length ? selected.map(({ selection, product }, index) => {
+              const layout = outfitLayoutStyle(product, index);
+              return (
+                <img
+                  key={product.id}
+                  src={outfitImage(product, selection.color)}
+                  alt={product.name}
+                  className="absolute object-contain drop-shadow-md"
+                  style={{ top: layout.top, left: layout.left, right: layout.right, height: layout.height, transform: layout.transform, zIndex: layout.zIndex }}
+                />
+              );
+            }) : (
               <div className="grid h-full place-items-center p-8 text-center text-muted-foreground">
                 <div><Shirt className="mx-auto mb-3 h-12 w-12" /><p className="font-medium">Выберите товары справа</p><p className="mt-1 text-sm">Они появятся здесь</p></div>
               </div>
@@ -111,7 +145,16 @@ function OutfitBuilder() {
                 ))}
               </ul>
             ) : <p className="mb-4 text-sm text-muted-foreground">Пока ничего не выбрано.</p>}
-            <div className="mb-4 flex items-center justify-between border-t pt-4"><span className="font-bold">Итого</span><span className="text-xl font-extrabold">{formatUZS(total)}</span></div>
+            <div className="mb-4 border-t pt-4">
+              {savings > 0 && (
+                <div className="mb-1 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Скидка за образ{quote?.discountPercentage ? ` (${quote.discountPercentage}%)` : ""}</span>
+                  <span className="font-semibold text-success">−{formatUZS(savings)}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between"><span className="font-bold">Итого</span><span className="text-xl font-extrabold">{formatUZS(total)}</span></div>
+              {quoteError && selected.length > 1 && <p className="mt-1 text-xs text-muted-foreground">Не удалось проверить скидку на образ — показана сумма без неё.</p>}
+            </div>
             <button onClick={addToCart} disabled={!selected.length} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"><ShoppingCart className="h-5 w-5" />Добавить образ в корзину</button>
           </div>
         </section>

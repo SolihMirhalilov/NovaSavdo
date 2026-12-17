@@ -11,6 +11,76 @@ export function outfitImage(product: Product, color?: string): string {
   return (color ? images?.[color] : undefined) || images?.[""] || product.images[0] || "/placeholder.svg";
 }
 
+/**
+ * Where a product's cutout PNG sits in the flat-lay "look" preview by default,
+ * keyed by outfit_category. Anything not listed falls back to "accessory".
+ * top/height are percentages of the preview canvas; side is the default
+ * horizontal anchor before `defaultPosition` overrides it.
+ */
+const CATEGORY_BAND: Record<string, { top: number; height: number; side: "left" | "right" | "center"; width: number }> = {
+  hats: { top: 0, height: 22, side: "center", width: 34 },
+  "caps-hats": { top: 0, height: 22, side: "center", width: 34 },
+  outerwear: { top: 6, height: 52, side: "center", width: 62 },
+  jackets: { top: 6, height: 52, side: "center", width: 62 },
+  blazers: { top: 6, height: 52, side: "center", width: 62 },
+  coats: { top: 6, height: 52, side: "center", width: 62 },
+  tops: { top: 14, height: 46, side: "center", width: 56 },
+  shirts: { top: 14, height: 46, side: "center", width: 56 },
+  "t-shirts": { top: 14, height: 46, side: "center", width: 56 },
+  sweaters: { top: 14, height: 46, side: "center", width: 56 },
+  bottoms: { top: 46, height: 48, side: "center", width: 48 },
+  pants: { top: 46, height: 48, side: "center", width: 48 },
+  jeans: { top: 46, height: 48, side: "center", width: 48 },
+  shoes: { top: 78, height: 20, side: "center", width: 36 },
+  bags: { top: 36, height: 34, side: "right", width: 28 },
+  accessory: { top: 10, height: 26, side: "right", width: 24 },
+};
+
+function bandFor(category: string | undefined): (typeof CATEGORY_BAND)[string] {
+  return CATEGORY_BAND[(category ?? "").toLowerCase()] ?? CATEGORY_BAND.accessory!;
+}
+
+export interface OutfitLayoutStyle {
+  top: string;
+  height: string;
+  left?: string;
+  right?: string;
+  transform?: string;
+  zIndex: number;
+}
+
+/**
+ * Positions one product's cutout image inside the flat-lay preview canvas.
+ * `order` is the item's position among the current selection, used only as a
+ * stable zIndex fallback when the product has no explicit layerPriority.
+ */
+export function outfitLayoutStyle(product: Product, order: number): OutfitLayoutStyle {
+  const settings = product.outfit;
+  const band = bandFor(settings?.category);
+  const scale = Math.min(2, Math.max(0.5, settings?.defaultScale ?? 1));
+  const height = Math.min(92, band.height * scale);
+  const position = settings?.defaultPosition && settings.defaultPosition !== "auto" ? settings.defaultPosition : undefined;
+
+  let top = band.top;
+  if (position === "top") top = 0;
+  else if (position === "bottom") top = Math.max(0, 100 - height);
+  else if (position === "center" || position === undefined) top = band.top;
+
+  const side = position === "left" || position === "right" || position === "center" ? position : band.side;
+  const horizontal = side === "center"
+    ? { left: "50%", transform: "translateX(-50%)" }
+    : side === "left"
+      ? { left: "4%" }
+      : { right: "4%" };
+
+  return {
+    top: `${top}%`,
+    height: `${height}%`,
+    ...horizontal,
+    zIndex: settings?.layerPriority || order + 1,
+  };
+}
+
 export function outfitTotal(selections: OutfitSelection[], products: Product[]): number {
   return selections.reduce((total, selection) => {
     const product = products.find((item) => item.id === selection.productId);

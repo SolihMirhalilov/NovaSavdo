@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outfitImage, outfitTotal, toggleOutfitProduct } from "@/lib/outfit";
+import { outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct } from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
 const product = (id: string, price: number): Product => ({
@@ -48,5 +48,31 @@ describe("minimal Outfit Builder", () => {
     const added = toggleOutfitProduct([], item);
     expect(added).toEqual([{ productId: "a", color: "Black", size: "M" }]);
     expect(toggleOutfitProduct(added, item)).toEqual([]);
+  });
+
+  it("positions items by their outfit category, not just selection order", () => {
+    const top = product("top", 100000);
+    top.outfit = { enabled: true, category: "tops", defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} };
+    const shoes = product("shoes", 50000);
+    shoes.outfit = { enabled: true, category: "shoes", defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} };
+    // Selected in reverse visual order; the layout should still put shoes below the top.
+    const shoesLayout = outfitLayoutStyle(shoes, 0);
+    const topLayout = outfitLayoutStyle(top, 1);
+    expect(parseFloat(shoesLayout.top)).toBeGreaterThan(parseFloat(topLayout.top));
+  });
+
+  it("lets an explicit defaultPosition override the category default", () => {
+    const bag = product("bag", 70000);
+    bag.outfit = { enabled: true, category: "bags", defaultPosition: "left", defaultScale: 1, layerPriority: 0, images: {} };
+    expect(outfitLayoutStyle(bag, 0).left).toBe("4%");
+  });
+
+  it("gives an explicit layerPriority precedence over selection order", () => {
+    const back = product("back", 40000);
+    back.outfit = { enabled: true, category: "outerwear", defaultPosition: "auto", defaultScale: 1, layerPriority: 1, images: {} };
+    const front = product("front", 40000);
+    front.outfit = { enabled: true, category: "tops", defaultPosition: "auto", defaultScale: 1, layerPriority: 5, images: {} };
+    // "back" was selected after "front" (higher order index) but has the lower layerPriority.
+    expect(outfitLayoutStyle(back, 1).zIndex).toBeLessThan(outfitLayoutStyle(front, 0).zIndex);
   });
 });

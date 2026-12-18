@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct } from "@/lib/outfit";
+import { groupOutfitProducts, nextTier, outfitImage, outfitLayoutStyle, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
 const product = (id: string, price: number): Product => ({
@@ -84,5 +84,36 @@ describe("minimal Outfit Builder", () => {
     front.outfit = { enabled: true, category: "tops", defaultPosition: "auto", defaultScale: 1, layerPriority: 5, images: {} };
     // "back" was selected after "front" (higher order index) but has the lower layerPriority.
     expect(outfitLayoutStyle(back, 1).zIndex).toBeLessThan(outfitLayoutStyle(front, 0).zIndex);
+  });
+});
+
+describe("Outfit page sections and count discounts", () => {
+  const named = (id: string, name: string, category = ""): Product => ({
+    ...product(id, 1000),
+    name,
+    outfit: { enabled: true, category, defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} },
+  });
+
+  it("puts each item in the right section, using the name when no category is set", () => {
+    expect(outfitSection(named("a", "Зимнее пальто"))).toBe("outerwear");
+    expect(outfitSection(named("b", "Qalin jogger shim"))).toBe("bottoms");
+    expect(outfitSection(named("c", "Кроссовки белые"))).toBe("shoes");
+    expect(outfitSection(named("d", "Kepka"))).toBe("extras");
+    expect(outfitSection(named("e", "Something", "jackets"))).toBe("outerwear");
+    expect(outfitSection(named("f", "Something"))).toBe("extras");
+  });
+
+  it("orders sections coat, trousers, shoes, tops, extras and drops empty ones", () => {
+    const groups = groupOutfitProducts([named("1", "Kepka"), named("2", "Кроссовки"), named("3", "Куртка"), named("4", "Брюки")]);
+    expect(groups.map((g) => g.key)).toEqual(["outerwear", "bottoms", "shoes", "extras"]);
+  });
+
+  it("picks the best tier and the next one to reach", () => {
+    const tiers = [{ minimumQuantity: 2, percent: 5 }, { minimumQuantity: 3, percent: 8 }, { minimumQuantity: 5, percent: 13 }];
+    expect(tierFor(tiers, 1)).toBeUndefined();
+    expect(tierFor(tiers, 4)?.percent).toBe(8);
+    expect(nextTier(tiers, 1, 0)).toEqual({ minimumQuantity: 2, percent: 5 });
+    expect(nextTier(tiers, 3, 8)).toEqual({ minimumQuantity: 5, percent: 13 });
+    expect(nextTier(tiers, 5, 13)).toBeUndefined();
   });
 });

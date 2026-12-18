@@ -1,16 +1,17 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { Check, Plus, Shirt, ShoppingCart, Trash2, WandSparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, Plus, Shirt, ShoppingCart, Trash2, WandSparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { quoteOutfit, type OutfitQuote } from "@/lib/db";
+import { fetchOutfitCountTiers, quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct, type OutfitSelection } from "@/lib/outfit";
+import { groupOutfitProducts, nextTier, outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
+import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const outfitSearchSchema = z.object({
@@ -29,11 +30,17 @@ function OutfitBuilder() {
   const navigate = useNavigate();
   const { product: initialProduct, color: initialColor, size: initialSize } = Route.useSearch();
   const products = useStore((state) => state.products);
-  const categories = useStore((state) => state.categories);
   const status = useCatalogStatus();
   const [selections, setSelections] = useState<OutfitSelection[]>([]);
   const [quote, setQuote] = useState<OutfitQuote | null>(null);
   const [quoteError, setQuoteError] = useState(false);
+  const [tiers, setTiers] = useState<OutfitCountTier[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchOutfitCountTiers().then((t) => { if (!cancelled) setTiers(t); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!initialProduct) return;
@@ -52,13 +59,7 @@ function OutfitBuilder() {
     const product = products.find((item) => item.id === selection.productId);
     return product ? [{ selection, product }] : [];
   });
-  const available = products.filter((product) => product.outfit?.enabled);
-  const groups = categories
-    .map((category) => ({
-      category,
-      products: available.filter((product) => product.categoryId === category.id),
-    }))
-    .filter((group) => group.products.length > 0);
+  const sections = groupOutfitProducts(products.filter((product) => product.outfit?.enabled));
   const naiveTotal = outfitTotal(selections, products);
 
   useEffect(() => {
@@ -73,6 +74,10 @@ function OutfitBuilder() {
 
   const total = quote?.total ?? naiveTotal;
   const savings = quote?.savings ?? 0;
+  const currentPercent = quote?.discountPercentage ?? 0;
+  const upcoming = nextTier(tiers, selected.length, currentPercent);
+
+  const toggle = (product: Product) => setSelections((current) => toggleOutfitProduct(current, product));
 
   const addToCart = () => {
     if (!selected.length) return;
@@ -96,21 +101,30 @@ function OutfitBuilder() {
   };
 
   if (status === "loading" && !products.length) {
-    return <div className="grid gap-6 lg:grid-cols-2"><div className="h-[520px] animate-pulse rounded-3xl bg-muted" /><div className="h-[520px] animate-pulse rounded-3xl bg-muted" /></div>;
+    return <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]"><div className="h-[380px] animate-pulse rounded-3xl bg-muted" /><div className="h-[380px] animate-pulse rounded-3xl bg-muted" /></div>;
   }
   if (status === "error" && !products.length) {
     return <div className="rounded-2xl bg-muted p-10 text-center"><p className="font-semibold">Не удалось загрузить товары</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">Попробовать снова</button></div>;
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl"><WandSparkles className="h-7 w-7 text-primary" />Подбери себе лук</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Выберите товары, проверьте образ и добавьте его в корзину.</p>
+        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl"><WandSparkles className="h-6 w-6 text-primary" />Подбери себе лук</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Выберите вещи из каждого раздела, проверьте образ и добавьте его в корзину.</p>
+        {tiers.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2" aria-label="Скидки за образ">
+            {tiers.map((tier) => (
+              <span key={`${tier.minimumQuantity}-${tier.percent}`} className={cn("rounded-full border px-3 py-1 text-xs font-semibold", currentPercent === tier.percent && selected.length >= tier.minimumQuantity ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                {tier.minimumQuantity} {itemsWord(tier.minimumQuantity)} −{tier.percent}%
+              </span>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="space-y-4 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
-          <div className="relative h-[420px] overflow-hidden rounded-3xl border bg-muted sm:h-[520px]">
+      <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className="space-y-3 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
+          <div className="relative mx-auto h-[300px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[360px]">
             {selected.length ? selected.map(({ selection, product }, index) => {
               const layout = outfitLayoutStyle(product, index);
               return (
@@ -123,69 +137,107 @@ function OutfitBuilder() {
                 />
               );
             }) : (
-              <div className="grid h-full place-items-center p-8 text-center text-muted-foreground">
-                <div><Shirt className="mx-auto mb-3 h-12 w-12" /><p className="font-medium">Выберите товары справа</p><p className="mt-1 text-sm">Они появятся здесь</p></div>
+              <div className="grid h-full place-items-center p-6 text-center text-muted-foreground">
+                <div><Shirt className="mx-auto mb-2 h-10 w-10" /><p className="text-sm font-medium">Выберите вещи в разделах</p><p className="mt-1 text-xs">Они появятся здесь</p></div>
               </div>
             )}
           </div>
-          <div className="rounded-2xl border p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="font-bold">Выбранные товары</h2>
-              <span className="text-sm text-muted-foreground">{selected.length} шт.</span>
+          <div className="rounded-2xl border p-3">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-bold">Выбранные товары</h2>
+              <span className="text-xs text-muted-foreground">{selected.length} шт.</span>
             </div>
             {selected.length ? (
-              <ul className="mb-4 divide-y">
+              <ul className="mb-3 divide-y">
                 {selected.map(({ selection, product }) => (
-                  <li key={product.id} className="flex items-center gap-3 py-3">
-                    <img src={outfitImage(product, selection.color)} alt="" className="h-12 w-12 rounded-lg bg-muted object-contain" />
-                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{product.name}</p><p className="text-xs text-muted-foreground">{[selection.color, selection.size].filter(Boolean).join(" · ") || "Без варианта"}</p></div>
-                    <span className="whitespace-nowrap text-sm font-semibold">{formatUZS(product.price)}</span>
-                    <button onClick={() => setSelections((current) => current.filter((item) => item.productId !== product.id))} className="p-2 text-muted-foreground hover:text-destructive" aria-label={`Убрать ${product.name}`}><Trash2 className="h-4 w-4" /></button>
+                  <li key={product.id} className="flex items-center gap-2 py-2">
+                    <img src={outfitImage(product, selection.color)} alt="" className="h-10 w-10 rounded-lg bg-muted object-contain" />
+                    <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{product.name}</p><p className="text-[11px] text-muted-foreground">{[selection.color, selection.size].filter(Boolean).join(" · ") || "Без варианта"}</p></div>
+                    <span className="whitespace-nowrap text-xs font-semibold">{formatUZS(product.price)}</span>
+                    <button onClick={() => setSelections((current) => current.filter((item) => item.productId !== product.id))} className="p-1.5 text-muted-foreground hover:text-destructive" aria-label={`Убрать ${product.name}`}><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>
-            ) : <p className="mb-4 text-sm text-muted-foreground">Пока ничего не выбрано.</p>}
-            <div className="mb-4 border-t pt-4">
+            ) : <p className="mb-3 text-xs text-muted-foreground">Пока ничего не выбрано.</p>}
+            <div className="mb-3 border-t pt-3">
               {savings > 0 && (
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Скидка за образ{quote?.discountPercentage ? ` (${quote.discountPercentage}%)` : ""}</span>
                   <span className="font-semibold text-success">−{formatUZS(savings)}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between"><span className="font-bold">Итого</span><span className="text-xl font-extrabold">{formatUZS(total)}</span></div>
+              <div className="flex items-center justify-between"><span className="font-bold">Итого</span><span className="text-lg font-extrabold">{formatUZS(total)}</span></div>
+              {upcoming && (
+                <p className="mt-1 text-xs text-primary">
+                  Добавьте ещё {upcoming.minimumQuantity - selected.length} {itemsWord(upcoming.minimumQuantity - selected.length)} — скидка станет {upcoming.percent}%
+                </p>
+              )}
               {quoteError && selected.length > 1 && <p className="mt-1 text-xs text-muted-foreground">Не удалось проверить скидку на образ — показана сумма без неё.</p>}
             </div>
-            <button onClick={addToCart} disabled={!selected.length} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"><ShoppingCart className="h-5 w-5" />Добавить образ в корзину</button>
+            <button onClick={addToCart} disabled={!selected.length} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"><ShoppingCart className="h-4 w-4" />Добавить образ в корзину</button>
           </div>
         </section>
 
-        <section className="min-w-0" aria-label="Товары для образа">
-          <h2 className="mb-4 text-xl font-extrabold">Товары</h2>
-          {groups.length ? <div className="space-y-7">{groups.map(({ category, products: items }) => (
-            <div key={category.id}>
-              <h3 className="mb-3 font-bold">{category.name}</h3>
-              <div className="grid grid-cols-2 gap-3">
-                {items.map((product) => {
-                  const isSelected = selections.some((item) => item.productId === product.id);
-                  return (
-                    <article key={product.id} className={cn("overflow-hidden rounded-2xl border bg-card", isSelected && "border-primary")}>
-                      <Link to="/product/$slug" params={{ slug: product.slug }} className="block bg-muted"><img src={product.images[0]} alt={product.name} className="aspect-square w-full object-cover" /></Link>
-                      <div className="space-y-2 p-3">
-                        <Link to="/product/$slug" params={{ slug: product.slug }} className="line-clamp-2 min-h-10 text-sm font-medium hover:text-primary">{product.name}</Link>
-                        <p className="font-extrabold">{formatUZS(product.price)}</p>
-                        <button disabled={!isSelected && product.stock <= 0} onClick={() => setSelections((current) => toggleOutfitProduct(current, product))} aria-pressed={isSelected} className={cn("flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-sm font-semibold", isSelected ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted", "disabled:cursor-not-allowed disabled:opacity-50")}>
-                          {isSelected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{isSelected ? "Убрать" : product.stock > 0 ? "Добавить" : "Нет в наличии"}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          ))}</div> : (
+        <section className="min-w-0 space-y-6" aria-label="Товары для образа">
+          {sections.length ? sections.map((section) => (
+            <OutfitRail
+              key={section.key}
+              title={section.title}
+              products={section.products}
+              isSelected={(id) => selections.some((item) => item.productId === id)}
+              onToggle={toggle}
+            />
+          )) : (
             <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">Пока нет товаров для конструктора. Включите «Available in Outfit Builder» в карточке товара.</div>
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+function itemsWord(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "вещь";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "вещи";
+  return "вещей";
+}
+
+/** One horizontal slider of small product cards for a single section of the look. */
+function OutfitRail({ title, products, isSelected, onToggle }: { title: string; products: Product[]; isSelected: (id: string) => boolean; onToggle: (product: Product) => void }) {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (direction: 1 | -1) => {
+    const el = track.current;
+    if (el) el.scrollBy({ left: direction * Math.max(160, el.clientWidth * 0.8), behavior: "smooth" });
+  };
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-base font-extrabold">{title} <span className="text-xs font-medium text-muted-foreground">{products.length}</span></h2>
+        {products.length > 2 && (
+          <div className="hidden gap-1 sm:flex">
+            <button onClick={() => scroll(-1)} className="grid h-8 w-8 place-items-center rounded-full border hover:bg-muted" aria-label={`${title}: назад`}><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={() => scroll(1)} className="grid h-8 w-8 place-items-center rounded-full border hover:bg-muted" aria-label={`${title}: вперёд`}><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        )}
+      </div>
+      <div ref={track} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none lg:mx-0 lg:px-0">
+        {products.map((product) => {
+          const chosen = isSelected(product.id);
+          return (
+            <article key={product.id} className={cn("w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[160px]", chosen && "border-primary ring-1 ring-primary")}>
+              <Link to="/product/$slug" params={{ slug: product.slug }} className="block bg-muted"><img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover" /></Link>
+              <div className="space-y-1.5 p-2">
+                <Link to="/product/$slug" params={{ slug: product.slug }} className="line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary">{product.name}</Link>
+                <p className="text-sm font-extrabold">{formatUZS(product.price)}</p>
+                <button disabled={!chosen && product.stock <= 0} onClick={() => onToggle(product)} aria-pressed={chosen} className={cn("flex w-full items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold", chosen ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted", "disabled:cursor-not-allowed disabled:opacity-50")}>
+                  {chosen ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}{chosen ? "Убрать" : product.stock > 0 ? "Добавить" : "Нет в наличии"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );

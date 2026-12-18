@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { OutfitCountTier } from "./outfit";
 import type { Category, HomeWidget, Product, ProductOutfitSettings, StoreSettings, Locale } from "./types";
 
 /** Loads the public catalog from the database and maps rows to the app's types. */
@@ -72,6 +73,25 @@ export async function quoteOutfit(items: OutfitQuoteItem[]): Promise<OutfitQuote
     originalTotal: Number(d.originalTotal), total: Number(d.total), savings: Number(d.savings),
     ruleId: d.ruleId, discountPercentage: Number(d.discountPercentage),
   };
+}
+
+/**
+ * Active "count only" look discounts (no category or product conditions), e.g. 2 items −5%, 3 items −8%.
+ * Read-only hint for the shopper; the real price always comes from quote_outfit on the server.
+ */
+export async function fetchOutfitCountTiers(): Promise<OutfitCountTier[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("outfit_discount_rules")
+    .select("minimum_quantity, discount_percentage, required_categories, additional_categories, required_product_ids, discount_scope")
+    .eq("is_active", true)
+    .lte("starts_at", today)
+    .gte("ends_at", today);
+  if (error) throw new Error(error.message);
+  return (data ?? [])
+    .filter((r) => r.discount_scope === "entire" && !r.required_categories.length && !r.additional_categories.length && !r.required_product_ids.length)
+    .map((r) => ({ minimumQuantity: r.minimum_quantity, percent: r.discount_percentage }))
+    .sort((a, b) => a.minimumQuantity - b.minimumQuantity);
 }
 
 export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {

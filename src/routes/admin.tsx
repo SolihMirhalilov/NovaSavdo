@@ -1,6 +1,6 @@
 import type React from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { BarChart3, Boxes, FolderTree, Home, Import, LogOut, Menu, Package, Percent, Settings, ShoppingBag, Users, Wallet } from "lucide-react";
+import { BarChart3, Boxes, FolderTree, Home, Import, LogOut, Menu, Package, Percent, Settings, Shirt, ShoppingBag, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field } from "@/components/admin/ui";
@@ -27,6 +27,7 @@ const nav = [
   { to: "/admin/inventory", label: "Ombor", icon: Boxes },
   { to: "/admin/homepage", label: "Bosh sahifa bloklari", icon: Home },
   { to: "/admin/promotions", label: "Aksiyalar", icon: Percent },
+  { to: "/admin/outfit-discounts", label: "Скидки за образ", icon: Shirt },
   { to: "/admin/import-export", label: "Import / Eksport", icon: Import },
   { to: "/admin/settings", label: "Sozlamalar", icon: Settings },
 ] as const;

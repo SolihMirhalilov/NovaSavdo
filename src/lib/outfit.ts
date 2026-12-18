@@ -51,7 +51,7 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
   ["tops", ["рубашк", "футболк", "свитер", "кофт", "худи", "джемпер", "толстовк", "rubashka", "futbolka", "sviter", "hudi", "kofta"]],
 ];
 
-function guessCategory(product: Product): string {
+export function guessCategory(product: Product): string {
   const text = product.name.toLowerCase();
   for (const [category, words] of CATEGORY_KEYWORDS) {
     if (words.some((w) => text.includes(w))) return category;
@@ -127,4 +127,56 @@ export function toggleOutfitProduct(
       size: product.variants.sizes[0],
     },
   ];
+}
+
+/**
+ * Sections of the "Образ" page, in the order shoppers see them. Each product lands
+ * in one section by its outfit_category (or the name-based guess for legacy items).
+ */
+export type OutfitSectionKey = "outerwear" | "bottoms" | "shoes" | "tops" | "extras";
+
+export const OUTFIT_SECTIONS: { key: OutfitSectionKey; title: string }[] = [
+  { key: "outerwear", title: "Верхняя одежда" },
+  { key: "bottoms", title: "Брюки и джинсы" },
+  { key: "shoes", title: "Обувь" },
+  { key: "tops", title: "Рубашки, футболки, свитера" },
+  { key: "extras", title: "Дополнительно: кепки, сумки, аксессуары" },
+];
+
+const SECTION_BY_CATEGORY: Record<string, OutfitSectionKey> = {
+  outerwear: "outerwear", jackets: "outerwear", blazers: "outerwear", coats: "outerwear",
+  bottoms: "bottoms", pants: "bottoms", jeans: "bottoms",
+  shoes: "shoes",
+  tops: "tops", shirts: "tops", "t-shirts": "tops", sweaters: "tops",
+};
+
+export function outfitSection(product: Product): OutfitSectionKey {
+  const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
+  return SECTION_BY_CATEGORY[category] ?? "extras";
+}
+
+export function groupOutfitProducts(products: Product[]): { key: OutfitSectionKey; title: string; products: Product[] }[] {
+  return OUTFIT_SECTIONS
+    .map((section) => ({ ...section, products: products.filter((product) => outfitSection(product) === section.key) }))
+    .filter((section) => section.products.length > 0);
+}
+
+/** A discount that depends only on how many items are in the look (no category or product conditions). */
+export interface OutfitCountTier {
+  minimumQuantity: number;
+  percent: number;
+}
+
+/** Best count-only tier for a look of `count` items, or undefined when none applies. */
+export function tierFor(tiers: OutfitCountTier[], count: number): OutfitCountTier | undefined {
+  return tiers
+    .filter((tier) => tier.minimumQuantity <= count)
+    .sort((a, b) => b.percent - a.percent)[0];
+}
+
+/** The next tier that would raise the discount if the shopper added more items. */
+export function nextTier(tiers: OutfitCountTier[], count: number, currentPercent: number): OutfitCountTier | undefined {
+  return tiers
+    .filter((tier) => tier.minimumQuantity > count && tier.percent > currentPercent)
+    .sort((a, b) => a.minimumQuantity - b.minimumQuantity || b.percent - a.percent)[0];
 }

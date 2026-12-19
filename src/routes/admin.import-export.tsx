@@ -78,7 +78,7 @@ function ZipImport() {
       const manifest = jsonBytes ? JSON.parse(new TextDecoder().decode(jsonBytes)) : csvToManifest(new TextDecoder().decode(files.get(csvName!)));
       const cats = await supabase.from("categories").select("id, slug");
       if (cats.error) throw cats.error;
-      const catId = new Map(cats.data.map((c) => [c.slug, c.id]));
+      const catId = new Map<string, string>(cats.data.map((c) => [c.slug, c.id]));
       const { products, errors, warnings } = parseManifest(manifest, new Set(files.keys()), new Set(catId.keys()));
       rep.errors.push(...errors);
       rep.warnings.push(...warnings);
@@ -131,7 +131,7 @@ function ZipImport() {
         <p className="text-muted-foreground">products.json (yoki Google Sheets'dan yuklab olingan .csv) va rasmlarni tanlang: bitta yoki bir nechta ZIP (masalan, Google Drive papkasi yuklab olingan ZIP) yoki alohida fayllar. Rasmlar fayl nomi bo'yicha topiladi. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
         <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
           {busy ? "Yuklanmoqda…" : "Fayllarni tanlash"}
-          <input type="file" multiple accept=".zip,application/zip,.json,application/json,.csv,text/csv,image/*" hidden disabled={busy} onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
+          <input type="file" multiple accept=".zip,application/zip,.json,application/json,.csv,text/csv,image/*" hidden disabled={busy} onChange={(e) => { const f: File[] = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
         </label>
         {progress && <p>{progress}</p>}
         {report && (

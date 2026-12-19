@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Btn, Card, PageHeader, errMsg } from "@/components/admin/ui";
 import { slugify, uploadImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
-import { imageMime, parseManifest } from "@/lib/productImport";
+import { baseName, imageMime, parseManifest } from "@/lib/productImport";
 import { unzip } from "@/lib/zip";
 
 export const Route = createFileRoute("/admin/import-export")({ component: Page });
@@ -47,7 +47,7 @@ function Page() {
   );
 }
 
-type Report = { created: number; skipped: string[]; errors: string[] };
+type Report = { created: number; skipped: string[]; errors: string[]; warnings: string[] };
 
 // Supabase errors are plain objects, not Error instances.
 const why = (e: unknown) => (e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : errMsg(e));
@@ -58,18 +58,27 @@ function ZipImport() {
   const [progress, setProgress] = useState("");
   const [report, setReport] = useState<Report | null>(null);
 
-  const run = async (file: File) => {
-    setBusy(true); setReport(null); setProgress("ZIP o'qilmoqda…");
-    const rep: Report = { created: 0, skipped: [], errors: [] };
+  const run = async (picked: File[]) => {
+    setBusy(true); setReport(null); setProgress("Fayllar o'qilmoqda…");
+    const rep: Report = { created: 0, skipped: [], errors: [], warnings: [] };
+    const label = picked.map((f) => f.name).join(", ");
     try {
-      const files = await unzip(new Uint8Array(await file.arrayBuffer()));
+      // Images and products.json may come in one or several ZIPs (e.g. Google Drive folder downloads) or as loose files.
+      const files = new Map<string, Uint8Array>();
+      for (const f of picked) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        if (/\.zip$/i.test(f.name)) {
+          for (const [path, data] of await unzip(bytes)) { files.set(path, data); files.set(baseName(path), data); }
+        } else files.set(f.name, bytes);
+      }
       const manifestBytes = files.get("products.json");
-      if (!manifestBytes) throw new Error("ZIP ichida products.json yo'q");
+      if (!manifestBytes) throw new Error("products.json topilmadi");
       const cats = await supabase.from("categories").select("id, slug");
       if (cats.error) throw cats.error;
       const catId = new Map(cats.data.map((c) => [c.slug, c.id]));
-      const { products, errors } = parseManifest(JSON.parse(new TextDecoder().decode(manifestBytes)), new Set(files.keys()), new Set(catId.keys()));
+      const { products, errors, warnings } = parseManifest(JSON.parse(new TextDecoder().decode(manifestBytes)), new Set(files.keys()), new Set(catId.keys()));
       rep.errors.push(...errors);
+      rep.warnings.push(...warnings);
       const existing = new Set<string>();
       for (let i = 0; i < products.length; i += 100) {
         const r = await supabase.from("products").select("sku").in("sku", products.slice(i, i + 100).map((p) => p.sku));
@@ -83,8 +92,8 @@ function ZipImport() {
         try {
           const urls: string[] = [];
           for (const path of p.images) {
-            const bytes = files.get(path)!;
-            const name = path.split("/").pop() || "image.jpg";
+            const bytes = files.get(path) ?? files.get(baseName(path))!;
+            const name = baseName(path);
             urls.push(await uploadImage(new File([bytes], name, { type: imageMime(path) }), "products"));
           }
           const ins = await supabase.from("products").insert({
@@ -106,7 +115,7 @@ function ZipImport() {
           rep.created++;
         } catch (e) { rep.errors.push(`${p.sku}: ${why(e)}`); }
       }
-      await supabase.from("import_history").insert({ file_name: file.name, created_count: rep.created, skipped_count: rep.skipped.length, errors: rep.errors });
+      await supabase.from("import_history").insert({ file_name: label.slice(0, 200), created_count: rep.created, skipped_count: rep.skipped.length, errors: [...rep.errors, ...rep.warnings] });
       toast.success(`Qo'shildi: ${rep.created}`);
     } catch (e) { rep.errors.push(why(e)); toast.error(why(e)); }
     setReport(rep); setProgress(""); setBusy(false);
@@ -116,16 +125,17 @@ function ZipImport() {
     <div>
       <PageHeader title="Import (ZIP)" />
       <Card className="space-y-3 text-sm">
-        <p className="text-muted-foreground">ZIP ichida products.json va unda ko'rsatilgan rasmlar bo'lishi kerak. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
+        <p className="text-muted-foreground">products.json va rasmlarni tanlang: bitta yoki bir nechta ZIP (masalan, Google Drive papkasi yuklab olingan ZIP) yoki alohida fayllar. Rasmlar fayl nomi bo'yicha topiladi. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
         <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
-          {busy ? "Yuklanmoqda…" : "ZIP faylni tanlash"}
-          <input type="file" accept=".zip,application/zip" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void run(f); }} />
+          {busy ? "Yuklanmoqda…" : "Fayllarni tanlash"}
+          <input type="file" multiple accept=".zip,application/zip,.json,application/json,image/*" hidden disabled={busy} onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
         </label>
         {progress && <p>{progress}</p>}
         {report && (
           <div className="space-y-1">
             <p>Qo'shildi: <b>{report.created}</b> · O'tkazib yuborildi (SKU bor): <b>{report.skipped.length}</b> · Xatolar: <b>{report.errors.length}</b></p>
             {report.errors.length > 0 && <ul className="max-h-60 list-disc overflow-auto pl-5 text-destructive">{report.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+            {report.warnings.length > 0 && <ul className="max-h-40 list-disc overflow-auto pl-5 text-muted-foreground">{report.warnings.map((e) => <li key={e}>{e}</li>)}</ul>}
           </div>
         )}
       </Card>

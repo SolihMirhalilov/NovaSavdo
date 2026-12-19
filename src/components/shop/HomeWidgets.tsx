@@ -3,7 +3,7 @@ import { ArrowRight, Info, Timer, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { discountPercent } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import type { HomeWidget, Product } from "@/lib/types";
+import type { Category, HomeWidget, Product } from "@/lib/types";
 import { CategoryIcon } from "./CategoryIcon";
 import { ProductRail } from "./ProductCard";
 import { tr } from "@/lib/tr";
@@ -33,6 +33,53 @@ export function selectWidgetProducts(w: HomeWidget, products: Product[]): Produc
     case "custom_collection": return active.filter((p) => w.productIds?.includes(p.id)).slice(0, lim);
     default: return [];
   }
+}
+
+const PRODUCT_WIDGETS = new Set<HomeWidget["type"]>(["flash_sale", "discounted", "popular", "new_arrivals", "featured", "custom_collection"]);
+const RAIL_LIMIT = 12;
+const MIN_RAIL = 4;
+
+export type HomeSection =
+  | { kind: "widget"; key: string; widget: HomeWidget }
+  | { kind: "rail"; key: string; title: string; products: Product[]; link: string };
+
+/**
+ * The home page: the widgets set up in the admin, plus product shelves filled from the catalog
+ * (new arrivals after the first product shelf, then one shelf per main category). A shelf with
+ * fewer than MIN_RAIL products is left out so the page never shows a half-empty row.
+ */
+export function buildHomeSections(widgets: HomeWidget[], products: Product[], categories: Category[], titles: { newArrivals: string }): HomeSection[] {
+  const sections: HomeSection[] = widgets.map((w) => ({ kind: "widget", key: w.id, widget: w }));
+  const active = products.filter((p) => p.isActive);
+  const newest = (list: Product[]) => [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  if (!widgets.some((w) => w.type === "new_arrivals")) {
+    const fresh = newest(active).slice(0, RAIL_LIMIT);
+    if (fresh.length >= MIN_RAIL) {
+      const firstShelf = sections.findIndex((s) => s.kind === "widget" && PRODUCT_WIDGETS.has(s.widget.type));
+      const grid = sections.findIndex((s) => s.kind === "widget" && (s.widget.type === "category_grid" || s.widget.type === "hero_banner"));
+      const at = firstShelf >= 0 ? firstShelf + 1 : grid >= 0 ? grid + 1 : sections.length;
+      sections.splice(at, 0, { kind: "rail", key: "auto-new", title: titles.newArrivals, products: fresh, link: "/search?sort=newest" });
+    }
+  }
+
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const topOf = (id: string) => {
+    let c = byId.get(id);
+    for (let i = 0; c?.parentId && i < 10; i++) c = byId.get(c.parentId) ?? c;
+    return c?.id;
+  };
+  const tops = categories.filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+  for (const c of tops) {
+    const list = newest(active.filter((p) => topOf(p.categoryId) === c.id)).slice(0, RAIL_LIMIT);
+    if (list.length >= MIN_RAIL) sections.push({ kind: "rail", key: `auto-cat-${c.id}`, title: c.name, products: list, link: `/category/${c.slug}` });
+  }
+  return sections;
+}
+
+export function HomeSectionView({ s }: { s: HomeSection }) {
+  if (s.kind === "widget") return <WidgetView w={s.widget} />;
+  return <ProductRail title={s.title} products={s.products} link={s.link} />;
 }
 
 export function WidgetView({ w }: { w: HomeWidget }) {

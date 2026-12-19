@@ -130,6 +130,10 @@ const DICT: Record<string, [string, string]> = {
 "Quloqchin",
 "Headphones"
 ],
+"Новые поступления": [
+"Yangi kelganlar",
+"New arrivals"
+],
 "Новинки": [
 "Yangi",
 "Newest"
@@ -329,6 +333,14 @@ const DICT: Record<string, [string, string]> = {
 "Сбросить фильтры": [
 "Filtrlarni tozalash",
 "Reset filters"
+],
+"Прокрутить влево": [
+"Chapga surish",
+"Scroll left"
+],
+"Прокрутить вправо": [
+"O'ngga surish",
+"Scroll right"
 ],
 "Смотреть все": [
 "Barchasi",

@@ -172,7 +172,6 @@
 }
 
 @utility bg-gradient-brand { background-image: var(--gradient-brand); }
-@utility rounded-arch { border-radius: 50% 50% 14px 14px / 24% 24% 14px 14px; }
 @utility bg-stars { background-image: url("/brand/star-pattern.svg"); background-size: 72px 72px; }
 @utility bg-gradient-warm { background-image: var(--gradient-warm); }
 @utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }

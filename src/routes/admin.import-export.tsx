@@ -97,7 +97,7 @@ function ZipImport() {
           for (const path of p.images) {
             const bytes = files.get(path) ?? files.get(baseName(path))!;
             const name = baseName(path);
-            urls.push(await uploadImage(new File([bytes], name, { type: imageMime(path) }), "products"));
+            urls.push(await uploadImage(new File([new Uint8Array(bytes)], name, { type: imageMime(path) }), "products"));
           }
           const ins = await supabase.from("products").insert({
             sku: p.sku, slug: `${slugify(p.name_ru)}-${Date.now().toString(36)}${n}`,

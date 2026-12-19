@@ -65,12 +65,13 @@ function ZipImport() {
     try {
       // Images and products.json may come in one or several ZIPs (e.g. Google Drive folder downloads) or as loose files.
       const files = new Map<string, Uint8Array>();
-      for (const f of picked) {
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        if (/\.zip$/i.test(f.name)) {
-          for (const [path, data] of await unzip(bytes)) { files.set(path, data); files.set(baseName(path), data); }
-        } else files.set(f.name, bytes);
-      }
+      // A Google Drive download of several folders is a ZIP that can hold other ZIPs, so open those too (two levels deep).
+      const add = async (name: string, bytes: Uint8Array, depth: number): Promise<void> => {
+        if (/\.zip$/i.test(name) && depth < 3) {
+          for (const [path, data] of await unzip(bytes)) await add(path, data, depth + 1);
+        } else { files.set(name, bytes); files.set(baseName(name), bytes); }
+      };
+      for (const f of picked) await add(f.name, new Uint8Array(await f.arrayBuffer()), 0);
       // Manifest: products.json, or a .csv (e.g. a Google Sheets tab downloaded as CSV).
       const jsonBytes = files.get("products.json");
       const csvName = [...files.keys()].find((k) => !k.includes("/") && /\.csv$/i.test(k));

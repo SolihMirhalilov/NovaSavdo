@@ -27,11 +27,19 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
+/** File name without folders, so "Nova Savdo foto/a.jpg" (a Google Drive folder ZIP) matches "a.jpg". */
+export const baseName = (path: string) => path.split("/").pop() || path;
+
+/**
+ * `files` holds the available image names (full paths and/or base names). A listed image that is missing
+ * is dropped with a warning; the product itself is still imported.
+ */
 export function parseManifest(json: unknown, files: Set<string>, categorySlugs: Set<string>) {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const products: ImportProduct[] = [];
   const list = (json as { products?: unknown })?.products;
-  if (!Array.isArray(list)) return { products, errors: ["products.json ichida \"products\" ro'yxati yo'q"] };
+  if (!Array.isArray(list)) return { products, warnings, errors: ["products.json ichida \"products\" ro'yxati yo'q"] };
   const seen = new Set<string>();
   list.forEach((raw, i) => {
     const r = (raw ?? {}) as Record<string, unknown>;
@@ -42,20 +50,21 @@ export function parseManifest(json: unknown, files: Set<string>, categorySlugs: 
     const category = str(r.category);
     const price = num(r.price);
     const oldPrice = num(r.old_price);
-    const images = strList(r.images);
+    const listed = strList(r.images);
+    const images = listed.filter((p) => files.has(p) || files.has(baseName(p)));
     const problems: string[] = [];
     if (!sku) problems.push("SKU yo'q");
     else if (seen.has(sku)) problems.push("SKU takrorlangan");
     if (!name_ru) problems.push("nomi yo'q");
     if (!(price > 0)) problems.push("narx noto'g'ri");
     if (!categorySlugs.has(category)) problems.push(`kategoriya topilmadi: "${category}"`);
-    const missing = images.filter((p) => !files.has(p));
-    if (missing.length) problems.push(`rasm ZIP ichida yo'q: ${missing.join(", ")}`);
     if (problems.length) {
       errors.push(`${tag}: ${problems.join("; ")}`);
       return;
     }
     seen.add(sku);
+    const missing = listed.filter((p) => !images.includes(p));
+    if (missing.length) warnings.push(`${tag}: rasm topilmadi: ${missing.join(", ")}`);
     const stock = num(r.stock);
     products.push({
       sku,
@@ -73,7 +82,7 @@ export function parseManifest(json: unknown, files: Set<string>, categorySlugs: 
       images,
     });
   });
-  return { products, errors };
+  return { products, errors, warnings };
 }
 
 export function imageMime(path: string) {

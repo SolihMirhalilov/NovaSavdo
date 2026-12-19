@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/catalog")({
-  head: () => meta("Каталог товаров", "Все категории Nova Savdo: мужские и женские товары, для дома, для детей, аксессуары и развлечения."),
+  head: () => meta("Каталог товаров", "Все категории Nuqta: мужские и женские товары, для дома, для детей, аксессуары и развлечения."),
   component: Catalog,
 });
 

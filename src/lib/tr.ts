@@ -2,9 +2,9 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
-"Nova Savdo — на главную": [
-"Nova Savdo — bosh sahifa",
-"Nova Savdo — home"
+"Nuqta — на главную": [
+"Nuqta — bosh sahifa",
+"Nuqta — home"
 ],
 "Адрес доставки": [
 "Yetkazib berish manzili",

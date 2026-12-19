@@ -14,8 +14,8 @@ import { tr } from "@/lib/tr";
 export const Route = createFileRoute("/_shop/product/$slug")({
   head: ({ params }) => {
     const p = seedProducts.find((x) => x.slug === params.slug);
-    const title = p ? `${p.name} — Nova Savdo` : "Товар — Nova Savdo";
-    const desc = p ? `${p.name}, ${p.brand}. Цена ${formatUZS(p.price)}. Заказ с доставкой по Узбекистану.` : "Товар в Nova Savdo";
+    const title = p ? `${p.name} — Nuqta` : "Товар — Nuqta";
+    const desc = p ? `${p.name}, ${p.brand}. Цена ${formatUZS(p.price)}. Заказ с доставкой по Узбекистану.` : "Товар в Nuqta";
     return { meta: [
       { title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc },
       { property: "og:type", content: "product" }, { name: "twitter:card", content: "summary_large_image" },

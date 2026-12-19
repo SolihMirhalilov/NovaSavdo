@@ -22,7 +22,7 @@ const outfitSearchSchema = z.object({
 
 export const Route = createFileRoute("/_shop/create-your-look")({
   validateSearch: zodValidator(outfitSearchSchema),
-  head: () => meta("Подбери себе лук", "Соберите образ из реальных товаров Nova Savdo и добавьте его в корзину."),
+  head: () => meta("Подбери себе лук", "Соберите образ из реальных товаров Nuqta и добавьте его в корзину."),
   component: OutfitBuilder,
 });
 

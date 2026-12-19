@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/favorites")({
-  head: () => meta("Избранное", "Ваши избранные товары в Nova Savdo."),
+  head: () => meta("Избранное", "Ваши избранные товары в Nuqta."),
   component: Favorites,
 });
 

@@ -1,8 +1,8 @@
 export const meta = (title: string, description: string) => ({
   meta: [
-    { title: `${title} — Nova Savdo` },
+    { title: `${title} — Nuqta` },
     { name: "description", content: description },
-    { property: "og:title", content: `${title} — Nova Savdo` },
+    { property: "og:title", content: `${title} — Nuqta` },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

@@ -7,7 +7,7 @@ import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/search")({
   validateSearch: zodValidator(listingSearchSchema),
-  head: () => meta("Поиск товаров", "Поиск по названию, артикулу, штрихкоду, бренду и категории в Nova Savdo."),
+  head: () => meta("Поиск товаров", "Поиск по названию, артикулу, штрихкоду, бренду и категории в Nuqta."),
   component: SearchPage,
 });
 

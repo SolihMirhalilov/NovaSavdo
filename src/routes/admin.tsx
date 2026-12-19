@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Boshqaruv paneli — Nova Savdo" }, { name: "robots", content: "noindex" }, { name: "description", content: "Nova Savdo do'kon boshqaruvi" }, { property: "og:title", content: "Boshqaruv paneli — Nova Savdo" }, { property: "og:description", content: "Nova Savdo do'kon boshqaruvi" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Boshqaruv paneli — Nuqta" }, { name: "robots", content: "noindex" }, { name: "description", content: "Nuqta do'kon boshqaruvi" }, { property: "og:title", content: "Boshqaruv paneli — Nuqta" }, { property: "og:description", content: "Nuqta do'kon boshqaruvi" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminLayout,
 });
 

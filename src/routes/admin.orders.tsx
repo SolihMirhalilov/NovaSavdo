@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
 
-export const Route = createFileRoute("/admin/orders")({ head: () => meta("Заказы и доставка", "Товары клиентов, оплата и доставка Nova Savdo"), component: Page });
+export const Route = createFileRoute("/admin/orders")({ head: () => meta("Заказы и доставка", "Товары клиентов, оплата и доставка Nuqta"), component: Page });
 type O = Database["public"]["Tables"]["orders"]["Row"] & { order_items: Database["public"]["Tables"]["order_items"]["Row"][] };
 type St = Database["public"]["Enums"]["order_status"];
 

@@ -7,7 +7,7 @@ import { formatUZS } from "@/lib/format";
 import { isConfirmedStatus, orderMetrics } from "@/lib/adminAnalytics";
 import { meta } from "@/lib/meta";
 
-export const Route = createFileRoute("/admin/")({ head: () => meta("Обзор магазина", "Основные показатели и заказы Nova Savdo"), component: Dashboard });
+export const Route = createFileRoute("/admin/")({ head: () => meta("Обзор магазина", "Основные показатели и заказы Nuqta"), component: Dashboard });
 
 function range(p: string, from: string, to: string): [string, string] {
   // Whole days only: a range ending at "now" changes every render and the query never settles.

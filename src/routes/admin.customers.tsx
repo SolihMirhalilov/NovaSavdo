@@ -9,7 +9,7 @@ import { meta } from "@/lib/meta";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
-export const Route = createFileRoute("/admin/customers")({ head: () => meta("Клиенты и покупки", "Клиенты, заказанные товары и доставка Nova Savdo"), component: Page });
+export const Route = createFileRoute("/admin/customers")({ head: () => meta("Клиенты и покупки", "Клиенты, заказанные товары и доставка Nuqta"), component: Page });
 type C = Database["public"]["Tables"]["customers"]["Row"];
 
 function Page() {

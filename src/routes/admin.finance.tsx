@@ -10,7 +10,7 @@ import { FINANCE_CATEGORIES, financeMetrics } from "@/lib/adminAnalytics";
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 
-export const Route = createFileRoute("/admin/finance")({ head: () => meta("Финансы", "Учёт доходов и расходов магазина Nova Savdo"), component: Finance });
+export const Route = createFileRoute("/admin/finance")({ head: () => meta("Финансы", "Учёт доходов и расходов магазина Nuqta"), component: Finance });
 type Entry = Database["public"]["Tables"]["finance_entries"]["Row"];
 const today = () => new Date().toLocaleDateString("en-CA");
 function Finance() {

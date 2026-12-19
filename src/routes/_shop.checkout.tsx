@@ -11,7 +11,7 @@ import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/checkout")({
-  head: () => meta("Оформление заказа", "Оформите заказ в Nova Savdo: только имя и телефон, оплата при получении."),
+  head: () => meta("Оформление заказа", "Оформите заказ в Nuqta: только имя и телефон, оплата при получении."),
   component: Checkout,
 });
 

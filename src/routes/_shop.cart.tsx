@@ -10,7 +10,7 @@ import { Empty } from "./_shop.favorites";
 import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/cart")({
-  head: () => meta("Корзина", "Товары в вашей корзине Nova Savdo."),
+  head: () => meta("Корзина", "Товары в вашей корзине Nuqta."),
   component: Cart,
 });
 

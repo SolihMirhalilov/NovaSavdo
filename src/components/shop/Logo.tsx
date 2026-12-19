@@ -1,20 +1,37 @@
 import { Link } from "@tanstack/react-router";
 import { tr } from "@/lib/tr";
 
-// Logo lives in our own Supabase Storage (public bucket), not on Lovable's asset CDN.
-const LOGO_URL = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/site/logo.jpg`;
+// Nuqta brand files ship with the app (public/brand): one logo for the light theme, one for the dark.
+const LOGO_LIGHT = "/brand/nuqta-logo-light.png";
+const LOGO_DARK = "/brand/nuqta-logo-dark.png";
+const MARK = "/brand/nuqta-mark.png";
 
+function FullLogo({ className = "" }: { className?: string }) {
+  return (
+    <span className={className}>
+      <img src={LOGO_LIGHT} alt="" width={499} height={160} className="h-10 w-auto dark:hidden" />
+      <img
+        src={LOGO_DARK}
+        alt=""
+        width={499}
+        height={160}
+        className="hidden h-10 w-auto dark:block"
+      />
+    </span>
+  );
+}
+
+// compact: only the star mark on small screens, the full logo from md up.
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={tr("Nova Savdo — на главную")}>
-      <span className="h-10 w-10 overflow-hidden rounded-xl bg-background">
-        <img src={LOGO_URL} alt="" className="h-full w-full scale-[1.5] object-cover object-center" />
-      </span>
-      {!compact && (
-        <span className="leading-none">
-          <span className="block text-xl font-extrabold tracking-tight text-secondary-foreground">NOVA</span>
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Savdo</span>
-        </span>
+    <Link to="/" className="flex shrink-0 items-center" aria-label={tr("Nuqta — на главную")}>
+      {compact ? (
+        <>
+          <img src={MARK} alt="" width={256} height={256} className="h-10 w-10 md:hidden" />
+          <FullLogo className="hidden md:block" />
+        </>
+      ) : (
+        <FullLogo />
       )}
     </Link>
   );

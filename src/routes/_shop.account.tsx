@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/account")({
-  head: () => meta("Личный кабинет", "Профиль, история заказов и избранное в Nova Savdo."),
+  head: () => meta("Личный кабинет", "Профиль, история заказов и избранное в Nuqta."),
   component: Account,
 });
 

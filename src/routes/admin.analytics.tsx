@@ -7,7 +7,7 @@ import { FINANCE_CATEGORIES, financeMetrics, orderMetrics } from "@/lib/adminAna
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 
-export const Route = createFileRoute("/admin/analytics")({ head: () => meta("Аналитика", "Заказы, продажи, доставка и расходы Nova Savdo"), component: Analytics });
+export const Route = createFileRoute("/admin/analytics")({ head: () => meta("Аналитика", "Заказы, продажи, доставка и расходы Nuqta"), component: Analytics });
 function Analytics() {
   const [from, setFrom] = useState(() => new Date().toISOString().slice(0, 7) + "-01");
   const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));

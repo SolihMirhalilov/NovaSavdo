@@ -12,8 +12,8 @@ export const Route = createFileRoute("/_shop/category/$slug")({
   head: ({ params }) => {
     const name = seedCategories.find((c) => c.slug === params.slug)?.name ?? "Категория";
     return { meta: [
-      { title: `${name} — Nova Savdo` }, { name: "description", content: `${name}: широкий выбор товаров с доставкой по Узбекистану.` },
-      { property: "og:title", content: `${name} — Nova Savdo` }, { property: "og:description", content: `${name} в Nova Savdo` },
+      { title: `${name} — Nuqta` }, { name: "description", content: `${name}: широкий выбор товаров с доставкой по Узбекистану.` },
+      { property: "og:title", content: `${name} — Nuqta` }, { property: "og:description", content: `${name} в Nuqta` },
       { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ] };
   },

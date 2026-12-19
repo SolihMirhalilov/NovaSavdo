@@ -53,16 +53,6 @@ export function buildHomeSections(widgets: HomeWidget[], products: Product[], ca
   const active = products.filter((p) => p.isActive);
   const newest = (list: Product[]) => [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  if (!widgets.some((w) => w.type === "new_arrivals")) {
-    const fresh = newest(active).slice(0, RAIL_LIMIT);
-    if (fresh.length >= MIN_RAIL) {
-      const firstShelf = sections.findIndex((s) => s.kind === "widget" && PRODUCT_WIDGETS.has(s.widget.type));
-      const grid = sections.findIndex((s) => s.kind === "widget" && (s.widget.type === "category_grid" || s.widget.type === "hero_banner"));
-      const at = firstShelf >= 0 ? firstShelf + 1 : grid >= 0 ? grid + 1 : sections.length;
-      sections.splice(at, 0, { kind: "rail", key: "auto-new", title: titles.newArrivals, products: fresh, link: "/search?sort=newest" });
-    }
-  }
-
   const byId = new Map(categories.map((c) => [c.id, c]));
   const topOf = (id: string) => {
     let c = byId.get(id);
@@ -70,8 +60,29 @@ export function buildHomeSections(widgets: HomeWidget[], products: Product[], ca
     return c?.id;
   };
   const tops = categories.filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+  const perTop = new Map(tops.map((c) => [c.id, newest(active.filter((p) => topOf(p.categoryId) === c.id))]));
+
+  // New arrivals take the newest product of each main category in turn, so one big category doesn't fill the shelf.
+  const shown = new Set<string>();
+  if (!widgets.some((w) => w.type === "new_arrivals")) {
+    const fresh: Product[] = [];
+    const queues = [...perTop.values()].map((l) => [...l]);
+    while (fresh.length < RAIL_LIMIT && queues.some((q) => q.length)) for (const q of queues) { const p = q.shift(); if (p && fresh.length < RAIL_LIMIT) fresh.push(p); }
+    if (fresh.length < RAIL_LIMIT) fresh.push(...newest(active).filter((p) => !fresh.includes(p)).slice(0, RAIL_LIMIT - fresh.length));
+    if (fresh.length >= MIN_RAIL) {
+      fresh.forEach((p) => shown.add(p.id));
+      const firstShelf = sections.findIndex((s) => s.kind === "widget" && PRODUCT_WIDGETS.has(s.widget.type));
+      const grid = sections.findIndex((s) => s.kind === "widget" && (s.widget.type === "category_grid" || s.widget.type === "hero_banner"));
+      const at = firstShelf >= 0 ? firstShelf + 1 : grid >= 0 ? grid + 1 : sections.length;
+      sections.splice(at, 0, { kind: "rail", key: "auto-new", title: titles.newArrivals, products: fresh, link: "/search?sort=newest" });
+    }
+  }
+
   for (const c of tops) {
-    const list = newest(active.filter((p) => topOf(p.categoryId) === c.id)).slice(0, RAIL_LIMIT);
+    const all = perTop.get(c.id) ?? [];
+    // Skip products already on the new arrivals shelf when the category has enough others.
+    const unseen = all.filter((p) => !shown.has(p.id));
+    const list = (unseen.length >= MIN_RAIL ? unseen : all).slice(0, RAIL_LIMIT);
     if (list.length >= MIN_RAIL) sections.push({ kind: "rail", key: `auto-cat-${c.id}`, title: c.name, products: list, link: `/category/${c.slug}` });
   }
   return sections;

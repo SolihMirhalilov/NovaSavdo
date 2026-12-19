@@ -94,4 +94,14 @@ describe("home page sections", () => {
     );
     expect(withNew.map((s) => s.key)).not.toContain("auto-new");
   });
+  it("mixes main categories on the new arrivals shelf", () => {
+    const fresh = buildHomeSections(widgets, products, categories, {
+      newArrivals: "New",
+    }).find((s) => s.key === "auto-new");
+    expect(fresh?.kind === "rail" && fresh.products.slice(0, 3).map((p) => p.id)).toEqual([
+      "m4",
+      "k3",
+      "t1",
+    ]);
+  });
 });

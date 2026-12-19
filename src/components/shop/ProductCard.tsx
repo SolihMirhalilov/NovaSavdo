@@ -121,7 +121,7 @@ export function ProductRail({ title, products, link }: { title: string; products
           onPointerCancel={endDrag}
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          className={cn("-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-none", dragging ? "cursor-grabbing select-none" : "snap-x md:cursor-grab")}
+          className={cn("-mx-4 flex scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 scrollbar-none", dragging ? "cursor-grabbing select-none" : "snap-x md:cursor-grab")}
         >
           {products.map((p) => <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[19%]"><ProductCard product={p} /></div>)}
         </div>

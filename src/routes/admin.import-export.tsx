@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Btn, Card, PageHeader } from "@/components/admin/ui";
+import { Btn, Card, PageHeader, errMsg } from "@/components/admin/ui";
+import { slugify, uploadImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
+import { imageMime, parseManifest } from "@/lib/productImport";
+import { unzip } from "@/lib/zip";
 
 export const Route = createFileRoute("/admin/import-export")({ component: Page });
 
@@ -29,12 +33,101 @@ function Page() {
     download(`${table}.csv`, toCsv(r.data as Record<string, unknown>[]));
   };
   return (
+    <div className="space-y-6">
+      <div>
+        <PageHeader title="Eksport" />
+        <Card className="flex flex-wrap gap-2">
+          <Btn onClick={() => exp("products")}>Mahsulotlar (CSV/Excel)</Btn>
+          <Btn onClick={() => exp("orders")}>Buyurtmalar (CSV/Excel)</Btn>
+          <Btn onClick={() => exp("customers")}>Mijozlar (CSV/Excel)</Btn>
+        </Card>
+      </div>
+      <ZipImport />
+    </div>
+  );
+}
+
+type Report = { created: number; skipped: string[]; errors: string[] };
+
+// Supabase errors are plain objects, not Error instances.
+const why = (e: unknown) => (e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : errMsg(e));
+
+/** Bulk-creates products from a ZIP: products.json + the images it lists. Existing SKUs are skipped, so a re-run is safe. */
+function ZipImport() {
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [report, setReport] = useState<Report | null>(null);
+
+  const run = async (file: File) => {
+    setBusy(true); setReport(null); setProgress("ZIP o'qilmoqda…");
+    const rep: Report = { created: 0, skipped: [], errors: [] };
+    try {
+      const files = await unzip(new Uint8Array(await file.arrayBuffer()));
+      const manifestBytes = files.get("products.json");
+      if (!manifestBytes) throw new Error("ZIP ichida products.json yo'q");
+      const cats = await supabase.from("categories").select("id, slug");
+      if (cats.error) throw cats.error;
+      const catId = new Map(cats.data.map((c) => [c.slug, c.id]));
+      const { products, errors } = parseManifest(JSON.parse(new TextDecoder().decode(manifestBytes)), new Set(files.keys()), new Set(catId.keys()));
+      rep.errors.push(...errors);
+      const existing = new Set<string>();
+      for (let i = 0; i < products.length; i += 100) {
+        const r = await supabase.from("products").select("sku").in("sku", products.slice(i, i + 100).map((p) => p.sku));
+        if (r.error) throw r.error;
+        r.data.forEach((x) => existing.add(x.sku));
+      }
+      let n = 0;
+      for (const p of products) {
+        n++; setProgress(`${n} / ${products.length}: ${p.name_ru}`);
+        if (existing.has(p.sku)) { rep.skipped.push(p.sku); continue; }
+        try {
+          const urls: string[] = [];
+          for (const path of p.images) {
+            const bytes = files.get(path)!;
+            const name = path.split("/").pop() || "image.jpg";
+            urls.push(await uploadImage(new File([bytes], name, { type: imageMime(path) }), "products"));
+          }
+          const ins = await supabase.from("products").insert({
+            sku: p.sku, slug: `${slugify(p.name_ru)}-${Date.now().toString(36)}${n}`,
+            name_ru: p.name_ru, name_uz: p.name_uz, description_ru: p.description_ru, description_uz: p.description_uz,
+            category_id: catId.get(p.category)!, price: p.price, old_price: p.old_price,
+            colors: p.colors, sizes: p.sizes, is_active: true, outfit_category: p.outfit_category,
+          }).select("id").single();
+          if (ins.error) throw ins.error;
+          const id = ins.data.id;
+          if (urls.length) {
+            const im = await supabase.from("product_images").insert(urls.map((url, i) => ({ product_id: id, url, sort_order: i })));
+            if (im.error) throw im.error;
+          }
+          if (p.stock > 0) {
+            const st = await supabase.rpc("adjust_stock", { _product: id, _delta: p.stock, _reason: "incoming", _note: "Import ZIP" });
+            if (st.error) throw st.error;
+          }
+          rep.created++;
+        } catch (e) { rep.errors.push(`${p.sku}: ${why(e)}`); }
+      }
+      await supabase.from("import_history").insert({ file_name: file.name, created_count: rep.created, skipped_count: rep.skipped.length, errors: rep.errors });
+      toast.success(`Qo'shildi: ${rep.created}`);
+    } catch (e) { rep.errors.push(why(e)); toast.error(why(e)); }
+    setReport(rep); setProgress(""); setBusy(false);
+  };
+
+  return (
     <div>
-      <PageHeader title="Eksport" />
-      <Card className="flex flex-wrap gap-2">
-        <Btn onClick={() => exp("products")}>Mahsulotlar (CSV/Excel)</Btn>
-        <Btn onClick={() => exp("orders")}>Buyurtmalar (CSV/Excel)</Btn>
-        <Btn onClick={() => exp("customers")}>Mijozlar (CSV/Excel)</Btn>
+      <PageHeader title="Import (ZIP)" />
+      <Card className="space-y-3 text-sm">
+        <p className="text-muted-foreground">ZIP ichida products.json va unda ko'rsatilgan rasmlar bo'lishi kerak. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
+        <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
+          {busy ? "Yuklanmoqda…" : "ZIP faylni tanlash"}
+          <input type="file" accept=".zip,application/zip" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void run(f); }} />
+        </label>
+        {progress && <p>{progress}</p>}
+        {report && (
+          <div className="space-y-1">
+            <p>Qo'shildi: <b>{report.created}</b> · O'tkazib yuborildi (SKU bor): <b>{report.skipped.length}</b> · Xatolar: <b>{report.errors.length}</b></p>
+            {report.errors.length > 0 && <ul className="max-h-60 list-disc overflow-auto pl-5 text-destructive">{report.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+          </div>
+        )}
       </Card>
     </div>
   );

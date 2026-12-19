@@ -1,0 +1,84 @@
+/**
+ * Validates the products.json manifest of a product-import ZIP.
+ * Format: { "products": [ { sku, name_ru, category, price, images: ["img/a.jpg"], ... } ] }
+ */
+
+export interface ImportProduct {
+  sku: string;
+  name_ru: string;
+  name_uz: string | null;
+  description_ru: string;
+  description_uz: string | null;
+  category: string;
+  price: number;
+  old_price: number | null;
+  colors: string[];
+  sizes: string[];
+  stock: number;
+  outfit_category: string | null;
+  images: string[];
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const strList = (v: unknown) =>
+  Array.isArray(v) ? v.map(str).filter(Boolean) : typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : [];
+const num = (v: unknown) => {
+  const n = typeof v === "number" ? v : Number(String(v ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+};
+
+export function parseManifest(json: unknown, files: Set<string>, categorySlugs: Set<string>) {
+  const errors: string[] = [];
+  const products: ImportProduct[] = [];
+  const list = (json as { products?: unknown })?.products;
+  if (!Array.isArray(list)) return { products, errors: ["products.json ichida \"products\" ro'yxati yo'q"] };
+  const seen = new Set<string>();
+  list.forEach((raw, i) => {
+    const r = (raw ?? {}) as Record<string, unknown>;
+    const sku = str(r.sku);
+    const tag = `#${i + 1}${sku ? ` (${sku})` : ""}`;
+    const name_uz = str(r.name_uz) || null;
+    const name_ru = str(r.name_ru) || name_uz || "";
+    const category = str(r.category);
+    const price = num(r.price);
+    const oldPrice = num(r.old_price);
+    const images = strList(r.images);
+    const problems: string[] = [];
+    if (!sku) problems.push("SKU yo'q");
+    else if (seen.has(sku)) problems.push("SKU takrorlangan");
+    if (!name_ru) problems.push("nomi yo'q");
+    if (!(price > 0)) problems.push("narx noto'g'ri");
+    if (!categorySlugs.has(category)) problems.push(`kategoriya topilmadi: "${category}"`);
+    const missing = images.filter((p) => !files.has(p));
+    if (missing.length) problems.push(`rasm ZIP ichida yo'q: ${missing.join(", ")}`);
+    if (problems.length) {
+      errors.push(`${tag}: ${problems.join("; ")}`);
+      return;
+    }
+    seen.add(sku);
+    const stock = num(r.stock);
+    products.push({
+      sku,
+      name_ru,
+      name_uz,
+      description_ru: str(r.description_ru),
+      description_uz: str(r.description_uz) || null,
+      category,
+      price,
+      old_price: oldPrice > price ? oldPrice : null,
+      colors: strList(r.colors),
+      sizes: strList(r.sizes),
+      stock: stock > 0 ? Math.floor(stock) : 0,
+      outfit_category: str(r.outfit_category) || null,
+      images,
+    });
+  });
+  return { products, errors };
+}
+
+export function imageMime(path: string) {
+  const p = path.toLowerCase();
+  if (p.endsWith(".png")) return "image/png";
+  if (p.endsWith(".webp")) return "image/webp";
+  return "image/jpeg";
+}

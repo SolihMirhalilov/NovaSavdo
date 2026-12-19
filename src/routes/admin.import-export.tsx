@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Btn, Card, PageHeader, errMsg } from "@/components/admin/ui";
 import { slugify, uploadImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
-import { baseName, imageMime, parseManifest } from "@/lib/productImport";
+import { baseName, csvToManifest, imageMime, parseManifest } from "@/lib/productImport";
 import { unzip } from "@/lib/zip";
 
 export const Route = createFileRoute("/admin/import-export")({ component: Page });
@@ -71,12 +71,15 @@ function ZipImport() {
           for (const [path, data] of await unzip(bytes)) { files.set(path, data); files.set(baseName(path), data); }
         } else files.set(f.name, bytes);
       }
-      const manifestBytes = files.get("products.json");
-      if (!manifestBytes) throw new Error("products.json topilmadi");
+      // Manifest: products.json, or a .csv (e.g. a Google Sheets tab downloaded as CSV).
+      const jsonBytes = files.get("products.json");
+      const csvName = [...files.keys()].find((k) => !k.includes("/") && /\.csv$/i.test(k));
+      if (!jsonBytes && !csvName) throw new Error("products.json yoki .csv fayl topilmadi");
+      const manifest = jsonBytes ? JSON.parse(new TextDecoder().decode(jsonBytes)) : csvToManifest(new TextDecoder().decode(files.get(csvName!)));
       const cats = await supabase.from("categories").select("id, slug");
       if (cats.error) throw cats.error;
       const catId = new Map(cats.data.map((c) => [c.slug, c.id]));
-      const { products, errors, warnings } = parseManifest(JSON.parse(new TextDecoder().decode(manifestBytes)), new Set(files.keys()), new Set(catId.keys()));
+      const { products, errors, warnings } = parseManifest(manifest, new Set(files.keys()), new Set(catId.keys()));
       rep.errors.push(...errors);
       rep.warnings.push(...warnings);
       const existing = new Set<string>();
@@ -125,10 +128,10 @@ function ZipImport() {
     <div>
       <PageHeader title="Import (ZIP)" />
       <Card className="space-y-3 text-sm">
-        <p className="text-muted-foreground">products.json va rasmlarni tanlang: bitta yoki bir nechta ZIP (masalan, Google Drive papkasi yuklab olingan ZIP) yoki alohida fayllar. Rasmlar fayl nomi bo'yicha topiladi. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
+        <p className="text-muted-foreground">products.json (yoki Google Sheets'dan yuklab olingan .csv) va rasmlarni tanlang: bitta yoki bir nechta ZIP (masalan, Google Drive papkasi yuklab olingan ZIP) yoki alohida fayllar. Rasmlar fayl nomi bo'yicha topiladi. Mavjud SKU'lar o'tkazib yuboriladi, shuning uchun qayta yuklash xavfsiz.</p>
         <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
           {busy ? "Yuklanmoqda…" : "Fayllarni tanlash"}
-          <input type="file" multiple accept=".zip,application/zip,.json,application/json,image/*" hidden disabled={busy} onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
+          <input type="file" multiple accept=".zip,application/zip,.json,application/json,.csv,text/csv,image/*" hidden disabled={busy} onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
         </label>
         {progress && <p>{progress}</p>}
         {report && (

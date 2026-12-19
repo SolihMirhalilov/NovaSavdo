@@ -70,7 +70,7 @@ export function parseManifest(json: unknown, files: Set<string>, categorySlugs: 
       sku,
       name_ru,
       name_uz,
-      description_ru: str(r.description_ru),
+      description_ru: str(r.description_ru) || str(r.description_uz),
       description_uz: str(r.description_uz) || null,
       category,
       price,
@@ -90,4 +90,44 @@ export function imageMime(path: string) {
   if (p.endsWith(".png")) return "image/png";
   if (p.endsWith(".webp")) return "image/webp";
   return "image/jpeg";
+}
+
+/** RFC 4180 CSV → rows of strings (handles quotes, "" escapes, CRLF, BOM, ; or , delimiter). */
+export function parseCsv(text: string): string[][] {
+  const t = text.replace(/^\uFEFF/, "");
+  const firstLine = t.split(/\r?\n/, 1)[0] ?? "";
+  const delim = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ",";
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && t[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+/**
+ * products.csv (first row = column names, same names as products.json fields) → manifest object.
+ * images: separated by spaces or ";". colors/sizes: separated by ",". Rows with import = "Yo'q"/"no"/"0" are left out.
+ */
+export function csvToManifest(text: string) {
+  const [head = [], ...rows] = parseCsv(text);
+  const cols = head.map((h) => h.trim().toLowerCase());
+  const products = rows
+    .map((r) => Object.fromEntries(cols.map((c, i) => [c, (r[i] ?? "").trim()])))
+    .filter((o) => !/^(yo'?q|no|0|false)$/i.test(o.import ?? ""))
+    .map((o) => ({ ...o, images: (o.images ?? "").split(/[\s;]+/).filter(Boolean) }));
+  return { products };
 }

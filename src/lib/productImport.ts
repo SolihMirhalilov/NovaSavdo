@@ -131,3 +131,65 @@ export function csvToManifest(text: string) {
     .map((o) => ({ ...o, images: (o.images ?? "").split(/[\s;]+/).filter(Boolean) }));
   return { products };
 }
+
+/** One row of the outfit PNG manifest (obraz-png.csv): which Telegram photo numbers belong to which product. */
+export interface OutfitPngRow {
+  sku: string;
+  outfit_category: string;
+  /** "set" = top and bottom sold together (uses the whole photo_N_komplekt.png), "item" = one piece of clothing. */
+  type: "item" | "set";
+  photos: number[];
+}
+
+export function parseOutfitCsv(text: string): OutfitPngRow[] {
+  const [head = [], ...rows] = parseCsv(text);
+  const cols = head.map((h) => h.trim().toLowerCase());
+  return rows
+    .map((r) => Object.fromEntries(cols.map((c, i) => [c, (r[i] ?? "").trim()])))
+    .filter((o) => o.sku)
+    .map((o) => ({
+      sku: o.sku!,
+      outfit_category: o.outfit_category ?? "",
+      type: o.type === "set" ? ("set" as const) : ("item" as const),
+      photos: (o.photos ?? "").split(/[\s;,]+/).map(Number).filter((n) => Number.isInteger(n) && n > 0),
+    }));
+}
+
+export interface OutfitPngFiles { single?: string; komplekt?: string; verh?: string; niz?: string }
+
+/**
+ * Indexes cut-out PNGs by Telegram photo number: photo_123@date.png (one item),
+ * photo_123_komplekt.png / _verh.png / _niz.png (a set and its halves). Flat-lay
+ * layouts in an "obrazy" folder are left out, since they hold several items at once.
+ */
+export function indexOutfitPngs(paths: Iterable<string>): Map<number, OutfitPngFiles> {
+  const index = new Map<number, OutfitPngFiles>();
+  for (const path of paths) {
+    if (!/\.png$/i.test(path) || /(^|\/)obrazy\//i.test(path) || path.startsWith("__MACOSX")) continue;
+    const name = baseName(path);
+    const m = name.match(/^photo_(\d+)/i);
+    if (!m) continue;
+    const n = Number(m[1]);
+    const kind = (name.match(/_(komplekt|verh|niz)(?=[._@])/i)?.[1]?.toLowerCase() ?? "single") as keyof OutfitPngFiles;
+    const entry = index.get(n) ?? {};
+    if (!entry[kind]) entry[kind] = path;
+    index.set(n, entry);
+  }
+  return index;
+}
+
+/** The PNG to use for a product: first photo that has the preferred kind, then fallbacks. */
+export function pickOutfitPng(row: OutfitPngRow, index: Map<number, OutfitPngFiles>): string | undefined {
+  const order: (keyof OutfitPngFiles)[] =
+    row.type === "set" ? ["komplekt", "single"]
+    : row.outfit_category === "bottoms" ? ["single", "niz"]
+    : ["outerwear", "tops"].includes(row.outfit_category) ? ["single", "verh"]
+    : ["single"];
+  for (const kind of order) {
+    for (const n of row.photos) {
+      const path = index.get(n)?.[kind];
+      if (path) return path;
+    }
+  }
+  return undefined;
+}

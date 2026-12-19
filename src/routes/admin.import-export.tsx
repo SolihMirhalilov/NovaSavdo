@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn, Card, PageHeader, errMsg } from "@/components/admin/ui";
-import { slugify, uploadImage } from "@/components/admin/upload";
+import { slugify, uploadImage, uploadOutfitImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
-import { baseName, csvToManifest, imageMime, parseManifest } from "@/lib/productImport";
+import { baseName, csvToManifest, imageMime, indexOutfitPngs, parseManifest, parseOutfitCsv, pickOutfitPng } from "@/lib/productImport";
 import { unzip } from "@/lib/zip";
 
 export const Route = createFileRoute("/admin/import-export")({ component: Page });
@@ -43,11 +43,29 @@ function Page() {
         </Card>
       </div>
       <ZipImport />
+      <OutfitPngImport />
     </div>
   );
 }
 
 type Report = { created: number; skipped: string[]; errors: string[]; warnings: string[] };
+
+/**
+ * Reads the picked files into name → bytes (each file under its full path and its base name), plus the list of full paths.
+ * Images and manifests may come in one or several ZIPs (e.g. Google Drive folder downloads) or as loose files.
+ * A Google Drive download of several folders is a ZIP that can hold other ZIPs, so those are opened too (two levels deep).
+ */
+async function readPicked(picked: File[]) {
+  const files = new Map<string, Uint8Array>();
+  const names: string[] = [];
+  const add = async (name: string, bytes: Uint8Array, depth: number): Promise<void> => {
+    if (/\.zip$/i.test(name) && depth < 3) {
+      for (const [path, data] of await unzip(bytes)) await add(path, data, depth + 1);
+    } else { files.set(name, bytes); files.set(baseName(name), bytes); names.push(name); }
+  };
+  for (const f of picked) await add(f.name, new Uint8Array(await f.arrayBuffer()), 0);
+  return { files, names };
+}
 
 // Supabase errors are plain objects, not Error instances.
 const why = (e: unknown) => (e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : errMsg(e));
@@ -63,15 +81,7 @@ function ZipImport() {
     const rep: Report = { created: 0, skipped: [], errors: [], warnings: [] };
     const label = picked.map((f) => f.name).join(", ");
     try {
-      // Images and products.json may come in one or several ZIPs (e.g. Google Drive folder downloads) or as loose files.
-      const files = new Map<string, Uint8Array>();
-      // A Google Drive download of several folders is a ZIP that can hold other ZIPs, so open those too (two levels deep).
-      const add = async (name: string, bytes: Uint8Array, depth: number): Promise<void> => {
-        if (/\.zip$/i.test(name) && depth < 3) {
-          for (const [path, data] of await unzip(bytes)) await add(path, data, depth + 1);
-        } else { files.set(name, bytes); files.set(baseName(name), bytes); }
-      };
-      for (const f of picked) await add(f.name, new Uint8Array(await f.arrayBuffer()), 0);
+      const { files } = await readPicked(picked);
       // Manifest: products.json, or a .csv (e.g. a Google Sheets tab downloaded as CSV).
       const jsonBytes = files.get("products.json");
       const csvName = [...files.keys()].find((k) => !k.includes("/") && /\.csv$/i.test(k));
@@ -140,6 +150,86 @@ function ZipImport() {
             <p>Qo'shildi: <b>{report.created}</b> · O'tkazib yuborildi (SKU bor): <b>{report.skipped.length}</b> · Xatolar: <b>{report.errors.length}</b></p>
             {report.errors.length > 0 && <ul className="max-h-60 list-disc overflow-auto pl-5 text-destructive">{report.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
             {report.warnings.length > 0 && <ul className="max-h-40 list-disc overflow-auto pl-5 text-muted-foreground">{report.warnings.map((e) => <li key={e}>{e}</li>)}</ul>}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+type OutfitReport = { matched: number; noPng: string[]; noProduct: string[]; errors: string[] };
+
+/**
+ * Attaches cut-out PNGs to products that already exist, for the "Obraz" (create-your-look) page.
+ * Input: obraz-png.csv (sku, outfit_category, type, photos = Telegram photo numbers) plus the PNG ZIPs
+ * (photo_N@date.png, photo_N_komplekt.png …). Each product gets one PNG for every one of its colors,
+ * is switched on for the outfit builder and gets its outfit category. A re-run replaces the PNG.
+ */
+function OutfitPngImport() {
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [report, setReport] = useState<OutfitReport | null>(null);
+
+  const run = async (picked: File[]) => {
+    setBusy(true); setReport(null); setProgress("Fayllar o'qilmoqda…");
+    const rep: OutfitReport = { matched: 0, noPng: [], noProduct: [], errors: [] };
+    try {
+      const { files, names } = await readPicked(picked);
+      const csvName = [...files.keys()].find((k) => !k.includes("/") && /\.csv$/i.test(k));
+      if (!csvName) throw new Error("obraz-png.csv topilmadi");
+      const rows = parseOutfitCsv(new TextDecoder().decode(files.get(csvName)));
+      const index = indexOutfitPngs(names);
+      if (!index.size) throw new Error("PNG fayllar topilmadi (photo_N….png)");
+      const products = new Map<string, { id: string; colors: string[] }>();
+      for (let i = 0; i < rows.length; i += 100) {
+        const r = await supabase.from("products").select("id, sku, colors").in("sku", rows.slice(i, i + 100).map((x) => x.sku));
+        if (r.error) throw r.error;
+        r.data.forEach((x) => products.set(x.sku, { id: x.id, colors: x.colors ?? [] }));
+      }
+      let n = 0;
+      for (const row of rows) {
+        n++; setProgress(`${n} / ${rows.length}: ${row.sku}`);
+        const product = products.get(row.sku);
+        if (!product) { rep.noProduct.push(row.sku); continue; }
+        const path = pickOutfitPng(row, index);
+        if (!path) { rep.noPng.push(`${row.sku} (${row.photos.join(", ")})`); continue; }
+        try {
+          const bytes = files.get(path)!;
+          const url = await uploadOutfitImage(new File([new Uint8Array(bytes)], baseName(path), { type: "image/png" }));
+          const colors = ["", ...product.colors.filter(Boolean)];
+          const del = await supabase.from("product_outfit_images").delete().eq("product_id", product.id);
+          if (del.error) throw del.error;
+          const ins = await supabase.from("product_outfit_images").insert([...new Set(colors)].map((color) => ({ product_id: product.id, color, image_url: url })));
+          if (ins.error) throw ins.error;
+          // A set (top + bottom in one picture) spans most of the preview, from the top down to where shoes start.
+          const layout = row.type === "set" ? { outfit_default_position: "top", outfit_default_scale: 1.7 } : {};
+          const up = await supabase.from("products").update({ outfit_enabled: true, outfit_category: row.outfit_category || null, ...layout }).eq("id", product.id);
+          if (up.error) throw up.error;
+          rep.matched++;
+        } catch (e) { rep.errors.push(`${row.sku}: ${why(e)}`); }
+      }
+      await supabase.from("import_history").insert({ file_name: `Obraz PNG: ${picked.map((f) => f.name).join(", ")}`.slice(0, 200), created_count: rep.matched, skipped_count: rep.noPng.length + rep.noProduct.length, errors: [...rep.errors, ...rep.noPng.map((x) => `PNG yo'q: ${x}`), ...rep.noProduct.map((x) => `SKU yo'q: ${x}`)] });
+      toast.success(`Obrazga qo'shildi: ${rep.matched}`);
+    } catch (e) { rep.errors.push(why(e)); toast.error(why(e)); }
+    setReport(rep); setProgress(""); setBusy(false);
+  };
+
+  return (
+    <div>
+      <PageHeader title="Obraz uchun PNG" />
+      <Card className="space-y-3 text-sm">
+        <p className="text-muted-foreground">obraz-png.csv va PNG arxivlarini (odezhda_png.zip, komplekty_png.zip) birga tanlang. PNG'lar mavjud mahsulotlarga SKU bo'yicha biriktiriladi va mahsulot "Obraz" sahifasida chiqadi. Qayta yuklasangiz, PNG almashtiriladi.</p>
+        <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
+          {busy ? "Yuklanmoqda…" : "Fayllarni tanlash"}
+          <input type="file" multiple accept=".zip,application/zip,.csv,text/csv,image/png" hidden disabled={busy} onChange={(e) => { const f: File[] = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />
+        </label>
+        {progress && <p>{progress}</p>}
+        {report && (
+          <div className="space-y-1">
+            <p>Obrazga qo'shildi: <b>{report.matched}</b> · PNG topilmadi: <b>{report.noPng.length}</b> · Saytda SKU yo'q: <b>{report.noProduct.length}</b> · Xatolar: <b>{report.errors.length}</b></p>
+            {report.errors.length > 0 && <ul className="max-h-60 list-disc overflow-auto pl-5 text-destructive">{report.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+            {report.noPng.length > 0 && <ul className="max-h-40 list-disc overflow-auto pl-5 text-muted-foreground">{report.noPng.map((e) => <li key={e}>PNG yo'q: {e}</li>)}</ul>}
+            {report.noProduct.length > 0 && <ul className="max-h-40 list-disc overflow-auto pl-5 text-muted-foreground">{report.noProduct.map((e) => <li key={e}>SKU yo'q: {e}</li>)}</ul>}
           </div>
         )}
       </Card>

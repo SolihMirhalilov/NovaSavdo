@@ -43,11 +43,12 @@ export function WidgetView({ w }: { w: HomeWidget }) {
     case "hero_banner":
       return (
         <section className="relative overflow-hidden rounded-3xl bg-gradient-brand text-sale-foreground">
+          <div aria-hidden className="absolute inset-0 bg-stars" />
           {w.image && <img src={w.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay" />}
           <div className="relative grid gap-6 p-6 sm:p-12 md:grid-cols-[1.3fr_1fr] md:items-center">
             <div className="space-y-4">
               <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Everything you need</span>
-              <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">{w.title}</h1>
+              <h1 className="font-script text-5xl font-bold leading-none sm:text-7xl">{w.title}</h1>
               {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
               <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("В каталог")} <ArrowRight className="h-4 w-4" /></a>
             </div>

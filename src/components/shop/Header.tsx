@@ -23,15 +23,15 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="hidden bg-secondary text-xs text-secondary-foreground md:block">
+      <div className="hidden bg-navy text-xs text-navy-foreground md:block">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4">
           <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{settings.address}</span>
           <div className="flex items-center gap-4">
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>
-            <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold" aria-label={tr("Язык")}>
+            <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold [&>option]:bg-background [&>option]:text-foreground" aria-label={tr("Язык")}>
               <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
             </select>
-            <ThemeToggle className="rounded p-1 hover:bg-background/50" />
+            <ThemeToggle className="rounded p-1 hover:bg-white/10" />
           </div>
         </div>
       </div>

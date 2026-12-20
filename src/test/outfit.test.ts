@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOutfitProducts, nextTier, outfitImage, outfitLayoutStyle, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
+import { groupOutfitProducts, nextTier, outfitFlatLayout, outfitImage, outfitLayoutStyle, type OutfitBox, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
 const product = (id: string, price: number): Product => ({
@@ -126,5 +126,42 @@ describe("Outfit page sections and count discounts", () => {
     expect(nextTier(tiers, 1, 0)).toEqual({ minimumQuantity: 2, percent: 5 });
     expect(nextTier(tiers, 3, 8)).toEqual({ minimumQuantity: 5, percent: 13 });
     expect(nextTier(tiers, 5, 13)).toBeUndefined();
+  });
+});
+
+describe("Outfit flat-lay preview", () => {
+  const item = (id: string, category: string): Product => ({
+    ...product(id, 1000),
+    outfit: { enabled: true, category, defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} },
+  });
+  const overlaps = (a: OutfitBox, b: OutfitBox) =>
+    a.left < b.left + b.width - 3 && b.left < a.left + a.width - 3 && a.top < b.top + b.height - 0.01 && b.top < a.top + a.height - 0.01;
+
+  it("puts a single coat in the middle", () => {
+    const [coat] = outfitFlatLayout([item("coat", "coats")]);
+    expect(coat!.left).toBe(33);
+  });
+
+  it("moves the coat left when a sweater is added, sweater in the middle", () => {
+    const [coat, sweater] = outfitFlatLayout([item("coat", "coats"), item("sweater", "sweaters")]);
+    expect(coat!.left).toBeLessThan(sweater!.left);
+    expect(sweater!.left).toBe(33);
+  });
+
+  it("stacks cap, top, trousers and shoes down the middle with nothing overlapping, shoes fully on screen", () => {
+    const products = [
+      item("coat", "coats"), item("sweater", "sweaters"), item("pants", "pants"), item("shoes", "shoes"),
+      item("cap", "caps-hats"), item("bag", "bags"), item("gloves", "accessory"),
+    ];
+    const boxes = outfitFlatLayout(products);
+    expect(boxes.every(Boolean)).toBe(true);
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+      expect(overlaps(boxes[a]!, boxes[b]!), `${products[a]!.id} vs ${products[b]!.id}`).toBe(false);
+    }
+    const [, sweater, pants, shoes, cap] = boxes;
+    expect(cap!.top).toBeLessThan(sweater!.top);
+    expect(sweater!.top).toBeLessThan(pants!.top);
+    expect(pants!.top).toBeLessThan(shoes!.top);
+    expect(shoes!.top + shoes!.height).toBeLessThanOrEqual(100);
   });
 });

@@ -107,6 +107,108 @@ export function outfitLayoutStyle(product: Product, order: number): OutfitLayout
   };
 }
 
+/** True when the product has its own cut-out PNG for the look preview (not just a catalog photo). */
+export function hasOutfitPng(product: Product, color?: string): boolean {
+  const images = product.outfit?.images;
+  return Boolean((color ? images?.[color] : undefined) || images?.[""]);
+}
+
+type FlatSlot = "hat" | "upper" | "bottom" | "shoes" | "side";
+
+function flatSlot(product: Product): FlatSlot {
+  const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
+  if (category === "hats" || category === "caps-hats") return "hat";
+  if (["outerwear", "jackets", "blazers", "coats", "tops", "shirts", "t-shirts", "sweaters"].includes(category)) return "upper";
+  if (["bottoms", "pants", "jeans"].includes(category)) return "bottom";
+  if (category === "shoes") return "shoes";
+  return "side";
+}
+
+function isOuterwear(product: Product): boolean {
+  const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
+  return ["outerwear", "jackets", "blazers", "coats"].includes(category);
+}
+
+/** A box in percent of the preview canvas; the image is fitted inside it without cropping. */
+export interface OutfitBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  zIndex: number;
+}
+
+// Three columns, like a flat-lay photo: outer layer on the left, the main outfit
+// (cap, top, trousers, shoes) down the middle, bags and accessories on the right.
+const COL = {
+  left: { left: 1, width: 34 },
+  center: { left: 33, width: 34 },
+  right: { left: 67, width: 32 },
+};
+const CENTER_ROWS = {
+  hat: { top: 1, height: 15 },
+  upper: { top: 16, height: 33 },
+  bottom: { top: 49, height: 32 },
+  shoes: { top: 82, height: 16 },
+};
+
+function stack(count: number, from: number, to: number, maxHeight: number, alignTop = false): { top: number; height: number }[] {
+  if (!count) return [];
+  const height = Math.min(maxHeight, (to - from) / count);
+  const used = height * count;
+  const start = alignTop ? from : from + (to - from - used) / 2;
+  return Array.from({ length: count }, (_, i) => ({ top: start + i * height, height }));
+}
+
+/**
+ * Lays the selected items out side by side, without covering each other.
+ * One top (say a coat) sits in the middle; when a second top such as a shirt or
+ * sweater is added, the coat moves to the left and the shirt takes the middle.
+ * Trousers go under the middle top and shoes under the trousers, fully visible.
+ * Returns one box per product, in the same order as `products`.
+ */
+export function outfitFlatLayout(products: Product[]): OutfitBox[] {
+  const boxes: OutfitBox[] = new Array(products.length);
+  const bySlot = (slot: FlatSlot) => products.map((p, i) => ({ p, i })).filter(({ p }) => flatSlot(p) === slot);
+  const leftItems: number[] = [];
+  const sideItems: number[] = [];
+
+  const place = (index: number, col: { left: number; width: number }, row: { top: number; height: number }, zIndex: number) => {
+    boxes[index] = { left: col.left, top: row.top, width: col.width, height: row.height, zIndex };
+  };
+
+  const hats = bySlot("hat");
+  if (hats[0]) place(hats[0].i, COL.center, CENTER_ROWS.hat, 3);
+  hats.slice(1).forEach(({ i }) => sideItems.push(i));
+
+  const uppers = bySlot("upper");
+  if (uppers.length === 1) {
+    place(uppers[0]!.i, COL.center, CENTER_ROWS.upper, 2);
+  } else if (uppers.length > 1) {
+    // The middle goes to the innermost piece (a shirt or sweater, the last one picked);
+    // outerwear goes to the left.
+    const inner = [...uppers].reverse().find(({ p }) => !isOuterwear(p)) ?? uppers[uppers.length - 1]!;
+    place(inner.i, COL.center, CENTER_ROWS.upper, 2);
+    uppers.filter((u) => u !== inner).forEach(({ i }) => leftItems.push(i));
+  }
+
+  const bottoms = bySlot("bottom");
+  if (bottoms[0]) place(bottoms[0].i, COL.center, CENTER_ROWS.bottom, 1);
+  bottoms.slice(1).forEach(({ i }) => sideItems.push(i));
+
+  const shoes = bySlot("shoes");
+  if (shoes[0]) place(shoes[0].i, COL.center, CENTER_ROWS.shoes, 1);
+  shoes.slice(1).forEach(({ i }) => sideItems.push(i));
+
+  bySlot("side").forEach(({ i }) => sideItems.push(i));
+
+  // Outer layers stand on the left, beside the middle top; extras stack under them.
+  stack(leftItems.length, CENTER_ROWS.upper.top, 82, 48, true).forEach((row, k) => place(leftItems[k]!, COL.left, row, 1));
+  stack(sideItems.length, 12, 92, 30).forEach((row, k) => place(sideItems[k]!, COL.right, row, 1));
+
+  return boxes;
+}
+
 export function outfitTotal(selections: OutfitSelection[], products: Product[]): number {
   return selections.reduce((total, selection) => {
     const product = products.find((item) => item.id === selection.productId);

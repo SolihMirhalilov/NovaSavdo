@@ -8,7 +8,7 @@ import { fetchOutfitCountTiers, quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { groupOutfitProducts, nextTier, outfitImage, outfitLayoutStyle, outfitTotal, toggleOutfitProduct, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
+import { groupOutfitProducts, hasOutfitPng, nextTier, outfitFlatLayout, outfitImage, outfitTotal, toggleOutfitProduct, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
@@ -124,19 +124,25 @@ function OutfitBuilder() {
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         <section className="space-y-3 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
-          <div className="relative mx-auto h-[300px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[360px]">
-            {selected.length ? selected.map(({ selection, product }, index) => {
-              const layout = outfitLayoutStyle(product, index);
-              return (
-                <img
-                  key={product.id}
-                  src={outfitImage(product, selection.color)}
-                  alt={product.name}
-                  className="absolute object-contain drop-shadow-md"
-                  style={{ top: layout.top, left: layout.left, right: layout.right, height: layout.height, transform: layout.transform, zIndex: layout.zIndex }}
-                />
-              );
-            }) : (
+          <div className="relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[380px]">
+            {selected.length ? (() => {
+              const boxes = outfitFlatLayout(selected.map(({ product }) => product));
+              return selected.map(({ selection, product }, index) => {
+                const box = boxes[index]!;
+                // A catalog photo (no cut-out PNG yet) keeps its white background; multiply
+                // blends that white into the canvas so it doesn't show as a box.
+                const png = hasOutfitPng(product, selection.color);
+                return (
+                  <img
+                    key={product.id}
+                    src={outfitImage(product, selection.color)}
+                    alt={product.name}
+                    className={`absolute object-contain ${png ? "drop-shadow-md" : "mix-blend-multiply"}`}
+                    style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%`, zIndex: box.zIndex }}
+                  />
+                );
+              });
+            })() : (
               <div className="grid h-full place-items-center p-6 text-center text-muted-foreground">
                 <div><Shirt className="mx-auto mb-2 h-10 w-10" /><p className="text-sm font-medium">Выберите вещи в разделах</p><p className="mt-1 text-xs">Они появятся здесь</p></div>
               </div>

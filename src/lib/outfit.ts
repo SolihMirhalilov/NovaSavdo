@@ -33,7 +33,7 @@ const CATEGORY_BAND: Record<string, { top: number; height: number; side: "left" 
   bottoms: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
   pants: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
   jeans: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
-  shoes: { top: 84, height: 14, side: "center", width: 28, layer: 2 },
+  shoes: { top: 78, height: 20, side: "center", width: 36, layer: 2 },
   bags: { top: 36, height: 34, side: "right", width: 28, layer: 5 },
   accessory: { top: 10, height: 26, side: "right", width: 24, layer: 6 },
 };

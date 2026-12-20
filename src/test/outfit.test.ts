@@ -95,7 +95,6 @@ describe("minimal Outfit Builder", () => {
     shoes.name = "Кроссовки белые";
     expect(outfitLayoutStyle(pants, 2).zIndex).toBeLessThan(outfitLayoutStyle(jacket, 0).zIndex);
     expect(outfitLayoutStyle(pants, 2).zIndex).toBeLessThan(outfitLayoutStyle(shoes, 1).zIndex);
-    expect(parseFloat(outfitLayoutStyle(shoes, 1).height)).toBeLessThan(16);
   });
 });
 

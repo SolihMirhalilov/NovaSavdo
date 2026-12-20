@@ -13,27 +13,29 @@ export function outfitImage(product: Product, color?: string): string {
 
 /**
  * Where a product's cutout PNG sits in the flat-lay "look" preview by default,
+ * and which layer it is drawn on: trousers lowest, then shoes, tops, outerwear,
+ * so a jacket covers the waist of the trousers whatever order items were added in.
  * keyed by outfit_category. Anything not listed falls back to "accessory".
  * top/height are percentages of the preview canvas; side is the default
  * horizontal anchor before `defaultPosition` overrides it.
  */
-const CATEGORY_BAND: Record<string, { top: number; height: number; side: "left" | "right" | "center"; width: number }> = {
-  hats: { top: 0, height: 22, side: "center", width: 34 },
-  "caps-hats": { top: 0, height: 22, side: "center", width: 34 },
-  outerwear: { top: 6, height: 52, side: "center", width: 62 },
-  jackets: { top: 6, height: 52, side: "center", width: 62 },
-  blazers: { top: 6, height: 52, side: "center", width: 62 },
-  coats: { top: 6, height: 52, side: "center", width: 62 },
-  tops: { top: 14, height: 46, side: "center", width: 56 },
-  shirts: { top: 14, height: 46, side: "center", width: 56 },
-  "t-shirts": { top: 14, height: 46, side: "center", width: 56 },
-  sweaters: { top: 14, height: 46, side: "center", width: 56 },
-  bottoms: { top: 46, height: 48, side: "center", width: 48 },
-  pants: { top: 46, height: 48, side: "center", width: 48 },
-  jeans: { top: 46, height: 48, side: "center", width: 48 },
-  shoes: { top: 78, height: 20, side: "center", width: 36 },
-  bags: { top: 36, height: 34, side: "right", width: 28 },
-  accessory: { top: 10, height: 26, side: "right", width: 24 },
+const CATEGORY_BAND: Record<string, { top: number; height: number; side: "left" | "right" | "center"; width: number; layer: number }> = {
+  hats: { top: 0, height: 22, side: "center", width: 34, layer: 6 },
+  "caps-hats": { top: 0, height: 22, side: "center", width: 34, layer: 6 },
+  outerwear: { top: 6, height: 52, side: "center", width: 62, layer: 4 },
+  jackets: { top: 6, height: 52, side: "center", width: 62, layer: 4 },
+  blazers: { top: 6, height: 52, side: "center", width: 62, layer: 4 },
+  coats: { top: 6, height: 52, side: "center", width: 62, layer: 4 },
+  tops: { top: 14, height: 46, side: "center", width: 56, layer: 3 },
+  shirts: { top: 14, height: 46, side: "center", width: 56, layer: 3 },
+  "t-shirts": { top: 14, height: 46, side: "center", width: 56, layer: 3 },
+  sweaters: { top: 14, height: 46, side: "center", width: 56, layer: 3 },
+  bottoms: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
+  pants: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
+  jeans: { top: 46, height: 48, side: "center", width: 48, layer: 1 },
+  shoes: { top: 84, height: 14, side: "center", width: 28, layer: 2 },
+  bags: { top: 36, height: 34, side: "right", width: 28, layer: 5 },
+  accessory: { top: 10, height: 26, side: "right", width: 24, layer: 6 },
 };
 
 /**
@@ -75,8 +77,8 @@ export interface OutfitLayoutStyle {
 
 /**
  * Positions one product's cutout image inside the flat-lay preview canvas.
- * `order` is the item's position among the current selection, used only as a
- * stable zIndex fallback when the product has no explicit layerPriority.
+ * The layer comes from the product's layerPriority when the admin set one (above 0),
+ * otherwise from its category band; `order` only breaks ties within one layer.
  */
 export function outfitLayoutStyle(product: Product, order: number): OutfitLayoutStyle {
   const settings = product.outfit;
@@ -101,7 +103,7 @@ export function outfitLayoutStyle(product: Product, order: number): OutfitLayout
     top: `${top}%`,
     height: `${height}%`,
     ...horizontal,
-    zIndex: settings?.layerPriority || order + 1,
+    zIndex: (settings?.layerPriority || band.layer) * 10 + Math.min(order, 9),
   };
 }
 

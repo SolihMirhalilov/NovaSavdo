@@ -85,6 +85,18 @@ describe("minimal Outfit Builder", () => {
     // "back" was selected after "front" (higher order index) but has the lower layerPriority.
     expect(outfitLayoutStyle(back, 1).zIndex).toBeLessThan(outfitLayoutStyle(front, 0).zIndex);
   });
+
+  it("draws trousers under the jacket even when the trousers were picked last", () => {
+    const jacket = product("jacket", 299000);
+    jacket.name = "Qishki issiq kurtka";
+    const pants = product("pants", 89000);
+    pants.name = "Qalin issiq jogger shim";
+    const shoes = product("shoes", 199000);
+    shoes.name = "Кроссовки белые";
+    expect(outfitLayoutStyle(pants, 2).zIndex).toBeLessThan(outfitLayoutStyle(jacket, 0).zIndex);
+    expect(outfitLayoutStyle(pants, 2).zIndex).toBeLessThan(outfitLayoutStyle(shoes, 1).zIndex);
+    expect(parseFloat(outfitLayoutStyle(shoes, 1).height)).toBeLessThan(16);
+  });
 });
 
 describe("Outfit page sections and count discounts", () => {

@@ -27,6 +27,11 @@ export const Route = createFileRoute("/_shop/product/$slug")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
+  // Keyed by slug: moving from one product to another starts with fresh state (photo 1, first size and color).
+  return <ProductView key={slug} slug={slug} />;
+}
+
+function ProductView({ slug }: { slug: string }) {
   const t = useT();
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
@@ -39,17 +44,24 @@ function ProductPage() {
   if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   const cat = categories.find((c) => c.id === p.categoryId);
   const d = discountPercent(p.price, p.oldPrice);
+  // Never point the main photo at a missing index (e.g. after the photo list changes).
+  const activeImg = img < p.images.length ? img : 0;
+  const mainSrc = p.images[activeImg];
   const fav = favorites.includes(p.id);
   const similar = products.filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.categoryId === cat?.parentId || categories.find((c) => c.id === x.categoryId)?.parentId === (cat?.parentId ?? cat?.id))).slice(0, 10);
 
   return (
     <div className="space-y-12">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="flex flex-col-reverse gap-3 sm:flex-row">
+        <div className="flex flex-col-reverse gap-3 self-start sm:flex-row sm:items-start">
           <div className="flex gap-2 sm:flex-col">
-            {p.images.map((src, i) => <button key={src} onClick={() => setImg(i)} className={cn("h-16 w-16 overflow-hidden rounded-lg border-2", i === img ? "border-primary" : "border-transparent")}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
+            {p.images.map((src, i) => <button key={i} onClick={() => setImg(i)} className={cn("h-16 w-16 overflow-hidden rounded-lg border-2", i === activeImg ? "border-primary" : "border-transparent")}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
           </div>
-          <div className="relative flex-1 overflow-hidden rounded-3xl bg-muted"><img src={p.images[img]} alt={p.name} className="aspect-square w-full object-cover" />{d > 0 && <span className="absolute left-4 top-4 rounded-lg bg-sale px-3 py-1 font-bold text-sale-foreground">−{d}%</span>}</div>
+          <div className="relative aspect-square w-full flex-1 overflow-hidden rounded-3xl bg-muted">
+            {mainSrc && <img src={mainSrc} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
+            {mainSrc && <img key={mainSrc} src={mainSrc} alt={p.name} decoding="async" className="relative h-full w-full object-contain" />}
+            {d > 0 && <span className="absolute left-4 top-4 rounded-lg bg-sale px-3 py-1 font-bold text-sale-foreground">−{d}%</span>}
+          </div>
         </div>
         <div className="space-y-5">
           <div>

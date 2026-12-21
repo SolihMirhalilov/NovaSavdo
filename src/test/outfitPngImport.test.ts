@@ -27,6 +27,14 @@ describe("outfit PNG import", () => {
     ]);
   });
 
+  it("reads an optional color column", () => {
+    const rows = parseOutfitCsv("sku,outfit_category,type,photos,color\nERK-020,extras,item,42,qora\nERK-076,outerwear,item,169,\n");
+    expect(rows).toEqual([
+      { sku: "ERK-020", outfit_category: "extras", type: "item", photos: [42], color: "qora" },
+      { sku: "ERK-076", outfit_category: "outerwear", type: "item", photos: [169] },
+    ]);
+  });
+
   it("picks the whole set picture for a set and the first single picture for an item", () => {
     expect(pickOutfitPng({ sku: "a", outfit_category: "tops", type: "set", photos: [224, 225] }, index)).toBe("komplekty/photo_225_komplekt.png");
     expect(pickOutfitPng({ sku: "b", outfit_category: "bottoms", type: "item", photos: [158, 159, 160] }, index)).toBe("odezhda/photo_160@21-11-2026_12-13-33.png");

@@ -139,6 +139,8 @@ export interface OutfitPngRow {
   /** "set" = top and bottom sold together (uses the whole photo_N_komplekt.png), "item" = one piece of clothing. */
   type: "item" | "set";
   photos: number[];
+  /** Optional: one of the product's colors. The PNG is then saved for that color only; other colors keep theirs. */
+  color?: string;
 }
 
 export function parseOutfitCsv(text: string): OutfitPngRow[] {
@@ -152,6 +154,7 @@ export function parseOutfitCsv(text: string): OutfitPngRow[] {
       outfit_category: o.outfit_category ?? "",
       type: o.type === "set" ? ("set" as const) : ("item" as const),
       photos: (o.photos ?? "").split(/[\s;,]+/).map(Number).filter((n) => Number.isInteger(n) && n > 0),
+      ...(o.color ? { color: o.color } : {}),
     }));
 }
 

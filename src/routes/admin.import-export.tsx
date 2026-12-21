@@ -194,8 +194,18 @@ function OutfitPngImport() {
         const path = pickOutfitPng(row, index);
         if (!path) { rep.noPng.push(`${row.sku} (${row.photos.join(", ")})`); continue; }
         try {
+          if (row.color && !product.colors.includes(row.color)) { rep.errors.push(`${row.sku}: rang topilmadi "${row.color}"`); continue; }
           const bytes = files.get(path)!;
           const url = await uploadOutfitImage(new File([new Uint8Array(bytes)], baseName(path), { type: "image/png" }));
+          if (row.color) {
+            // One color only: replace that color's PNG and leave the product's other colors and layout as they are.
+            const del = await supabase.from("product_outfit_images").delete().eq("product_id", product.id).eq("color", row.color);
+            if (del.error) throw del.error;
+            const ins = await supabase.from("product_outfit_images").insert({ product_id: product.id, color: row.color, image_url: url });
+            if (ins.error) throw ins.error;
+            rep.matched++;
+            continue;
+          }
           const colors = ["", ...product.colors.filter(Boolean)];
           const del = await supabase.from("product_outfit_images").delete().eq("product_id", product.id);
           if (del.error) throw del.error;
@@ -218,7 +228,7 @@ function OutfitPngImport() {
     <div>
       <PageHeader title="Obraz uchun PNG" />
       <Card className="space-y-3 text-sm">
-        <p className="text-muted-foreground">obraz-png.csv va PNG arxivlarini (odezhda_png.zip, komplekty_png.zip) birga tanlang. PNG'lar mavjud mahsulotlarga SKU bo'yicha biriktiriladi va mahsulot "Obraz" sahifasida chiqadi. Qayta yuklasangiz, PNG almashtiriladi.</p>
+        <p className="text-muted-foreground">obraz-png.csv va PNG arxivlarini (odezhda_png.zip, komplekty_png.zip) birga tanlang. PNG'lar mavjud mahsulotlarga SKU bo'yicha biriktiriladi va mahsulot "Obraz" sahifasida chiqadi. Jadvalda "color" ustuni bo'lsa, PNG faqat shu rangga biriktiriladi. Qayta yuklasangiz, PNG almashtiriladi.</p>
         <label className="inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground aria-disabled:opacity-50" aria-disabled={busy}>
           {busy ? "Yuklanmoqda…" : "Fayllarni tanlash"}
           <input type="file" multiple accept=".zip,application/zip,.csv,text/csv,image/png" hidden disabled={busy} onChange={(e) => { const f: File[] = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) void run(f); }} />

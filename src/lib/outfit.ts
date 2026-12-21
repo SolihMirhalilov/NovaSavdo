@@ -233,6 +233,106 @@ export function toggleOutfitProduct(
   ];
 }
 
+/** How many items of one kind a look may hold: two pieces on top (say a coat and a sweater), one of everything else. */
+export const OUTFIT_UPPER_LIMIT = 2;
+
+function limitGroup(product: Product): string {
+  const slot = flatSlot(product);
+  if (slot !== "side") return slot;
+  return `side:${(product.outfit?.category || guessCategory(product)).toLowerCase()}`;
+}
+
+/**
+ * Adds a product to the look, keeping the limits: at most two tops (outerwear plus
+ * a shirt or sweater) and one of every other kind (trousers, shoes, cap, bag...).
+ * Instead of refusing, the new pick replaces the one it would clash with, so the
+ * layout never breaks. Returns the new selection and the products that were replaced.
+ */
+export function addToOutfit(
+  selections: OutfitSelection[],
+  product: Product,
+  products: Product[],
+  color?: string,
+): { selections: OutfitSelection[]; replaced: Product[] } {
+  const next: OutfitSelection = {
+    productId: product.id,
+    color: color ?? product.variants.colors[0],
+    size: product.variants.sizes[0],
+  };
+  if (selections.some((item) => item.productId === product.id)) {
+    return { selections: selections.map((item) => (item.productId === product.id ? { ...item, color: next.color } : item)), replaced: [] };
+  }
+  const byId = new Map(products.map((item) => [item.id, item]));
+  const group = limitGroup(product);
+  const sameGroup = selections.filter((item) => {
+    const other = byId.get(item.productId);
+    return other ? limitGroup(other) === group : false;
+  });
+  const limit = group === "upper" ? OUTFIT_UPPER_LIMIT : 1;
+  let drop: OutfitSelection | undefined;
+  if (sameGroup.length >= limit) {
+    // For tops, swap a coat for a coat and a shirt for a shirt; otherwise the oldest pick goes.
+    drop = group === "upper"
+      ? sameGroup.find((item) => isOuterwear(byId.get(item.productId)!) === isOuterwear(product)) ?? sameGroup[0]
+      : sameGroup[0];
+  }
+  const kept = drop ? selections.filter((item) => item !== drop) : selections;
+  return { selections: [...kept, next], replaced: drop ? [byId.get(drop.productId)!] : [] };
+}
+
+export function setOutfitColor(selections: OutfitSelection[], productId: string, color: string): OutfitSelection[] {
+  return selections.map((item) => (item.productId === productId ? { ...item, color } : item));
+}
+
+// Colour names in the catalog are free text in Uzbek, Russian or English ("Qora", "To'q ko'k",
+// "Sutrang oq (Ivory White)"). Longest/most specific words first.
+const SWATCH_WORDS: [string[], string][] = [
+  [["to'q ko'k", "тёмно-син", "темно-син", "navy"], "#1e2a5a"],
+  [["to'q kulrang", "тёмно-сер", "темно-сер", "dark gray", "dark grey", "grafit"], "#4b5563"],
+  [["och kulrang", "светло-сер", "light gray", "light grey"], "#d1d5db"],
+  [["to'q yashil", "тёмно-зел", "темно-зел", "dark green"], "#1f4d2b"],
+  [["och yashil", "светло-зел", "light green"], "#8fc38f"],
+  [["to'q jigarrang", "kofe", "тёмно-корич", "темно-корич", "dark brown", "coffee"], "#4a2c1a"],
+  [["och jigarrang", "светло-корич", "light brown", "camel"], "#b08a62"],
+  [["xaki", "хаки", "khaki"], "#8a7f4f"],
+  [["bej", "беж", "beige", "qaymoq", "krem", "крем", "cream", "sutrang", "ivory", "молоч"], "#e9dfc8"],
+  [["jigarrang", "корич", "brown"], "#7b4a2a"],
+  [["kulrang", "сер", "gray", "grey"], "#9ca3af"],
+  [["qora", "черн", "чёрн", "black"], "#111111"],
+  [["oq", "бел", "white"], "#f7f7f5"],
+  [["ko'k", "син", "голуб", "blue", "havorang"], "#2f5fd0"],
+  [["qizil", "красн", "red", "bordo", "бордо"], "#b3262d"],
+  [["yashil", "зелен", "зелён", "green"], "#2f7d32"],
+  [["pushti", "розов", "pink"], "#f2a7bf"],
+  [["sariq", "жёлт", "желт", "yellow"], "#e7c22b"],
+  [["oltin", "золот", "gold"], "#c9a227"],
+  [["binafsha", "фиолет", "purple"], "#6b3fa0"],
+];
+
+function normalizeColor(name: string): string {
+  return name.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
+}
+
+function swatchFor(part: string): string | null {
+  const text = normalizeColor(part);
+  for (const [words, hex] of SWATCH_WORDS) {
+    if (words.some((word) => (word === "oq" ? /(^|[^a-z'])oq([^a-z']|$)/.test(text) : text.includes(word)))) return hex;
+  }
+  return null;
+}
+
+/**
+ * CSS background for a colour swatch, or null when the name isn't recognised (show the name instead).
+ * Two-tone names such as "oq/qora" get a half-and-half swatch.
+ */
+export function colorSwatch(name: string): string | null {
+  const parts = name.split(/\/| va | и | and |(?<!о)-/i).map((part) => part.trim()).filter(Boolean);
+  const colors = parts.map(swatchFor).filter((hex): hex is string => Boolean(hex));
+  if (!colors.length) return null;
+  if (colors.length === 1) return colors[0]!;
+  return `linear-gradient(135deg, ${colors[0]} 50%, ${colors[1]} 50%)`;
+}
+
 /**
  * Sections of the "Образ" page, in the order shoppers see them. Each product lands
  * in one section by its outfit_category (or the name-based guess for legacy items).

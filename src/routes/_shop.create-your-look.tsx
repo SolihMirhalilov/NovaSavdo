@@ -8,7 +8,7 @@ import { fetchOutfitCountTiers, quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { groupOutfitProducts, hasOutfitPng, nextTier, outfitFlatLayout, outfitImage, outfitTotal, toggleOutfitProduct, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
+import { addToOutfit, colorSwatch, groupOutfitProducts, hasOutfitPng, nextTier, outfitFlatLayout, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
@@ -46,13 +46,11 @@ function OutfitBuilder() {
     if (!initialProduct) return;
     const product = products.find((item) => item.id === initialProduct);
     if (!product || product.stock <= 0) return;
-    setSelections((current) => current.some((item) => item.productId === product.id)
-      ? current
-      : [...current, {
-          productId: product.id,
-          color: initialColor ?? product.variants.colors[0],
-          size: initialSize ?? product.variants.sizes[0],
-        }]);
+    setSelections((current) => {
+      if (current.some((item) => item.productId === product.id)) return current;
+      const next = addToOutfit(current, product, products, initialColor).selections;
+      return next.map((item) => (item.productId === product.id && initialSize ? { ...item, size: initialSize } : item));
+    });
   }, [initialProduct, initialColor, initialSize, products]);
 
   const selected = selections.flatMap((selection) => {
@@ -77,7 +75,28 @@ function OutfitBuilder() {
   const currentPercent = quote?.discountPercentage ?? 0;
   const upcoming = nextTier(tiers, selected.length, currentPercent);
 
-  const toggle = (product: Product) => setSelections((current) => toggleOutfitProduct(current, product));
+  const announceReplaced = (replaced: Product[], product: Product) => {
+    if (replaced.length) toast(`«${replaced[0]!.name}» заменён на «${product.name}»`, { description: "В образе может быть два верха и по одной вещи остального." });
+  };
+  const toggle = (product: Product) => {
+    if (selections.some((item) => item.productId === product.id)) {
+      setSelections(selections.filter((item) => item.productId !== product.id));
+      return;
+    }
+    const result = addToOutfit(selections, product, products);
+    setSelections(result.selections);
+    announceReplaced(result.replaced, product);
+  };
+  const pickColor = (product: Product, color: string) => {
+    if (selections.some((item) => item.productId === product.id)) {
+      setSelections(setOutfitColor(selections, product.id, color));
+      return;
+    }
+    if (product.stock <= 0) return;
+    const result = addToOutfit(selections, product, products, color);
+    setSelections(result.selections);
+    announceReplaced(result.replaced, product);
+  };
 
   const addToCart = () => {
     if (!selected.length) return;
@@ -191,7 +210,9 @@ function OutfitBuilder() {
               title={section.title}
               products={section.products}
               isSelected={(id) => selections.some((item) => item.productId === id)}
+              colorOf={(id) => selections.find((item) => item.productId === id)?.color}
               onToggle={toggle}
+              onPickColor={pickColor}
             />
           )) : (
             <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">Пока нет товаров для конструктора. Включите «Available in Outfit Builder» в карточке товара.</div>
@@ -211,7 +232,14 @@ function itemsWord(n: number): string {
 }
 
 /** One horizontal slider of small product cards for a single section of the look. */
-function OutfitRail({ title, products, isSelected, onToggle }: { title: string; products: Product[]; isSelected: (id: string) => boolean; onToggle: (product: Product) => void }) {
+function OutfitRail({ title, products, isSelected, colorOf, onToggle, onPickColor }: {
+  title: string;
+  products: Product[];
+  isSelected: (id: string) => boolean;
+  colorOf: (id: string) => string | undefined;
+  onToggle: (product: Product) => void;
+  onPickColor: (product: Product, color: string) => void;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const scroll = (direction: 1 | -1) => {
     const el = track.current;
@@ -231,12 +259,16 @@ function OutfitRail({ title, products, isSelected, onToggle }: { title: string; 
       <div ref={track} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none lg:mx-0 lg:px-0">
         {products.map((product) => {
           const chosen = isSelected(product.id);
+          const chosenColor = colorOf(product.id);
           return (
             <article key={product.id} className={cn("w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[160px]", chosen && "border-primary ring-1 ring-primary")}>
               <Link to="/product/$slug" params={{ slug: product.slug }} className="block bg-muted"><img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover" /></Link>
               <div className="space-y-1.5 p-2">
                 <Link to="/product/$slug" params={{ slug: product.slug }} className="line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary">{product.name}</Link>
                 <p className="text-sm font-extrabold">{formatUZS(product.price)}</p>
+                {product.variants.colors.length > 1 && (
+                  <ColorSwatches colors={product.variants.colors} value={chosen ? chosenColor : undefined} onPick={(color) => onPickColor(product, color)} productName={product.name} />
+                )}
                 <button disabled={!chosen && product.stock <= 0} onClick={() => onToggle(product)} aria-pressed={chosen} className={cn("flex w-full items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold", chosen ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted", "disabled:cursor-not-allowed disabled:opacity-50")}>
                   {chosen ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}{chosen ? "Убрать" : product.stock > 0 ? "Добавить" : "Нет в наличии"}
                 </button>
@@ -245,6 +277,45 @@ function OutfitRail({ title, products, isSelected, onToggle }: { title: string; 
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** Small colour dots under a card; a name the swatch table doesn't know shows as a short text chip. */
+function ColorSwatches({ colors, value, onPick, productName }: { colors: string[]; value?: string; onPick: (color: string) => void; productName: string }) {
+  const shown = colors.slice(0, 5);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={`${productName}: цвет`}>
+      {shown.map((color) => {
+        const swatch = colorSwatch(color);
+        const active = value === color;
+        return swatch ? (
+          <button
+            key={color}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            title={color}
+            aria-label={color}
+            onClick={() => onPick(color)}
+            className={cn("h-5 w-5 rounded-full border border-black/15", active && "ring-2 ring-primary ring-offset-1 ring-offset-card")}
+            style={{ background: swatch }}
+          />
+        ) : (
+          <button
+            key={color}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            title={color}
+            onClick={() => onPick(color)}
+            className={cn("max-w-[64px] truncate rounded-full border px-1.5 py-0.5 text-[10px]", active && "border-primary text-primary")}
+          >
+            {color}
+          </button>
+        );
+      })}
+      {colors.length > shown.length && <span className="text-[10px] text-muted-foreground">+{colors.length - shown.length}</span>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOutfitProducts, nextTier, outfitFlatLayout, outfitImage, outfitLayoutStyle, type OutfitBox, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
+import { addToOutfit, colorSwatch, setOutfitColor, groupOutfitProducts, nextTier, outfitFlatLayout, outfitImage, outfitLayoutStyle, type OutfitBox, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
 const product = (id: string, price: number): Product => ({
@@ -163,5 +163,58 @@ describe("Outfit flat-lay preview", () => {
     expect(sweater!.top).toBeLessThan(pants!.top);
     expect(pants!.top).toBeLessThan(shoes!.top);
     expect(shoes!.top + shoes!.height).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("Outfit limits and colours", () => {
+  const item = (id: string, category: string, colors: string[] = []): Product => {
+    const base = product(id, 1000);
+    return {
+      ...base,
+      variants: { ...base.variants, colors, sizes: ["M"] },
+      outfit: { enabled: true, category, defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} },
+    };
+  };
+  const coat = item("coat", "coats", ["Qora", "Kulrang"]);
+  const jacket = item("jacket", "jackets");
+  const sweater = item("sweater", "sweaters");
+  const shirt = item("shirt", "shirts");
+  const pants1 = item("pants1", "pants");
+  const pants2 = item("pants2", "pants");
+  const cap = item("cap", "caps-hats");
+  const bag = item("bag", "bags");
+  const all = [coat, jacket, sweater, shirt, pants1, pants2, cap, bag];
+  const build = (...items: Product[]) => items.reduce((sel, p) => addToOutfit(sel, p, all).selections, [] as ReturnType<typeof addToOutfit>["selections"]);
+
+  it("allows only one pair of trousers: the second replaces the first", () => {
+    const first = build(pants1);
+    const result = addToOutfit(first, pants2, all);
+    expect(result.selections.map((s) => s.productId)).toEqual(["pants2"]);
+    expect(result.replaced.map((p) => p.id)).toEqual(["pants1"]);
+  });
+
+  it("allows two upper items and keeps one outerwear and one shirt/sweater", () => {
+    expect(build(coat, sweater).map((s) => s.productId)).toEqual(["coat", "sweater"]);
+    expect(build(coat, sweater, jacket).map((s) => s.productId)).toEqual(["sweater", "jacket"]);
+    expect(build(coat, sweater, shirt).map((s) => s.productId)).toEqual(["coat", "shirt"]);
+  });
+
+  it("keeps one of each other slot, but a cap and a bag both fit", () => {
+    expect(build(coat, pants1, cap, bag).map((s) => s.productId)).toEqual(["coat", "pants1", "cap", "bag"]);
+  });
+
+  it("uses the picked colour, defaults to the first, and changes colour in place", () => {
+    expect(build(coat)[0]!.color).toBe("Qora");
+    const picked = addToOutfit([], coat, all, "Kulrang").selections;
+    expect(picked[0]!.color).toBe("Kulrang");
+    expect(setOutfitColor(picked, "coat", "Qora")[0]!.color).toBe("Qora");
+  });
+
+  it("turns colour names into swatches", () => {
+    expect(colorSwatch("Qora")).toBe("#111111");
+    expect(colorSwatch("To'q ko'k")).toBe("#1e2a5a");
+    expect(colorSwatch("Sutrang oq (Ivory White)")).toBe("#e9dfc8");
+    expect(colorSwatch("Qora / Oq")).toContain("linear-gradient");
+    expect(colorSwatch("Something odd")).toBeNull();
   });
 });

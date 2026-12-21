@@ -139,13 +139,13 @@ describe("Outfit flat-lay preview", () => {
 
   it("puts a single coat in the middle", () => {
     const [coat] = outfitFlatLayout([item("coat", "coats")]);
-    expect(coat!.left).toBe(33);
+    expect(coat!.left + coat!.width / 2).toBeCloseTo(50);
   });
 
   it("moves the coat left when a sweater is added, sweater in the middle", () => {
     const [coat, sweater] = outfitFlatLayout([item("coat", "coats"), item("sweater", "sweaters")]);
     expect(coat!.left).toBeLessThan(sweater!.left);
-    expect(sweater!.left).toBe(33);
+    expect(sweater!.left + sweater!.width / 2).toBeCloseTo(50);
   });
 
   it("stacks cap, top, trousers and shoes down the middle with nothing overlapping, shoes fully on screen", () => {
@@ -163,6 +163,29 @@ describe("Outfit flat-lay preview", () => {
     expect(sweater!.top).toBeLessThan(pants!.top);
     expect(pants!.top).toBeLessThan(shoes!.top);
     expect(shoes!.top + shoes!.height).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("Outfit flat-lay spacing", () => {
+  const item = (id: string, category: string): Product => ({
+    ...product(id, 1000),
+    outfit: { enabled: true, category, defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} },
+  });
+
+  it("keeps the same small gap between top, trousers and shoes, and gives shoes a real size", () => {
+    const products = [item("sweater", "sweaters"), item("pants", "pants"), item("shoes", "shoes")];
+    const [top, pants, shoes] = outfitFlatLayout(products, [0.95, 0.42, 1.8]);
+    expect(pants!.top - (top!.top + top!.height)).toBeCloseTo(2);
+    expect(shoes!.top - (pants!.top + pants!.height)).toBeCloseTo(2);
+    expect(shoes!.width).toBeGreaterThan(25);
+    expect(shoes!.top + shoes!.height).toBeLessThanOrEqual(97.01);
+  });
+
+  it("puts the coat right next to the middle top, not far away", () => {
+    const [coat, sweater] = outfitFlatLayout([item("coat", "coats"), item("sweater", "sweaters")], [0.6, 0.95]);
+    const gap = sweater!.left - (coat!.left + coat!.width);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(8);
   });
 });
 
@@ -216,5 +239,64 @@ describe("Outfit limits and colours", () => {
     expect(colorSwatch("Sutrang oq (Ivory White)")).toBe("#e9dfc8");
     expect(colorSwatch("Qora / Oq")).toContain("linear-gradient");
     expect(colorSwatch("Something odd")).toBeNull();
+  });
+});
+
+describe("Outfit colour names from the catalogue", () => {
+  it("finds a colour in messy names and drops 'other colours too' notes", async () => {
+    const { colorSwatch, outfitColorOptions } = await import("@/lib/outfit");
+    for (const name of ["Kulrang (boshqa ranglari ham mavjud: qora", "qizil)", "Xaki (To'q yashil)", "bejeviy", "to‘q jigarrang (kofe)", "Och yashil"]) {
+      expect(colorSwatch(name)).not.toBeNull();
+    }
+    expect(outfitColorOptions(["Qora", "Boshqa ranglarham bor"])).toEqual(["Qora"]);
+  });
+});
+
+describe("Outfit sets (комплект)", () => {
+  const item = (id: string, category: string, name = id): Product => {
+    const base = product(id, 1000);
+    return { ...base, name, variants: { ...base.variants, colors: [], sizes: ["M"] }, outfit: { enabled: true, category, defaultPosition: "auto", defaultScale: 1, layerPriority: 0, images: {} } };
+  };
+  const set = item("set", "tops", "Erkaklar sport kostyumi");
+  const set2 = item("set2", "tops", "Erkaklar komplekti — Xudi + Jogger shim");
+  const coat = item("coat", "outerwear", "Erkaklar klassik paltosi");
+  const jacket = item("jacket", "outerwear", "Erkaklar qishki kurtkasi");
+  const sweater = item("sweater", "tops", "Sviter");
+  const pants = item("pants", "bottoms", "Erkaklar klassik shimi");
+  const shoes = item("shoes", "shoes", "Krossovka");
+  const hatSet = item("hatset", "hats", "Qishki to‘qima komplekt (Shapka + Sharf)");
+  const all = [set, set2, coat, jacket, sweater, pants, shoes, hatSet];
+  const build = (...items: Product[]) => items.reduce((sel, p) => addToOutfit(sel, p, all).selections, [] as ReturnType<typeof addToOutfit>["selections"]);
+
+  it("recognises clothing sets by name, not accessory sets", async () => {
+    const { isOutfitSet, outfitSection } = await import("@/lib/outfit");
+    expect(isOutfitSet(set)).toBe(true);
+    expect(isOutfitSet(set2)).toBe(true);
+    expect(isOutfitSet(hatSet)).toBe(false);
+    expect(isOutfitSet(sweater)).toBe(false);
+    expect(outfitSection(set)).toBe("sets");
+  });
+
+  it("won't add trousers to a set", () => {
+    const result = addToOutfit(build(set), pants, all);
+    expect(result.blocked).toBeTruthy();
+    expect(result.selections.map((s) => s.productId)).toEqual(["set"]);
+  });
+
+  it("a set replaces trousers and the sweater, keeps one coat; shoes still fit", () => {
+    expect(build(coat, sweater, pants, shoes, set).map((s) => s.productId)).toEqual(["coat", "shoes", "set"]);
+  });
+
+  it("allows only one top next to a set", () => {
+    expect(build(set, coat, jacket).map((s) => s.productId)).toEqual(["set", "jacket"]);
+    expect(build(set, set2).map((s) => s.productId)).toEqual(["set2"]);
+  });
+
+  it("draws the set in the middle, bigger than a single top, with the coat on its left", () => {
+    const [setBox, coatBox, shoesBox] = outfitFlatLayout([set, coat, shoes], [0.55, 0.6, 1.8]);
+    const [single] = outfitFlatLayout([sweater], [0.55]);
+    expect(setBox!.height).toBeGreaterThan(single!.height);
+    expect(coatBox!.left + coatBox!.width).toBeLessThan(setBox!.left);
+    expect(shoesBox!.top).toBeGreaterThan(setBox!.top + setBox!.height);
   });
 });

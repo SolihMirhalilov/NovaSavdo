@@ -113,9 +113,23 @@ export function hasOutfitPng(product: Product, color?: string): boolean {
   return Boolean((color ? images?.[color] : undefined) || images?.[""]);
 }
 
-type FlatSlot = "hat" | "upper" | "bottom" | "shoes" | "side";
+type FlatSlot = "hat" | "upper" | "set" | "bottom" | "shoes" | "side";
+
+const SET_WORDS = /kostyum|komplekt|to['‘’ʻ`]?plam|dvoyka|двойк|костюм|комплект|\bset\b|2-in-1|2 in 1/i;
+
+/**
+ * A set (комплект): top and trousers sold as one product, shown as one picture.
+ * Recognised by its name, among clothes only, so a hat-and-scarf set or a bag
+ * set stays an accessory.
+ */
+export function isOutfitSet(product: Product): boolean {
+  const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
+  const clothes = ["outerwear", "jackets", "blazers", "coats", "tops", "shirts", "t-shirts", "sweaters", "bottoms", "pants", "jeans", "sets"].includes(category);
+  return category === "sets" || (clothes && SET_WORDS.test(product.name));
+}
 
 function flatSlot(product: Product): FlatSlot {
+  if (isOutfitSet(product)) return "set";
   const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
   if (category === "hats" || category === "caps-hats") return "hat";
   if (["outerwear", "jackets", "blazers", "coats", "tops", "shirts", "t-shirts", "sweaters"].includes(category)) return "upper";
@@ -136,28 +150,46 @@ export interface OutfitBox {
   width: number;
   height: number;
   zIndex: number;
+  /** Where the fitted image sits inside its box (CSS object-position), so pieces lean towards each other. */
+  align: string;
 }
 
 // Three columns, like a flat-lay photo: outer layer on the left, the main outfit
 // (cap, top, trousers, shoes) down the middle, bags and accessories on the right.
+// Each box is cut to the picture's own shape, so the gap between two pieces is
+// exactly GAP: they never touch and never drift apart.
 const COL = {
-  left: { left: 1, width: 34 },
-  center: { left: 33, width: 34 },
-  right: { left: 67, width: 32 },
+  left: { left: 2, width: 30 },
+  center: { left: 34, width: 32 },
+  right: { left: 68, width: 30 },
 };
-const CENTER_ROWS = {
-  hat: { top: 1, height: 15 },
-  upper: { top: 16, height: 33 },
-  bottom: { top: 49, height: 32 },
-  shoes: { top: 82, height: 16 },
-};
+const MAX_HEIGHT: Record<FlatSlot, number> = { hat: 16, upper: 40, set: 66, bottom: 42, shoes: 22, side: 26 };
+// Width ÷ height used until the real picture has loaded.
+const DEFAULT_ASPECT: Record<FlatSlot, number> = { hat: 1.3, upper: 0.9, set: 0.6, bottom: 0.45, shoes: 1.7, side: 1 };
+const GAP = 2;
+const TOP = 3;
+const BOTTOM = 97;
 
-function stack(count: number, from: number, to: number, maxHeight: number, alignTop = false): { top: number; height: number }[] {
-  if (!count) return [];
-  const height = Math.min(maxHeight, (to - from) / count);
-  const used = height * count;
-  const start = alignTop ? from : from + (to - from - used) / 2;
-  return Array.from({ length: count }, (_, i) => ({ top: start + i * height, height }));
+/** Height (in % of the canvas) of a picture fitted to `width` % of the canvas, capped at `maxHeight`. */
+function fitted(width: number, aspect: number, canvasAspect: number, maxHeight: number): { width: number; height: number } {
+  const height = (width * canvasAspect) / aspect;
+  if (height <= maxHeight) return { width, height };
+  return { width: (maxHeight * aspect) / canvasAspect, height: maxHeight };
+}
+
+/** Stacks sized pieces down a column with GAP between them, centred on `middle`, shrunk to fit if needed. */
+function column(sizes: { width: number; height: number }[], middle = (TOP + BOTTOM) / 2): { width: number; height: number; top: number }[] {
+  if (!sizes.length) return [];
+  const gaps = GAP * (sizes.length - 1);
+  const total = sizes.reduce((sum, s) => sum + s.height, 0);
+  const scale = Math.min(1, (BOTTOM - TOP - gaps) / total);
+  const used = total * scale + gaps;
+  let top = Math.min(Math.max(TOP, middle - used / 2), BOTTOM - used);
+  return sizes.map((s) => {
+    const row = { width: s.width * scale, height: s.height * scale, top };
+    top += row.height + GAP;
+    return row;
+  });
 }
 
 /**
@@ -165,46 +197,68 @@ function stack(count: number, from: number, to: number, maxHeight: number, align
  * One top (say a coat) sits in the middle; when a second top such as a shirt or
  * sweater is added, the coat moves to the left and the shirt takes the middle.
  * Trousers go under the middle top and shoes under the trousers, fully visible.
- * Returns one box per product, in the same order as `products`.
+ * `aspects` holds each picture's width ÷ height once known; `canvasAspect` is the
+ * preview's width ÷ height. Returns one box per product, in the same order as `products`.
  */
-export function outfitFlatLayout(products: Product[]): OutfitBox[] {
+export function outfitFlatLayout(products: Product[], aspects: (number | undefined)[] = [], canvasAspect = 0.9): OutfitBox[] {
   const boxes: OutfitBox[] = new Array(products.length);
-  const bySlot = (slot: FlatSlot) => products.map((p, i) => ({ p, i })).filter(({ p }) => flatSlot(p) === slot);
+  const slots = products.map(flatSlot);
+  const aspectOf = (i: number) => (aspects[i] && aspects[i]! > 0 ? aspects[i]! : DEFAULT_ASPECT[slots[i]!]);
+  const indexes = (slot: FlatSlot) => slots.map((s, i) => (s === slot ? i : -1)).filter((i) => i >= 0);
   const leftItems: number[] = [];
   const sideItems: number[] = [];
+  const center: { i: number; z: number }[] = [];
 
-  const place = (index: number, col: { left: number; width: number }, row: { top: number; height: number }, zIndex: number) => {
-    boxes[index] = { left: col.left, top: row.top, width: col.width, height: row.height, zIndex };
-  };
+  const hats = indexes("hat");
+  if (hats.length) center.push({ i: hats[0]!, z: 3 });
+  sideItems.push(...hats.slice(1));
 
-  const hats = bySlot("hat");
-  if (hats[0]) place(hats[0].i, COL.center, CENTER_ROWS.hat, 3);
-  hats.slice(1).forEach(({ i }) => sideItems.push(i));
-
-  const uppers = bySlot("upper");
-  if (uppers.length === 1) {
-    place(uppers[0]!.i, COL.center, CENTER_ROWS.upper, 2);
-  } else if (uppers.length > 1) {
+  const sets = indexes("set");
+  const uppers = indexes("upper");
+  let upperIndex = -1;
+  if (sets.length) {
+    // A set is top and trousers in one picture: it takes the middle, a bit larger,
+    // and any other top stands beside it on the left.
+    upperIndex = sets[0]!;
+    center.push({ i: sets[0]!, z: 2 });
+    sideItems.push(...sets.slice(1));
+    leftItems.push(...uppers);
+  } else if (uppers.length) {
     // The middle goes to the innermost piece (a shirt or sweater, the last one picked);
     // outerwear goes to the left.
-    const inner = [...uppers].reverse().find(({ p }) => !isOuterwear(p)) ?? uppers[uppers.length - 1]!;
-    place(inner.i, COL.center, CENTER_ROWS.upper, 2);
-    uppers.filter((u) => u !== inner).forEach(({ i }) => leftItems.push(i));
+    const inner = uppers.length === 1 ? uppers[0]! : ([...uppers].reverse().find((i) => !isOuterwear(products[i]!)) ?? uppers[uppers.length - 1]!);
+    upperIndex = inner;
+    center.push({ i: inner, z: 2 });
+    leftItems.push(...uppers.filter((i) => i !== inner));
   }
 
-  const bottoms = bySlot("bottom");
-  if (bottoms[0]) place(bottoms[0].i, COL.center, CENTER_ROWS.bottom, 1);
-  bottoms.slice(1).forEach(({ i }) => sideItems.push(i));
+  const bottoms = indexes("bottom");
+  if (bottoms.length && !sets.length) center.push({ i: bottoms[0]!, z: 1 });
+  sideItems.push(...(sets.length ? bottoms : bottoms.slice(1)));
 
-  const shoes = bySlot("shoes");
-  if (shoes[0]) place(shoes[0].i, COL.center, CENTER_ROWS.shoes, 1);
-  shoes.slice(1).forEach(({ i }) => sideItems.push(i));
+  const shoes = indexes("shoes");
+  if (shoes.length) center.push({ i: shoes[0]!, z: 1 });
+  sideItems.push(...shoes.slice(1));
 
-  bySlot("side").forEach(({ i }) => sideItems.push(i));
+  sideItems.push(...indexes("side"));
 
-  // Outer layers stand on the left, beside the middle top; extras stack under them.
-  stack(leftItems.length, CENTER_ROWS.upper.top, 82, 48, true).forEach((row, k) => place(leftItems[k]!, COL.left, row, 1));
-  stack(sideItems.length, 12, 92, 30).forEach((row, k) => place(sideItems[k]!, COL.right, row, 1));
+  const place = (i: number, col: { left: number; width: number }, row: { width: number; height: number; top: number }, zIndex: number, lean: "left" | "center" | "right") => {
+    const left = lean === "right" ? col.left + col.width - row.width : lean === "left" ? col.left : col.left + (col.width - row.width) / 2;
+    boxes[i] = { left, top: row.top, width: row.width, height: row.height, zIndex, align: "center" };
+  };
+
+  const centerRows = column(center.map(({ i }) => fitted(slots[i] === "set" ? COL.center.width + 2 : COL.center.width, aspectOf(i), canvasAspect, MAX_HEIGHT[slots[i]!])));
+  center.forEach(({ i, z }, k) => place(i, slots[i] === "set" ? { left: COL.center.left - 1, width: COL.center.width + 2 } : COL.center, centerRows[k]!, z, "center"));
+
+  // Outer layers stand on the left, level with the middle top, leaning towards it.
+  const upperBox = upperIndex >= 0 ? boxes[upperIndex] : undefined;
+  const leftMiddle = upperBox ? upperBox.top + upperBox.height / 2 : (TOP + BOTTOM) / 2;
+  const leftRows = column(leftItems.map((i) => fitted(COL.left.width, aspectOf(i), canvasAspect, MAX_HEIGHT.upper)), leftMiddle);
+  leftItems.forEach((i, k) => place(i, COL.left, leftRows[k]!, 1, "right"));
+
+  // Bags and accessories on the right, leaning towards the middle.
+  const sideRows = column(sideItems.map((i) => fitted(COL.right.width, aspectOf(i), canvasAspect, MAX_HEIGHT.side)));
+  sideItems.forEach((i, k) => place(i, COL.right, sideRows[k]!, 1, "left"));
 
   return boxes;
 }
@@ -253,7 +307,7 @@ export function addToOutfit(
   product: Product,
   products: Product[],
   color?: string,
-): { selections: OutfitSelection[]; replaced: Product[] } {
+): { selections: OutfitSelection[]; replaced: Product[]; blocked?: string } {
   const next: OutfitSelection = {
     productId: product.id,
     color: color ?? product.variants.colors[0],
@@ -263,6 +317,29 @@ export function addToOutfit(
     return { selections: selections.map((item) => (item.productId === product.id ? { ...item, color: next.color } : item)), replaced: [] };
   }
   const byId = new Map(products.map((item) => [item.id, item]));
+  const slotOf = (item: OutfitSelection) => { const other = byId.get(item.productId); return other ? flatSlot(other) : "side"; };
+  const hasSet = selections.some((item) => slotOf(item) === "set");
+  const newSlot = flatSlot(product);
+
+  // A set already has its trousers, so no other trousers go with it.
+  if (newSlot === "bottom" && hasSet) {
+    return { selections, replaced: [], blocked: "В комплекте уже есть брюки. Чтобы выбрать другие, сначала уберите комплект." };
+  }
+  // A new set replaces any set, trousers and shirt or sweater; one outer layer may stay.
+  if (newSlot === "set") {
+    const outer = selections.filter((item) => slotOf(item) === "upper" && isOuterwear(byId.get(item.productId)!));
+    const keepOuter = outer[outer.length - 1];
+    const drop = selections.filter((item) => {
+      const slot = slotOf(item);
+      return slot === "set" || slot === "bottom" || (slot === "upper" && item !== keepOuter);
+    });
+    return { selections: [...selections.filter((item) => !drop.includes(item)), next], replaced: drop.map((item) => byId.get(item.productId)!) };
+  }
+  // With a set, only one more top fits.
+  if (newSlot === "upper" && hasSet) {
+    const drop = selections.filter((item) => slotOf(item) === "upper");
+    return { selections: [...selections.filter((item) => !drop.includes(item)), next], replaced: drop.map((item) => byId.get(item.productId)!) };
+  }
   const group = limitGroup(product);
   const sameGroup = selections.filter((item) => {
     const other = byId.get(item.productId);
@@ -309,6 +386,14 @@ const SWATCH_WORDS: [string[], string][] = [
   [["binafsha", "фиолет", "purple"], "#6b3fa0"],
 ];
 
+/**
+ * The colours a customer can pick on the outfit page. Entries that only say "other
+ * colours too" ("Boshqa ranglarham bor") are notes, not colours, so they're left out.
+ */
+export function outfitColorOptions(colors: string[]): string[] {
+  return colors.filter((color) => colorSwatch(color) || !/boshqa|другие|other|va boshqalar/i.test(color));
+}
+
 function normalizeColor(name: string): string {
   return name.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
 }
@@ -326,7 +411,9 @@ function swatchFor(part: string): string | null {
  * Two-tone names such as "oq/qora" get a half-and-half swatch.
  */
 export function colorSwatch(name: string): string | null {
-  const parts = name.split(/\/| va | и | and |(?<!о)-/i).map((part) => part.trim()).filter(Boolean);
+  // "Kulrang (boshqa ranglari ham mavjud: qora" → "Kulrang": notes in brackets aren't the colour itself.
+  const main = name.replace(/\(.*$/, "").replace(/[()]/g, "").trim() || name.replace(/[()]/g, "");
+  const parts = main.split(/\/| va | и | and |(?<!о)-/i).map((part) => part.trim()).filter(Boolean);
   const colors = parts.map(swatchFor).filter((hex): hex is string => Boolean(hex));
   if (!colors.length) return null;
   if (colors.length === 1) return colors[0]!;
@@ -337,11 +424,12 @@ export function colorSwatch(name: string): string | null {
  * Sections of the "Образ" page, in the order shoppers see them. Each product lands
  * in one section by its outfit_category (or the name-based guess for legacy items).
  */
-export type OutfitSectionKey = "outerwear" | "bottoms" | "shoes" | "tops" | "extras";
+export type OutfitSectionKey = "outerwear" | "bottoms" | "sets" | "shoes" | "tops" | "extras";
 
 export const OUTFIT_SECTIONS: { key: OutfitSectionKey; title: string }[] = [
   { key: "outerwear", title: "Верхняя одежда" },
   { key: "bottoms", title: "Брюки и джинсы" },
+  { key: "sets", title: "Комплекты: верх и брюки" },
   { key: "shoes", title: "Обувь" },
   { key: "tops", title: "Рубашки, футболки, свитера" },
   { key: "extras", title: "Дополнительно: кепки, сумки, аксессуары" },
@@ -355,6 +443,7 @@ const SECTION_BY_CATEGORY: Record<string, OutfitSectionKey> = {
 };
 
 export function outfitSection(product: Product): OutfitSectionKey {
+  if (isOutfitSet(product)) return "sets";
   const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
   return SECTION_BY_CATEGORY[category] ?? "extras";
 }

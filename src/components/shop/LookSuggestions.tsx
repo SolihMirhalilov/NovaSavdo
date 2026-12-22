@@ -398,7 +398,7 @@ function LookCollage({ items, small = false }: { items: LookItem[]; small?: bool
   return (
     <div
       className={cn(
-        "grid aspect-square w-full bg-muted",
+        "grid aspect-square w-full overflow-hidden bg-muted",
         small ? "gap-0.5 p-1.5" : "gap-1 rounded-2xl p-2 sm:p-3",
         cols === 1 ? "grid-cols-1" : cols === 2 ? "grid-cols-2" : "grid-cols-3",
         rows === 1 ? "grid-rows-1" : "grid-rows-2",
@@ -412,7 +412,7 @@ function LookCollage({ items, small = false }: { items: LookItem[]; small?: bool
           <div
             key={item.product.id}
             className={cn(
-              "relative flex min-h-0 items-center justify-center overflow-hidden",
+              "relative min-h-0 min-w-0 overflow-hidden",
               index === 0 && heroTall && "row-span-2",
               small ? "rounded-md" : "rounded-xl",
               !png && "bg-white",
@@ -423,7 +423,7 @@ function LookCollage({ items, small = false }: { items: LookItem[]; small?: bool
               alt={item.product.name}
               loading="lazy"
               className={cn(
-                "h-full w-full object-contain",
+                "absolute inset-0 h-full w-full object-contain",
                 small ? "p-0.5" : "p-1.5",
                 png ? "drop-shadow-md" : "mix-blend-multiply",
               )}

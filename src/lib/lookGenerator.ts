@@ -400,6 +400,31 @@ interface Partial {
   score: number;
 }
 
+// 1 = a cut-out made for this very colour (or the product has no colours), 0.5 = only the shared cut-out.
+function pngScore(product: Product, color?: string): number {
+  const images = product.outfit?.images ?? {};
+  if (color ? images[color] : images[""]) return 1;
+  return hasOutfitPng(product, color) ? 0.5 : 0;
+}
+
+function makeVariant(
+  id: number,
+  product: Product,
+  color: string | undefined,
+  styles: LookStyle[],
+  anchored: boolean,
+): Variant {
+  return {
+    id,
+    product,
+    color,
+    families: color ? colorFamilies(color) : [],
+    png: pngScore(product, color),
+    styles,
+    anchored,
+  };
+}
+
 const FORMAL = /palto|пальто|coat|tufli|туфл|klassik|classic|классич|charm|junli|wool/;
 
 function pairScore(a: Variant, b: Variant): number {
@@ -477,21 +502,7 @@ function build(
   ): Variant[] => {
     let colors = anchored && fixedColor !== undefined ? [fixedColor] : lookColorChoices(product);
     if (anchored && !colors.length) colors = [product.variants.colors[0]];
-    // 1 = a cut-out made for this very colour (or the product has no colours), 0.5 = only the shared cut-out.
-    const png = (color?: string) => {
-      const images = product.outfit?.images ?? {};
-      if (color ? images[color] : images[""]) return 1;
-      return hasOutfitPng(product, color) ? 0.5 : 0;
-    };
-    return colors.map((color) => ({
-      id: nextId++,
-      product,
-      color,
-      families: color ? colorFamilies(color) : [],
-      png: png(color),
-      styles,
-      anchored,
-    }));
+    return colors.map((color) => makeVariant(nextId++, product, color, styles, anchored));
   };
 
   // Anchored parts: what the shopper picked fills its part.
@@ -672,6 +683,125 @@ export function generateLooks(request: LookRequest): LookResult {
     }
   }
   return { looks: diverse(looks, limit), droppedOuterwear, missing, cheapest };
+}
+
+// ---------------------------------------------------------------- editing a look
+
+/** Parts a shopper may take out of a look; the rest keep the look complete. */
+export const REMOVABLE_PARTS: LookPart[] = ["outer", "extra"];
+/** Parts a shopper may add to a look that has none. */
+export const ADDABLE_PARTS: LookPart[] = ["outer", "extra"];
+
+export interface SwapOption {
+  product: Product;
+  color?: string;
+  /** The look's total with this option in place. */
+  total: number;
+  score: number;
+}
+
+export interface SwapRequest {
+  products: Product[];
+  categories: Category[];
+  gender: "men" | "women";
+  occasion: LookOccasion;
+  budget: number | null;
+  look: GeneratedLook;
+  /** The item to replace, or null to add a new item of `part`. */
+  index: number | null;
+  part?: LookPart;
+  limit?: number;
+}
+
+/**
+ * Products that can take the place of one item of a look (or be added as a new part): same part,
+ * for this gender, in stock, and matching the colours of the rest of the look by the same rules
+ * the generator uses. Each product comes once, in its best colour; the best matches come first.
+ */
+export function swapOptions(request: SwapRequest): SwapOption[] {
+  const { products, categories, gender, occasion, budget, look, index } = request;
+  const current = index === null ? undefined : look.items[index];
+  const part = current ? lookPart(current.product) : request.part;
+  if (!part) return [];
+  const others = look.items.filter((_, i) => i !== index);
+  const inLook = new Set(look.items.map((item) => item.product.id));
+  let id = 0;
+  const otherVariants = others.map((item) =>
+    makeVariant(id++, item.product, item.color, productStyles(item.product), true),
+  );
+  const baseTotal = others.reduce((sum, item) => sum + item.product.price, 0);
+  const candidates = products.filter((p) => {
+    if (inLook.has(p.id) || !p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
+    if (lookPart(p) !== part) return false;
+    const g = productGender(p, categories);
+    return g === "unisex" || g === gender;
+  });
+
+  const collect = (strictStyle: boolean): SwapOption[] => {
+    const best = new Map<string, SwapOption>();
+    for (const product of candidates) {
+      const styles = productStyles(product);
+      if (strictStyle && !styles.includes(look.style)) continue;
+      const total = baseTotal + product.price;
+      if (budget !== null && total > budget) continue;
+      for (const color of lookColorChoices(product)) {
+        const variant = makeVariant(id++, product, color, styles, false);
+        const score = scoreLook([...otherVariants, variant], look.style, occasion);
+        if (score === null) continue;
+        const existing = best.get(product.id);
+        if (!existing || existing.score < score)
+          best.set(product.id, { product, color, total, score });
+      }
+    }
+    return [...best.values()].sort(
+      (a, b) => b.score - a.score || a.product.price - b.product.price,
+    );
+  };
+
+  let options = collect(true);
+  if (options.length < 3) {
+    const seen = new Set(options.map((o) => o.product.id));
+    options = [...options, ...collect(false).filter((o) => !seen.has(o.product.id))];
+  }
+  return options.slice(0, request.limit ?? 12);
+}
+
+function withItems(look: GeneratedLook, items: LookItem[], score = look.score): GeneratedLook {
+  const sorted = [...items].sort(
+    (a, b) => PART_ORDER[lookPart(a.product)] - PART_ORDER[lookPart(b.product)],
+  );
+  return {
+    key: sorted
+      .map((item) => item.product.id)
+      .sort()
+      .join("+"),
+    items: sorted,
+    total: sorted.reduce((sum, item) => sum + item.product.price, 0),
+    style: look.style,
+    score,
+  };
+}
+
+/** The look with one item replaced (index) or a new item added (index null). */
+export function replaceLookItem(
+  look: GeneratedLook,
+  index: number | null,
+  option: { product: Product; color?: string },
+): GeneratedLook {
+  const item = { product: option.product, color: option.color };
+  const items =
+    index === null ? [...look.items, item] : look.items.map((it, i) => (i === index ? item : it));
+  return withItems(look, items);
+}
+
+/** The look without one of its removable items (outerwear or an accessory). */
+export function removeLookItem(look: GeneratedLook, index: number): GeneratedLook {
+  const item = look.items[index];
+  if (!item || !REMOVABLE_PARTS.includes(lookPart(item.product))) return look;
+  return withItems(
+    look,
+    look.items.filter((_, i) => i !== index),
+  );
 }
 
 /** A colour name fit to show: an unmatched bracket left over from a list ("qizil)") is dropped. */

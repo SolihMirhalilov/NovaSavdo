@@ -13,6 +13,9 @@ import {
   parseStyles,
   productGender,
   productStyles,
+  removeLookItem,
+  replaceLookItem,
+  swapOptions,
   type LookRequest,
 } from "@/lib/lookGenerator";
 import { addToOutfit, type OutfitSelection } from "@/lib/outfit";
@@ -400,5 +403,73 @@ describe("generateLooks on the real catalogue", () => {
     });
     expect(r.looks).toEqual([]);
     expect(r.missing).toContain("bottom");
+  });
+});
+
+describe("editing a look on the real catalogue", () => {
+  const request: LookRequest = {
+    products: liveOutfitProducts,
+    categories: liveCategories,
+    gender: "men",
+    occasion: "everyday",
+    budget: null,
+    withOuterwear: true,
+  };
+  const look = generateLooks(request).looks[0]!;
+  const base = { ...request, look };
+
+  it("offers swaps of the same part that keep the look's colours valid", () => {
+    look.items.forEach((item, index) => {
+      const part = lookPart(item.product);
+      const options = swapOptions({ ...base, index });
+      const ids = new Set(look.items.map((i) => i.product.id));
+      for (const option of options) {
+        expect(lookPart(option.product)).toBe(part);
+        expect(ids.has(option.product.id)).toBe(false);
+        expect(option.product.stock).toBeGreaterThan(0);
+        if (option.color) {
+          expect(option.product.variants.colors).toContain(option.color);
+          expect(option.color.length).toBeLessThanOrEqual(30);
+        }
+      }
+      expect(new Set(options.map((o) => o.product.id)).size).toBe(options.length);
+    });
+    expect(look.items.some((_, index) => swapOptions({ ...base, index }).length > 0)).toBe(true);
+  });
+
+  it("keeps swaps inside the budget", () => {
+    const budget = look.total + 20000;
+    look.items.forEach((_, index) => {
+      for (const option of swapOptions({ ...base, budget, index }))
+        expect(option.total).toBeLessThanOrEqual(budget);
+    });
+  });
+
+  it("replaces an item and recounts the total, and the builder still accepts the look", () => {
+    const index = look.items.findIndex((_, i) => swapOptions({ ...base, index: i }).length > 0);
+    const option = swapOptions({ ...base, index })[0]!;
+    const next = replaceLookItem(look, index, option);
+    expect(next.items).toHaveLength(look.items.length);
+    expect(next.items.some((i) => i.product.id === option.product.id)).toBe(true);
+    expect(next.total).toBe(next.items.reduce((sum, i) => sum + i.product.price, 0));
+    let selections: OutfitSelection[] = [];
+    for (const item of next.items)
+      selections = addToOutfit(selections, item.product, liveOutfitProducts, item.color).selections;
+    expect(selections.map((s) => s.productId).sort()).toEqual(
+      next.items.map((i) => i.product.id).sort(),
+    );
+  });
+
+  it("removes only outerwear or accessories, and can add them back", () => {
+    const outerIndex = look.items.findIndex((i) => lookPart(i.product) === "outer");
+    expect(outerIndex).toBeGreaterThanOrEqual(0);
+    const without = removeLookItem(look, outerIndex);
+    expect(without.items.some((i) => lookPart(i.product) === "outer")).toBe(false);
+    const shoesIndex = look.items.findIndex((i) => lookPart(i.product) === "shoes");
+    expect(removeLookItem(look, shoesIndex)).toBe(look);
+    const add = swapOptions({ ...base, look: without, index: null, part: "outer" });
+    expect(add.length).toBeGreaterThan(0);
+    const back = replaceLookItem(without, null, add[0]!);
+    expect(lookPart(back.items[0]!.product)).toBe("outer");
   });
 });

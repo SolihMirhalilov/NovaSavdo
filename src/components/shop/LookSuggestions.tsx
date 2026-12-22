@@ -334,7 +334,8 @@ export function LookSuggestions({
                     <button
                       key={other.key}
                       onClick={() => showLook(index)}
-                      className="overflow-hidden rounded-2xl border bg-card text-left transition hover:border-primary"
+                      aria-label={`Показать лук за ${formatUZS(other.total)}`}
+                      className="flex flex-col overflow-hidden rounded-2xl border bg-card text-left transition hover:border-primary"
                     >
                       <LookCollage items={other.items} small />
                       <span className="block px-2 py-1.5 text-xs font-bold sm:text-sm">
@@ -392,13 +393,15 @@ function LookCollage({ items, small = false }: { items: LookItem[]; small?: bool
   const trims = useTrimmed(items);
   const n = items.length;
   const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
+  const rows = n <= 2 ? 1 : 2;
   const heroTall = n === 3 || n === 5;
   return (
     <div
       className={cn(
-        "grid bg-muted",
+        "grid aspect-square w-full bg-muted",
         small ? "gap-0.5 p-1.5" : "gap-1 rounded-2xl p-2 sm:p-3",
         cols === 1 ? "grid-cols-1" : cols === 2 ? "grid-cols-2" : "grid-cols-3",
+        rows === 1 ? "grid-rows-1" : "grid-rows-2",
       )}
     >
       {items.map((item, index) => {
@@ -409,8 +412,8 @@ function LookCollage({ items, small = false }: { items: LookItem[]; small?: bool
           <div
             key={item.product.id}
             className={cn(
-              "relative flex items-center justify-center overflow-hidden",
-              index === 0 && heroTall ? "row-span-2" : "aspect-square",
+              "relative flex min-h-0 items-center justify-center overflow-hidden",
+              index === 0 && heroTall && "row-span-2",
               small ? "rounded-md" : "rounded-xl",
               !png && "bg-white",
             )}
@@ -446,17 +449,17 @@ function ItemRow({
   onRemove?: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5 sm:gap-3">
       <Link to="/product/$slug" params={{ slug: item.product.slug }} className="shrink-0">
         <img
           src={item.product.images[0]}
           alt=""
           loading="lazy"
-          className="h-14 w-14 rounded-xl bg-muted object-cover"
+          className="h-12 w-12 rounded-xl bg-muted object-cover sm:h-14 sm:w-14"
         />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="line-clamp-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
           {PART_LABELS[part]}
         </p>
         <Link
@@ -466,9 +469,11 @@ function ItemRow({
         >
           {item.product.name}
         </Link>
-        <p className="text-xs text-muted-foreground">
-          {item.color ? `${displayColor(item.color)} · ` : ""}
-          <span className="font-semibold text-foreground">{formatUZS(item.product.price)}</span>
+        <p className="line-clamp-1 text-xs text-muted-foreground">
+          <span className="whitespace-nowrap font-semibold text-foreground">
+            {formatUZS(item.product.price)}
+          </span>
+          {item.color ? ` · ${displayColor(item.color)}` : ""}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1">

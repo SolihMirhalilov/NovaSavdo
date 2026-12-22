@@ -465,7 +465,7 @@ function ItemRow({
         <Link
           to="/product/$slug"
           params={{ slug: item.product.slug }}
-          className="line-clamp-1 text-sm font-medium hover:text-primary"
+          className="line-clamp-2 text-sm font-medium leading-snug hover:text-primary"
         >
           {item.product.name}
         </Link>

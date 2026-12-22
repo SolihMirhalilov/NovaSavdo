@@ -1,0 +1,684 @@
+import { flatSlot, guessCategory, hasOutfitPng, isOuterwear, outfitColorOptions } from "./outfit";
+import type { Category, Product } from "./types";
+
+/**
+ * Ready-made looks built by rules, without AI: matching colours, one style for the whole look,
+ * the right parts (top and trousers or a set, shoes, optionally outerwear and one extra), the
+ * shopper's gender and budget. Every look is made of real products in stock.
+ */
+
+export type LookStyle = "classic" | "casual" | "sport";
+export type LookGender = "men" | "women" | "unisex" | "kids";
+export type LookOccasion = "everyday" | "work" | "toy" | "date" | "sport";
+
+export const LOOK_STYLES: { value: LookStyle; label: string }[] = [
+  { value: "classic", label: "Классика" },
+  { value: "casual", label: "Casual" },
+  { value: "sport", label: "Спорт" },
+];
+
+export const LOOK_OCCASIONS: { value: LookOccasion; label: string; styles: LookStyle[] }[] = [
+  { value: "everyday", label: "Каждый день", styles: ["casual"] },
+  { value: "work", label: "Работа", styles: ["classic"] },
+  { value: "toy", label: "Той", styles: ["classic"] },
+  { value: "date", label: "Свидание", styles: ["classic", "casual"] },
+  { value: "sport", label: "Спорт", styles: ["sport"] },
+];
+
+export const LOOK_BUDGETS: { value: number | null; label: string }[] = [
+  { value: null, label: "Любой бюджет" },
+  { value: 300000, label: "до 300 тыс." },
+  { value: 500000, label: "до 500 тыс." },
+];
+
+/** Keys in products.specs that the admin or the Telegram bot may set; hidden from the product page. */
+export const LOOK_STYLE_KEY = "look_style";
+export const LOOK_GENDER_KEY = "look_gender";
+export const isLookSpecKey = (key: string) => key.startsWith("look_");
+
+// ---------------------------------------------------------------- colours
+
+export type ColorFamily =
+  | "black"
+  | "white"
+  | "gray"
+  | "navy"
+  | "beige"
+  | "brown"
+  | "khaki"
+  | "blue"
+  | "red"
+  | "green"
+  | "pink"
+  | "yellow"
+  | "purple"
+  | "gold";
+
+export const COLOR_FAMILY_LABELS: Record<ColorFamily, string> = {
+  black: "чёрный",
+  white: "белый",
+  gray: "серый",
+  navy: "тёмно-синий",
+  beige: "бежевый",
+  brown: "коричневый",
+  khaki: "хаки",
+  blue: "синий",
+  red: "красный",
+  green: "зелёный",
+  pink: "розовый",
+  yellow: "жёлтый",
+  purple: "фиолетовый",
+  gold: "золотой",
+};
+
+const NEUTRAL: ColorFamily[] = ["black", "white", "gray", "navy", "beige"];
+const EARTH: ColorFamily[] = ["brown", "khaki"];
+const BRIGHT: ColorFamily[] = ["blue", "red", "green", "pink", "yellow", "purple", "gold"];
+
+// Most specific words first ("to'q ko'k" before "ko'k").
+const FAMILY_WORDS: [ColorFamily, string[]][] = [
+  ["navy", ["to'q ko'k", "тёмно-син", "темно-син", "navy", "siyoh"]],
+  [
+    "gray",
+    [
+      "to'q kulrang",
+      "och kulrang",
+      "kulrang",
+      "тёмно-сер",
+      "темно-сер",
+      "светло-сер",
+      "сер",
+      "gray",
+      "grey",
+      "grafit",
+    ],
+  ],
+  ["khaki", ["to'q yashil", "тёмно-зел", "темно-зел", "xaki", "хаки", "khaki", "olive", "олив"]],
+  [
+    "beige",
+    [
+      "och jigarrang",
+      "светло-корич",
+      "camel",
+      "bej",
+      "беж",
+      "beige",
+      "qaymoq",
+      "krem",
+      "крем",
+      "cream",
+    ],
+  ],
+  ["brown", ["to'q jigarrang", "kofe", "jigarrang", "корич", "brown", "coffee", "shokolad"]],
+  ["white", ["sutrang", "ivory", "молоч", "бел", "white", "oq"]],
+  ["black", ["qora", "черн", "чёрн", "black"]],
+  ["green", ["och yashil", "yashil", "зелен", "зелён", "green"]],
+  ["blue", ["ko'k", "havorang", "moviy", "голуб", "син", "blue"]],
+  ["red", ["qizil", "красн", "red", "bordo", "бордо", "burgundy"]],
+  ["pink", ["pushti", "розов", "pink"]],
+  ["yellow", ["sariq", "жёлт", "желт", "yellow"]],
+  ["gold", ["oltin", "золот", "gold"]],
+  ["purple", ["binafsha", "фиолет", "purple"]],
+];
+
+const normalize = (text: string) => text.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
+
+function familyOfPart(part: string): ColorFamily | null {
+  const text = normalize(part);
+  for (const [family, words] of FAMILY_WORDS) {
+    if (
+      words.some((word) =>
+        word === "oq" ? /(^|[^a-z'])oq([^a-z']|$)/.test(text) : text.includes(word),
+      )
+    )
+      return family;
+  }
+  return null;
+}
+
+/**
+ * Colour families of one colour name. "oq/qora" and "Oq-yashil" give two; notes in brackets
+ * ("Kulrang (boshqa ranglari ham mavjud: qora") are ignored unless the name has nothing else.
+ */
+export function colorFamilies(name: string): ColorFamily[] {
+  const read = (text: string) => {
+    const parts = text
+      .replace(/[()]/g, " ")
+      .split(/\/| va | и | and |,|(?<![оo])-/i)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    return [...new Set(parts.map(familyOfPart).filter((f): f is ColorFamily => Boolean(f)))];
+  };
+  const main = read(name.replace(/\(.*$/, ""));
+  return main.length ? main : read(name);
+}
+
+const PAIR_EXCEPTIONS: Record<string, number> = {
+  "black|navy": 1,
+  "black|brown": 1,
+  "black|khaki": 2,
+  "brown|white": 2,
+  "khaki|white": 2,
+  "brown|gray": 1,
+  "gray|khaki": 1,
+  "brown|navy": 2,
+  "khaki|navy": 2,
+  "beige|brown": 2,
+  "beige|khaki": 2,
+  "brown|khaki": 2,
+  "navy|red": 2,
+  "navy|yellow": 2,
+  "gold|navy": 2,
+  "blue|navy": 1,
+  "green|navy": 1,
+  "navy|pink": 1,
+  "navy|purple": 0,
+  "beige|green": 2,
+  "beige|blue": 2,
+  "beige|pink": 2,
+  "beige|gold": 2,
+  "beige|red": 1,
+  "beige|yellow": 1,
+  "beige|purple": 1,
+  "blue|brown": 2,
+  "brown|green": 2,
+  "brown|gold": 2,
+  "brown|yellow": 1,
+  "brown|red": 1,
+  "brown|pink": 0,
+  "brown|purple": 0,
+  "gold|khaki": 2,
+  "khaki|yellow": 1,
+  "khaki|red": 1,
+  "blue|khaki": 1,
+  "green|khaki": 1,
+  "khaki|pink": 0,
+  "khaki|purple": 0,
+};
+
+/** How well two colour families go together: 2 good, 1 acceptable, 0 clash. */
+export function colorPairScore(a: ColorFamily, b: ColorFamily): number {
+  if (a === b) return 2;
+  const key = [a, b].sort().join("|");
+  if (key in PAIR_EXCEPTIONS) return PAIR_EXCEPTIONS[key]!;
+  if (NEUTRAL.includes(a) && NEUTRAL.includes(b)) return 2;
+  if ((NEUTRAL.includes(a) && BRIGHT.includes(b)) || (BRIGHT.includes(a) && NEUTRAL.includes(b)))
+    return 2; // black, white, grey go with any one bright colour
+  if (BRIGHT.includes(a) && BRIGHT.includes(b)) return 0;
+  return 1;
+}
+
+/** The colour table as the shop owner would read it: for each family, what it goes well with and what not. */
+export function colorTable(): {
+  family: ColorFamily;
+  good: ColorFamily[];
+  ok: ColorFamily[];
+  bad: ColorFamily[];
+}[] {
+  const all = [...NEUTRAL, ...EARTH, ...BRIGHT];
+  return all.map((family) => {
+    const others = all.filter((other) => other !== family);
+    return {
+      family,
+      good: others.filter((other) => colorPairScore(family, other) === 2),
+      ok: others.filter((other) => colorPairScore(family, other) === 1),
+      bad: others.filter((other) => colorPairScore(family, other) === 0),
+    };
+  });
+}
+
+// ---------------------------------------------------------------- style and gender
+
+const STYLE_RULES: [RegExp, LookStyle[]][] = [
+  [/football|real madrid|trening|training/, ["sport"]],
+  [/sport|спорт/, ["sport", "casual"]],
+  [/krossov|кроссов|keda|кед|sneaker/, ["casual", "sport"]],
+  [/jogger|джоггер/, ["casual", "sport"]],
+  [/kepka|beysbolka|кепк|ryukzak|рюкзак|sling/, ["casual", "sport"]],
+  [/shapka|шапк|sharf|шарф/, ["casual", "classic", "sport"]],
+  [/martin/, ["casual"]],
+  [
+    /tufli|туфл|palto|пальто|coat|portfel|портфел|briefcase|biznes|бизнес|klatch|клатч/,
+    ["classic"],
+  ],
+  [/klassik|classic|классич/, ["classic"]],
+  [
+    /vodolazk|водолазк|polo|поло|kardigan|кардиган|jiletka|жилет|botink|ботин|barsetk|барсетк|sumka|сумк|shopper|knit|trikotaj|sviter|свитер|qo'lqop|перчат|\bshim|брюк/,
+    ["classic", "casual"],
+  ],
+];
+
+const VALID_STYLES = new Set<LookStyle>(["classic", "casual", "sport"]);
+
+/** Style read from the product name, used while the admin or the bot hasn't set one. */
+export function guessStyles(product: Pick<Product, "name" | "allNames">): LookStyle[] {
+  return guessStylesFromName(product.allNames || product.name);
+}
+
+/** The same guess from a plain name, for the admin form. */
+export function guessStylesFromName(name: string): LookStyle[] {
+  const text = normalize(name);
+  for (const [pattern, styles] of STYLE_RULES) if (pattern.test(text)) return styles;
+  return ["casual"];
+}
+
+/** Parses a look_style value such as "classic, casual"; unknown words are ignored. */
+export function parseStyles(value: string | undefined): LookStyle[] {
+  return [
+    ...new Set(
+      (value ?? "")
+        .toLowerCase()
+        .split(/[,;\s]+/)
+        .filter((s): s is LookStyle => VALID_STYLES.has(s as LookStyle)),
+    ),
+  ];
+}
+
+/** The styles a product fits, first one being its main style. The admin's choice wins over the guess. */
+export function productStyles(product: Product): LookStyle[] {
+  const raw = product.specs?.[LOOK_STYLE_KEY];
+  const set = parseStyles(typeof raw === "string" ? raw : undefined);
+  return set.length ? set : guessStyles(product);
+}
+
+function rootSlug(categoryId: string, categories: Category[]): string {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  let current = byId.get(categoryId);
+  for (let guard = 0; current?.parentId && guard < 10; guard++)
+    current = byId.get(current.parentId) ?? current;
+  return current?.slug ?? "";
+}
+
+/** Who the product is for: the admin's choice, then words in the name, then its catalogue section. */
+export function productGender(product: Product, categories: Category[]): LookGender {
+  const set = String(product.specs?.[LOOK_GENDER_KEY] ?? "")
+    .toLowerCase()
+    .trim();
+  if (set === "men" || set === "women" || set === "unisex" || set === "kids") return set;
+  const text = normalize(product.allNames || product.name);
+  if (/uniseks|unisex|унисекс/.test(text)) return "unisex";
+  if (/bolalar|детск|kids|bolalar uchun/.test(text)) return "kids";
+  if (/ayollar|ayol|женск|women/.test(text)) return "women";
+  if (/erkak|мужск|\bmen\b/.test(text)) return "men";
+  const root = rootSlug(product.categoryId, categories);
+  if (root === "kids" || root.startsWith("kids-")) return "kids";
+  if (root === "women" || root.startsWith("women-")) return "women";
+  if (root === "men" || root.startsWith("men-")) return "men";
+  return "unisex";
+}
+
+// ---------------------------------------------------------------- parts of a look
+
+export type LookPart = "set" | "top" | "outer" | "bottom" | "shoes" | "extra";
+
+export function lookPart(product: Product): LookPart {
+  const slot = flatSlot(product);
+  if (slot === "set") return "set";
+  if (slot === "upper") return isOuterwear(product) ? "outer" : "top";
+  if (slot === "bottom") return "bottom";
+  if (slot === "shoes") return "shoes";
+  return "extra";
+}
+
+const PART_ORDER: Record<LookPart, number> = {
+  outer: 0,
+  set: 1,
+  top: 1,
+  bottom: 2,
+  shoes: 3,
+  extra: 4,
+};
+
+/**
+ * The colours of a product that a look may use. The order check (quote_outfit) accepts only a colour
+ * that is listed on the product and at most 30 characters long, so longer names and notes such as
+ * "Boshqa ranglarham bor" are left out. A product without colours gives one colourless choice.
+ */
+export function lookColorChoices(product: Product): (string | undefined)[] {
+  if (!product.variants.colors.length) return [undefined];
+  return outfitColorOptions(product.variants.colors).filter(
+    (color) => color.length <= 30 && colorFamilies(color).length > 0,
+  );
+}
+
+/** Months when a look starts with outerwear by default (October to March). */
+export function defaultWithOuterwear(date = new Date()): boolean {
+  const month = date.getMonth();
+  return month >= 9 || month <= 2;
+}
+
+// ---------------------------------------------------------------- generator
+
+export interface LookItem {
+  product: Product;
+  color?: string;
+}
+
+export interface GeneratedLook {
+  key: string;
+  items: LookItem[];
+  total: number;
+  style: LookStyle;
+  score: number;
+}
+
+export interface LookRequest {
+  products: Product[];
+  categories: Category[];
+  gender: "men" | "women";
+  occasion: LookOccasion;
+  budget: number | null;
+  withOuterwear: boolean;
+  /** Items the shopper already picked; every look keeps them. */
+  anchors?: { productId: string; color?: string }[];
+  limit?: number;
+}
+
+export interface LookResult {
+  looks: GeneratedLook[];
+  /** Outerwear was asked for but no look with it fits; looks are shown without it. */
+  droppedOuterwear: boolean;
+  /** Parts the catalogue has nothing for (for this gender and occasion). */
+  missing: LookPart[];
+  /** When the budget leaves nothing: the price of the cheapest look without a budget. */
+  cheapest?: number;
+}
+
+interface Variant {
+  id: number;
+  product: Product;
+  color?: string;
+  families: ColorFamily[];
+  png: number;
+  styles: LookStyle[];
+  anchored: boolean;
+}
+
+interface Partial {
+  variants: Variant[];
+  total: number;
+  score: number;
+}
+
+const FORMAL = /palto|пальто|coat|tufli|туфл|klassik|classic|классич|charm|junli|wool/;
+
+function pairScore(a: Variant, b: Variant): number {
+  if (!a.families.length || !b.families.length) return 1; // unknown colour: neither good nor bad
+  let worst = 2;
+  for (const fa of a.families)
+    for (const fb of b.families) worst = Math.min(worst, colorPairScore(fa, fb));
+  return worst;
+}
+
+function scoreLook(variants: Variant[], style: LookStyle, occasion: LookOccasion): number | null {
+  let sum = 0,
+    pairs = 0;
+  for (let i = 0; i < variants.length; i++) {
+    for (let j = i + 1; j < variants.length; j++) {
+      const s = pairScore(variants[i]!, variants[j]!);
+      if (s === 0) return null;
+      sum += s;
+      pairs++;
+    }
+  }
+  const brights = new Set(variants.flatMap((v) => v.families.filter((f) => BRIGHT.includes(f))));
+  if (brights.size > 1) return null;
+  const n = variants.length;
+  const share = (test: (v: Variant) => boolean) => variants.filter(test).length / n;
+  let score =
+    (pairs ? sum / pairs : 1.5) +
+    0.4 * share((v) => v.families.length > 0) +
+    (0.3 * variants.reduce((sum, v) => sum + v.png, 0)) / n +
+    0.3 * share((v) => v.styles[0] === style);
+  if (occasion === "toy") score += 0.5 * share((v) => FORMAL.test(normalize(v.product.name)));
+  if (occasion === "date") score += 0.3 * share((v) => v.styles.includes("classic"));
+  return Math.round(score * 1000) / 1000;
+}
+
+const lookKey = (variants: Variant[]) =>
+  variants
+    .map((v) => v.product.id)
+    .sort()
+    .join("+");
+
+function topBy<T>(items: T[], count: number, score: (item: T) => number): T[] {
+  return [...items].sort((a, b) => score(b) - score(a)).slice(0, count);
+}
+
+function build(
+  request: LookRequest,
+  budget: number | null,
+  withOuterwear: boolean,
+): { looks: GeneratedLook[]; missing: LookPart[] } {
+  const { products, categories, gender, occasion } = request;
+  const anchors = request.anchors ?? [];
+  const anchorIds = new Set(anchors.map((a) => a.productId));
+  let nextId = 0;
+
+  const anchorProducts = anchors.flatMap((a) => {
+    const product = products.find((p) => p.id === a.productId);
+    return product ? [{ product, color: a.color }] : [];
+  });
+
+  // Style of the look: the occasion's styles that every anchored item also fits.
+  const occasionStyles = LOOK_OCCASIONS.find((o) => o.value === occasion)?.styles ?? ["casual"];
+  const anchorStyles = anchorProducts.map(({ product }) => productStyles(product));
+  const shared = (styles: LookStyle[]) =>
+    styles.filter((s) => anchorStyles.every((a) => a.includes(s)));
+  let targetStyles = shared(occasionStyles);
+  if (!targetStyles.length) targetStyles = shared(["casual", "classic", "sport"]);
+  if (!targetStyles.length) targetStyles = occasionStyles;
+
+  const variantsOf = (
+    product: Product,
+    styles: LookStyle[],
+    anchored: boolean,
+    fixedColor?: string,
+  ): Variant[] => {
+    let colors = anchored && fixedColor !== undefined ? [fixedColor] : lookColorChoices(product);
+    if (anchored && !colors.length) colors = [product.variants.colors[0]];
+    // 1 = a cut-out made for this very colour (or the product has no colours), 0.5 = only the shared cut-out.
+    const png = (color?: string) => {
+      const images = product.outfit?.images ?? {};
+      if (color ? images[color] : images[""]) return 1;
+      return hasOutfitPng(product, color) ? 0.5 : 0;
+    };
+    return colors.map((color) => ({
+      id: nextId++,
+      product,
+      color,
+      families: color ? colorFamilies(color) : [],
+      png: png(color),
+      styles,
+      anchored,
+    }));
+  };
+
+  // Anchored parts: what the shopper picked fills its part.
+  const anchored: Record<LookPart, Variant[][]> = {
+    set: [],
+    top: [],
+    outer: [],
+    bottom: [],
+    shoes: [],
+    extra: [],
+  };
+  for (const { product, color } of anchorProducts) {
+    let part = lookPart(product);
+    if (part === "top" && (anchored.top.length || anchored.set.length)) part = "outer"; // a second top is worn as the outer layer
+    anchored[part].push(variantsOf(product, productStyles(product), true, color));
+  }
+
+  const eligible = products.filter((p) => {
+    if (anchorIds.has(p.id) || !p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
+    const g = productGender(p, categories);
+    return g === "unisex" || g === gender;
+  });
+
+  const looks = new Map<string, GeneratedLook>();
+  const missing = new Set<LookPart>();
+
+  for (const style of targetStyles) {
+    const pool: Record<LookPart, Variant[]> = {
+      set: [],
+      top: [],
+      outer: [],
+      bottom: [],
+      shoes: [],
+      extra: [],
+    };
+    for (const product of eligible) {
+      const styles = productStyles(product);
+      if (!styles.includes(style)) continue;
+      pool[lookPart(product)].push(...variantsOf(product, styles, false));
+    }
+    const partVariants = (part: LookPart): Variant[] =>
+      anchored[part].length ? anchored[part][0]! : pool[part];
+
+    // Base: a set, or a top with trousers.
+    const bases: Variant[][] = [];
+    const setAnchored = anchored.set.length > 0;
+    const topOrBottomAnchored = anchored.top.length > 0 || anchored.bottom.length > 0;
+    if (!topOrBottomAnchored) for (const s of partVariants("set")) bases.push([s]);
+    if (!setAnchored) {
+      for (const t of partVariants("top"))
+        for (const b of partVariants("bottom")) if (pairScore(t, b) > 0) bases.push([t, b]);
+    }
+    const shoes = partVariants("shoes");
+    const wantOuter = withOuterwear || anchored.outer.length > 0;
+    const outers = wantOuter ? partVariants("outer") : [];
+    if (!bases.length) {
+      if (!partVariants("set").length && !partVariants("bottom").length) missing.add("bottom");
+      else if (!partVariants("set").length && !partVariants("top").length) missing.add("top");
+      else missing.add("set");
+    }
+    if (!shoes.length) missing.add("shoes");
+    if (wantOuter && !outers.length) missing.add("outer");
+    if (!bases.length || !shoes.length || (wantOuter && !outers.length)) continue;
+    const extras = partVariants("extra");
+    const extraAnchored = anchored.extra.length > 0;
+
+    const within = (total: number) => budget === null || total <= budget;
+    const priceOf = (vs: Variant[]) => vs.reduce((sum, v) => sum + v.product.price, 0);
+
+    // Base + shoes, the three best shoes for each base.
+    let partials: Partial[] = [];
+    for (const base of bases) {
+      const options: Partial[] = [];
+      for (const shoe of shoes) {
+        const vs = [...base, shoe];
+        const total = priceOf(vs);
+        if (!within(total)) continue;
+        const score = scoreLook(vs, style, occasion);
+        if (score !== null) options.push({ variants: vs, total, score });
+      }
+      partials.push(...topBy(options, 3, (p) => p.score));
+    }
+
+    // Outerwear: the two best for each.
+    if (outers.length) {
+      const next: Partial[] = [];
+      for (const partial of partials) {
+        const options: Partial[] = [];
+        for (const outer of outers) {
+          const vs = [outer, ...partial.variants];
+          const total = partial.total + outer.product.price;
+          if (!within(total)) continue;
+          const score = scoreLook(vs, style, occasion);
+          if (score !== null) options.push({ variants: vs, total, score });
+        }
+        next.push(...topBy(options, 2, (p) => p.score));
+      }
+      partials = next;
+    }
+
+    // Extras: every anchored extra, or the best one that fits (a look without one is fine too).
+    for (const partial of partials) {
+      let result = partial;
+      if (extraAnchored) {
+        const vs = [...partial.variants, ...anchored.extra.map((options) => options[0]!)];
+        const total = priceOf(vs);
+        const score = scoreLook(vs, style, occasion);
+        if (score === null || !within(total)) continue;
+        result = { variants: vs, total, score };
+      } else if (extras.length) {
+        let best: Partial | null = null;
+        for (const extra of extras) {
+          const vs = [...partial.variants, extra];
+          const total = partial.total + extra.product.price;
+          if (!within(total)) continue;
+          const score = scoreLook(vs, style, occasion);
+          if (score !== null && score >= partial.score - 0.05 && (!best || score > best.score))
+            best = { variants: vs, total, score };
+        }
+        if (best) result = best;
+      }
+      const key = lookKey(result.variants);
+      const existing = looks.get(key);
+      if (!existing || existing.score < result.score) {
+        const items = [...result.variants]
+          .sort((a, b) => PART_ORDER[lookPart(a.product)] - PART_ORDER[lookPart(b.product)])
+          .map((v) => ({ product: v.product, color: v.color }));
+        looks.set(key, { key, items, total: result.total, style, score: result.score });
+      }
+    }
+  }
+  return { looks: [...looks.values()], missing: looks.size ? [] : [...missing] };
+}
+
+/** Picks varied looks: a product already shown in an earlier look pulls the next look down. */
+function diverse(looks: GeneratedLook[], limit: number): GeneratedLook[] {
+  const remaining = [...looks].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
+  const used = new Map<string, number>();
+  const picked: GeneratedLook[] = [];
+  while (picked.length < limit && remaining.length) {
+    let bestIndex = 0,
+      bestValue = -Infinity;
+    for (let i = 0; i < remaining.length; i++) {
+      const look = remaining[i]!;
+      const penalty =
+        look.items.reduce((sum, item) => sum + (used.get(item.product.id) ?? 0), 0) * 0.45;
+      const value = look.score - penalty;
+      if (value > bestValue) {
+        bestValue = value;
+        bestIndex = i;
+      }
+    }
+    const [look] = remaining.splice(bestIndex, 1);
+    picked.push(look!);
+    for (const item of look!.items) used.set(item.product.id, (used.get(item.product.id) ?? 0) + 1);
+  }
+  return picked;
+}
+
+export function generateLooks(request: LookRequest): LookResult {
+  const limit = request.limit ?? 24;
+  let { looks, missing } = build(request, request.budget, request.withOuterwear);
+  let droppedOuterwear = false;
+  if (!looks.length && request.withOuterwear) {
+    const without = build(request, request.budget, false);
+    if (without.looks.length) {
+      looks = without.looks;
+      missing = [];
+      droppedOuterwear = true;
+    }
+  }
+  let cheapest: number | undefined;
+  if (!looks.length && request.budget !== null) {
+    const any = build(request, null, request.withOuterwear);
+    if (any.looks.length) {
+      cheapest = Math.min(...any.looks.map((l) => l.total));
+      missing = [];
+    }
+  }
+  return { looks: diverse(looks, limit), droppedOuterwear, missing, cheapest };
+}
+
+/** A colour name fit to show: an unmatched bracket left over from a list ("qizil)") is dropped. */
+export function displayColor(name: string): string {
+  const open = (name.match(/\(/g) ?? []).length,
+    close = (name.match(/\)/g) ?? []).length;
+  if (open > close) return name.replace(/\s*\(.*$/, "").trim() || name;
+  if (close > open) return name.replace(/\)/g, "").trim();
+  return name.trim();
+}

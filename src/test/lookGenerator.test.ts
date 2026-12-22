@@ -1,0 +1,404 @@
+import { describe, expect, it } from "vitest";
+import {
+  colorFamilies,
+  colorPairScore,
+  colorTable,
+  defaultWithOuterwear,
+  displayColor,
+  generateLooks,
+  guessStylesFromName,
+  lookColorChoices,
+  lookPart,
+  LOOK_OCCASIONS,
+  parseStyles,
+  productGender,
+  productStyles,
+  type LookRequest,
+} from "@/lib/lookGenerator";
+import { addToOutfit, type OutfitSelection } from "@/lib/outfit";
+import type { Category, Product } from "@/lib/types";
+import { liveCategories, liveOutfitProducts } from "./fixtures/liveOutfitCatalog";
+
+const categories: Category[] = [
+  { id: "men", slug: "men", name: "Men", parentId: null, icon: "", sortOrder: 0, isActive: true },
+  {
+    id: "women",
+    slug: "women",
+    name: "Women",
+    parentId: null,
+    icon: "",
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: "kids",
+    slug: "kids",
+    name: "Kids",
+    parentId: null,
+    icon: "",
+    sortOrder: 2,
+    isActive: true,
+  },
+  {
+    id: "men-shoes",
+    slug: "men-shoes",
+    name: "Shoes",
+    parentId: "men",
+    icon: "",
+    sortOrder: 3,
+    isActive: true,
+  },
+];
+
+let seq = 0;
+function product(
+  name: string,
+  outfitCategory: string,
+  price: number,
+  colors: string[] = [],
+  extra: Partial<Product> = {},
+): Product {
+  const id = `p${++seq}`;
+  return {
+    id,
+    slug: id,
+    name,
+    description: "",
+    sku: id,
+    barcode: "",
+    brand: "",
+    categoryId: "men",
+    price,
+    images: [`${id}.jpg`],
+    stock: 5,
+    specs: {},
+    variants: { sizes: ["M", "L"], colors },
+    popularity: 0,
+    createdAt: "2026-12-01",
+    isFeatured: false,
+    isActive: true,
+    outfit: {
+      enabled: true,
+      category: outfitCategory,
+      defaultPosition: "auto",
+      defaultScale: 1,
+      layerPriority: 0,
+      images: Object.fromEntries([...colors, ""].map((c) => [c, `${id}-${c}.png`])),
+    },
+    ...extra,
+  };
+}
+
+function request(products: Product[], extra: Partial<LookRequest> = {}): LookRequest {
+  return {
+    products,
+    categories,
+    gender: "men",
+    occasion: "everyday",
+    budget: null,
+    withOuterwear: false,
+    ...extra,
+  };
+}
+
+/** Puts a look into the builder the same way the shopper's taps do; nothing may be replaced. */
+function fitsBuilder(items: { product: Product; color?: string }[], all: Product[]): boolean {
+  let selections: OutfitSelection[] = [];
+  for (const item of items) {
+    const result = addToOutfit(selections, item.product, all, item.color);
+    if (result.blocked || result.replaced.length) return false;
+    selections = result.selections;
+  }
+  return selections.length === items.length;
+}
+
+describe("colour rules", () => {
+  it("reads Uzbek, Russian and English colour names", () => {
+    expect(colorFamilies("Qora")).toEqual(["black"]);
+    expect(colorFamilies("Sutrang oq (Ivory White)")).toEqual(["white"]);
+    expect(colorFamilies("To'q ko'k")).toEqual(["navy"]);
+    expect(colorFamilies("Och jigarrang")).toEqual(["beige"]);
+    expect(colorFamilies("Тёмно-синий")).toEqual(["navy"]);
+    expect(colorFamilies("Oq-qora").sort()).toEqual(["black", "white"]);
+    expect(colorFamilies("Boshqa ranglar ham bor")).toEqual([]);
+  });
+
+  it("pairs neutrals with anything and keeps two bright colours apart", () => {
+    expect(colorPairScore("black", "red")).toBe(2);
+    expect(colorPairScore("beige", "white")).toBe(2);
+    expect(colorPairScore("red", "green")).toBe(0);
+    expect(colorPairScore("navy", "purple")).toBe(0);
+    expect(colorPairScore("red", "red")).toBe(2);
+    expect(colorPairScore("black", "navy")).toBe(colorPairScore("navy", "black"));
+  });
+
+  it("builds a table that covers every colour family", () => {
+    const table = colorTable();
+    expect(table.length).toBe(14);
+    for (const row of table) expect(row.good.length + row.ok.length + row.bad.length).toBe(13);
+  });
+
+  it("only offers colours that the order check accepts", () => {
+    const p = product("Shim", "bottoms", 100000, [
+      "Qora",
+      "Och kulrang (shuningdek Xaki va To'q ko'k ranglari bor)",
+      "Boshqa ranglari bor",
+    ]);
+    expect(lookColorChoices(p)).toEqual(["Qora"]);
+    expect(lookColorChoices(product("Shim", "bottoms", 100000))).toEqual([undefined]);
+  });
+
+  it("cleans colour names for display", () => {
+    expect(displayColor("qizil)")).toBe("qizil");
+    expect(displayColor("Qora (Black)")).toBe("Qora (Black)");
+  });
+});
+
+describe("style and gender", () => {
+  it("guesses the style from the name", () => {
+    expect(guessStylesFromName("Erkaklar klassik shimi")[0]).toBe("classic");
+    expect(guessStylesFromName("Sport kostyumi — Football Training Set")).toEqual(["sport"]);
+    expect(guessStylesFromName("Erkaklar krossovkasi")[0]).toBe("casual");
+    expect(guessStylesFromName("Something unknown")).toEqual(["casual"]);
+  });
+
+  it("lets the admin's look_style win over the guess", () => {
+    const p = product("Erkaklar krossovkasi", "shoes", 100000, [], {
+      specs: { look_style: "sport, classic" },
+    });
+    expect(productStyles(p)).toEqual(["sport", "classic"]);
+    expect(parseStyles("nonsense, casual")).toEqual(["casual"]);
+    expect(
+      productStyles(
+        product("Erkaklar krossovkasi", "shoes", 1, [], { specs: { look_style: "wrong" } }),
+      )[0],
+    ).toBe("casual");
+  });
+
+  it("reads the style from every language of the name", () => {
+    const p = product("Brand X", "bottoms", 1, [], { allNames: "Brand X | Классические брюки" });
+    expect(productStyles(p)[0]).toBe("classic");
+  });
+
+  it("decides who a product is for", () => {
+    expect(productGender(product("Uniseks xudi", "tops", 1), categories)).toBe("unisex");
+    expect(productGender(product("Ayollar sumkasi", "bags", 1), categories)).toBe("women");
+    expect(
+      productGender(product("Krossovka", "shoes", 1, [], { categoryId: "men-shoes" }), categories),
+    ).toBe("men");
+    expect(
+      productGender(product("Krossovka", "shoes", 1, [], { categoryId: "kids" }), categories),
+    ).toBe("kids");
+    expect(
+      productGender(product("Krossovka", "shoes", 1, [], { categoryId: "unknown" }), categories),
+    ).toBe("unisex");
+    expect(
+      productGender(
+        product("Ayollar sumkasi", "bags", 1, [], { specs: { look_gender: "unisex" } }),
+        categories,
+      ),
+    ).toBe("unisex");
+  });
+
+  it("starts with outerwear in the cold months", () => {
+    expect(defaultWithOuterwear(new Date(2026, 11, 22))).toBe(true);
+    expect(defaultWithOuterwear(new Date(2026, 6, 1))).toBe(false);
+  });
+});
+
+describe("generateLooks", () => {
+  const shirt = product("Erkaklar vodolazkasi", "tops", 99000, ["Oq", "Qora"]);
+  const redTee = product("Futbolka", "tops", 59000, ["Qizil"]);
+  const trousers = product("Erkaklar klassik shimi", "bottoms", 120000, ["Qora", "Yashil"]);
+  const jogger = product("Jogger shim", "bottoms", 90000, ["Kulrang"]);
+  const shoes = product("Erkaklar tuflisi", "shoes", 250000, ["Qora"]);
+  const sneakers = product("Erkaklar krossovkasi", "shoes", 99000, ["Oq"]);
+  const coat = product("Erkaklar kurtkasi", "outerwear", 400000, ["Jigarrang"]);
+  const set = product("Sport kostyumi (2-in-1)", "tops", 139000, ["Qora"]);
+  const cap = product("Kepka", "hats", 39000, ["Qora"]);
+  const womensBag = product("Ayollar sumkasi", "bags", 150000, ["Qora"]);
+  const catalog = [shirt, redTee, trousers, jogger, shoes, sneakers, coat, set, cap, womensBag];
+
+  it("makes complete looks: a top with trousers or a set, plus shoes", () => {
+    const { looks } = generateLooks(request(catalog));
+    expect(looks.length).toBeGreaterThan(0);
+    for (const look of looks) {
+      const parts = look.items.map((i) => lookPart(i.product));
+      expect(parts.includes("set") || (parts.includes("top") && parts.includes("bottom"))).toBe(
+        true,
+      );
+      expect(parts).toContain("shoes");
+      expect(look.total).toBe(look.items.reduce((sum, i) => sum + i.product.price, 0));
+      expect(new Set(look.items.map((i) => i.product.id)).size).toBe(look.items.length);
+    }
+  });
+
+  it("never puts two bright colours or a clashing pair together", () => {
+    const { looks } = generateLooks(request(catalog, { limit: 100 }));
+    for (const look of looks) {
+      const families = look.items.flatMap((i) => (i.color ? colorFamilies(i.color) : []));
+      const bright = new Set(
+        families.filter((f) =>
+          ["blue", "red", "green", "pink", "yellow", "purple", "gold"].includes(f),
+        ),
+      );
+      expect(bright.size).toBeLessThanOrEqual(1);
+    }
+    expect(
+      looks.some(
+        (l) =>
+          l.items.some((i) => i.product.id === redTee.id) &&
+          l.items.some((i) => i.color === "Yashil"),
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps every look in the budget and says when nothing fits", () => {
+    const cheap = generateLooks(request(catalog, { budget: 300000 }));
+    for (const look of cheap.looks) expect(look.total).toBeLessThanOrEqual(300000);
+    const none = generateLooks(request(catalog, { budget: 100000 }));
+    expect(none.looks).toEqual([]);
+    expect(none.cheapest).toBeGreaterThan(100000);
+  });
+
+  it("adds outerwear when asked and drops it when the budget is too small", () => {
+    const withCoat = generateLooks(request(catalog, { withOuterwear: true }));
+    expect(withCoat.droppedOuterwear).toBe(false);
+    for (const look of withCoat.looks)
+      expect(look.items.some((i) => lookPart(i.product) === "outer")).toBe(true);
+    const tight = generateLooks(request(catalog, { withOuterwear: true, budget: 350000 }));
+    expect(tight.droppedOuterwear).toBe(true);
+    expect(tight.looks.length).toBeGreaterThan(0);
+  });
+
+  it("uses the occasion's style", () => {
+    const work = generateLooks(request(catalog, { occasion: "work" }));
+    expect(work.looks.length).toBeGreaterThan(0);
+    for (const look of work.looks) expect(look.style).toBe("classic");
+    const sport = generateLooks(request(catalog, { occasion: "sport" }));
+    for (const look of sport.looks)
+      expect(look.items.some((i) => i.product.id === shoes.id)).toBe(false);
+  });
+
+  it("keeps the shopper's picked items in every look", () => {
+    const { looks } = generateLooks(
+      request(catalog, { anchors: [{ productId: trousers.id, color: "Qora" }] }),
+    );
+    expect(looks.length).toBeGreaterThan(0);
+    for (const look of looks)
+      expect(look.items).toContainEqual({ product: trousers, color: "Qora" });
+  });
+
+  it("leaves out other genders, kids, hidden, sold-out and non-builder products", () => {
+    const kidsTee = product("Bolalar futbolkasi", "tops", 10000, ["Qora"]);
+    const soldOut = product("Futbolka qora", "tops", 10000, ["Qora"], { stock: 0 });
+    const hidden = product("Futbolka oq", "tops", 10000, ["Oq"], { isActive: false });
+    const off = product("Futbolka kulrang", "tops", 10000, ["Kulrang"]);
+    off.outfit!.enabled = false;
+    const { looks } = generateLooks(
+      request([...catalog, kidsTee, soldOut, hidden, off], { limit: 200 }),
+    );
+    const used = new Set(looks.flatMap((l) => l.items.map((i) => i.product.id)));
+    for (const p of [womensBag, kidsTee, soldOut, hidden, off]) expect(used.has(p.id)).toBe(false);
+  });
+
+  it("says which parts are missing when the catalogue can't make a look", () => {
+    const result = generateLooks(request(catalog, { gender: "women" }));
+    expect(result.looks).toEqual([]);
+    expect(result.missing.length).toBeGreaterThan(0);
+    expect(generateLooks(request([])).missing.sort()).toEqual(["bottom", "shoes"]);
+  });
+
+  it("works with products that have no colours", () => {
+    const plain = [
+      product("Futbolka", "tops", 50000),
+      product("Jogger shim", "bottoms", 60000),
+      product("Krossovka", "shoes", 70000),
+    ];
+    const { looks } = generateLooks(request(plain));
+    expect(looks).toHaveLength(1);
+    expect(looks[0]!.items.every((i) => i.color === undefined)).toBe(true);
+  });
+
+  it("gives looks that the builder accepts as they are", () => {
+    for (const withOuterwear of [true, false]) {
+      const { looks } = generateLooks(request(catalog, { withOuterwear, limit: 100 }));
+      for (const look of looks) expect(fitsBuilder(look.items, catalog)).toBe(true);
+    }
+  });
+});
+
+describe("generateLooks on the real catalogue", () => {
+  const all = (fn: (r: ReturnType<typeof generateLooks>, label: string) => void) => {
+    for (const occasion of LOOK_OCCASIONS.map((o) => o.value)) {
+      for (const budget of [null, 300000, 500000]) {
+        for (const withOuterwear of [true, false]) {
+          const r = generateLooks({
+            products: liveOutfitProducts,
+            categories: liveCategories,
+            gender: "men",
+            occasion,
+            budget,
+            withOuterwear,
+          });
+          fn(r, `${occasion} ${budget} ${withOuterwear}`);
+        }
+      }
+    }
+  };
+
+  it("has looks for every men's occasion without a budget", () => {
+    all((r, label) => {
+      if (label.includes(" null ")) expect(r.looks.length, label).toBeGreaterThan(0);
+    });
+  });
+
+  it("always gives looks or a reason", () => {
+    all((r, label) => {
+      expect(r.looks.length > 0 || r.cheapest !== undefined || r.missing.length > 0, label).toBe(
+        true,
+      );
+    });
+  });
+
+  it("only uses colours the order check accepts and fits the builder", () => {
+    all((r, label) => {
+      for (const look of r.looks) {
+        for (const item of look.items) {
+          if (item.color !== undefined) {
+            expect(item.product.variants.colors, label).toContain(item.color);
+            expect(item.color.length, label).toBeLessThanOrEqual(30);
+          }
+          expect(item.product.outfit?.enabled, label).toBe(true);
+        }
+        expect(fitsBuilder(look.items, liveOutfitProducts), label).toBe(true);
+      }
+    });
+  });
+
+  it("is quick enough to run on every tap", () => {
+    const start = performance.now();
+    generateLooks({
+      products: liveOutfitProducts,
+      categories: liveCategories,
+      gender: "men",
+      occasion: "date",
+      budget: null,
+      withOuterwear: true,
+    });
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it("explains that women's looks need more products for now", () => {
+    const r = generateLooks({
+      products: liveOutfitProducts,
+      categories: liveCategories,
+      gender: "women",
+      occasion: "everyday",
+      budget: null,
+      withOuterwear: true,
+    });
+    expect(r.looks).toEqual([]);
+    expect(r.missing).toContain("bottom");
+  });
+});

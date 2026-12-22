@@ -9,6 +9,8 @@ import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
 import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, hasOutfitPng, nextTier, outfitFlatLayout, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
+import { LookSuggestions } from "@/components/shop/LookSuggestions";
+import type { GeneratedLook } from "@/lib/lookGenerator";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
@@ -30,6 +32,7 @@ function OutfitBuilder() {
   const navigate = useNavigate();
   const { product: initialProduct, color: initialColor, size: initialSize } = Route.useSearch();
   const products = useStore((state) => state.products);
+  const categories = useStore((state) => state.categories);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [canvasAspect, setCanvasAspect] = useState(0.9);
   const [aspects, setAspects] = useState<Record<string, number>>({});
@@ -157,6 +160,16 @@ function OutfitBuilder() {
     return <div className="rounded-2xl bg-muted p-10 text-center"><p className="font-semibold">Не удалось загрузить товары</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">Попробовать снова</button></div>;
   }
 
+  const applyLook = (look: GeneratedLook) => {
+    setSelections((current) => look.items.map(({ product, color }) => {
+      const previous = current.find((item) => item.productId === product.id);
+      const size = previous?.size && product.variants.sizes.includes(previous.size) ? previous.size : product.variants.sizes[0];
+      return { productId: product.id, color, size };
+    }));
+    toast.success("Лук перенесён в конструктор", { description: "Можно заменить любую вещь или сразу добавить образ в корзину." });
+    canvasRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
     <div className="space-y-5">
       <div>
@@ -172,6 +185,7 @@ function OutfitBuilder() {
           </div>
         )}
       </div>
+      <LookSuggestions products={products} categories={categories} selections={selections} preferMine={Boolean(initialProduct)} onUse={applyLook} />
       <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         <section className="space-y-3 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
           <div ref={canvasRef} className="relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[380px]">

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
 import { discountPercent, formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
+import { isLookSpecKey } from "@/lib/lookGenerator";
 import { seedProducts } from "@/lib/seed";
 import { cartService, favoritesService } from "@/lib/services";
 import { useStore } from "@/lib/store";
@@ -42,6 +43,7 @@ function ProductView({ slug }: { slug: string }) {
   const [size, setSize] = useState<string | undefined>(p?.variants.sizes[0]);
   const [color, setColor] = useState<string | undefined>(p?.variants.colors[0]);
   if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
+  const specRows = Object.entries(p.specs ?? {}).filter(([k, v]) => !isLookSpecKey(k) && v !== null && v !== undefined && String(v).trim() !== "");
   const cat = categories.find((c) => c.id === p.categoryId);
   const d = discountPercent(p.price, p.oldPrice);
   // Never point the main photo at a missing index (e.g. after the photo list changes).
@@ -87,7 +89,7 @@ function ProductView({ slug }: { slug: string }) {
             <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />{tr("Оплата при получении — менеджер позвонит для подтверждения")}</span>
           </div>
           <div><h2 className="mb-2 font-bold">{tr("Описание")}</h2><p className="text-sm leading-relaxed text-muted-foreground">{p.description}</p></div>
-          <div><h2 className="mb-2 font-bold">{tr("Характеристики")}</h2><dl className="divide-y rounded-xl border text-sm">{Object.entries(p.specs).map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}</dl></div>
+          {specRows.length > 0 && <div><h2 className="mb-2 font-bold">{tr("Характеристики")}</h2><dl className="divide-y rounded-xl border text-sm">{specRows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{String(v)}</dd></div>)}</dl></div>}
           <section className="rounded-2xl border bg-primary/5 p-5">
             <div className="flex items-start gap-3"><WandSparkles className="mt-1 h-6 w-6 shrink-0 text-primary" /><div><h2 className="font-extrabold">Подбери себе лук</h2><p className="mt-1 text-sm text-muted-foreground">Соберите образ из товаров магазина и добавьте его в корзину.</p></div></div>
             <Link to="/create-your-look" search={{ product: p.id, color, size }} className="mt-4 block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">Подбери себе лук</Link>

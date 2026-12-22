@@ -30,6 +30,8 @@ export interface Product {
   id: ID;
   slug: string;
   name: string;
+  /** The name in every language, so look rules don't change with the shopper's language. */
+  allNames?: string;
   description: string;
   sku: string;
   barcode: string;

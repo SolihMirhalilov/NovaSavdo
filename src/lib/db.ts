@@ -23,7 +23,7 @@ export async function fetchCatalog(locale: Locale) {
     const imgs = [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url);
     const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
     return {
-      id: p.id, slug: p.slug, name: pick(p, "name"), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
+      id: p.id, slug: p.slug, name: pick(p, "name"), allNames: [p.name_ru, p.name_uz, p.name_en].filter(Boolean).join(" | "), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
       brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
       images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
       variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active,

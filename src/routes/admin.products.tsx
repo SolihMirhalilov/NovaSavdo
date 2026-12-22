@@ -5,12 +5,14 @@ import { toast } from "sonner";
 import { Area, Btn, Empty, ErrorBox, Field, Loading, Modal, PageHeader, Select, Table, Td, Th, errMsg } from "@/components/admin/ui";
 import { slugify, uploadImage, uploadOutfitImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
+import { LOOK_GENDER_KEY, LOOK_STYLE_KEY, guessStylesFromName, parseStyles, type LookStyle } from "@/lib/lookGenerator";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
 
-type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; outfit_enabled: boolean; outfit_category: string | null; outfit_default_position: string | null; outfit_default_scale: number | null; outfit_layer_priority: number | null; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; product_outfit_images: { id: string; color: string; image_url: string }[]; inventory: { quantity: number } | { quantity: number }[] | null };
+type Row = { id: string; slug: string; sku: string; barcode: string | null; name_ru: string; name_uz: string | null; name_en: string | null; description_ru: string; description_uz: string | null; description_en: string | null; price: number; old_price: number | null; category_id: string; brand_id: string | null; is_active: boolean; is_featured: boolean; outfit_enabled: boolean; outfit_category: string | null; outfit_default_position: string | null; outfit_default_scale: number | null; outfit_layer_priority: number | null; specs: Json | null; sizes: string[]; colors: string[]; brands: { name: string } | null; product_images: { id: string; url: string; sort_order: number }[]; product_outfit_images: { id: string; color: string; image_url: string }[]; inventory: { quantity: number } | { quantity: number }[] | null };
 
 /** Must match outfit_category_matches() in drizzle/migrations/0004_add_outfit_builder.sql and the discount rules' required_categories/additional_categories. */
 const OUTFIT_CATEGORIES = [
@@ -32,6 +34,21 @@ const OUTFIT_POSITIONS = [
   { value: "bottom", label: "Pastda" },
 ];
 type Cat = { id: string; name_ru: string; parent_id: string | null };
+/** Saved in products.specs as look_style / look_gender; the "Готовые луки" block on /create-your-look reads them. */
+const LOOK_STYLE_OPTIONS: { value: LookStyle; label: string }[] = [
+  { value: "classic", label: "Klassik" },
+  { value: "casual", label: "Kundalik (casual)" },
+  { value: "sport", label: "Sport" },
+];
+const LOOK_GENDER_OPTIONS = [
+  { value: "", label: "Avto (nomi va bo'limi bo'yicha)" },
+  { value: "men", label: "Erkaklar" },
+  { value: "women", label: "Ayollar" },
+  { value: "unisex", label: "Uniseks" },
+  { value: "kids", label: "Bolalar" },
+];
+const specObject = (specs: Row["specs"]): { [key: string]: Json | undefined } => (specs && typeof specs === "object" && !Array.isArray(specs) ? specs : {});
+const specText = (specs: Row["specs"], key: string) => { const v = specObject(specs)[key]; return typeof v === "string" ? v : ""; };
 const qty = (r: Row) => (Array.isArray(r.inventory) ? r.inventory[0]?.quantity : r.inventory?.quantity) ?? 0;
 
 function Page() {
@@ -88,6 +105,9 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   const [outfitScale, setOutfitScale] = useState(row?.outfit_default_scale ?? 1);
   const [outfitLayer, setOutfitLayer] = useState(row?.outfit_layer_priority ?? 0);
   const [colorsText, setColorsText] = useState(row?.colors.join(", ") ?? "");
+  const [lookStyles, setLookStyles] = useState<LookStyle[]>(parseStyles(specText(row?.specs ?? null, LOOK_STYLE_KEY)));
+  const [lookGender, setLookGender] = useState(specText(row?.specs ?? null, LOOK_GENDER_KEY));
+  const [nameForGuess, setNameForGuess] = useState([row?.name_ru, row?.name_uz, row?.name_en].filter(Boolean).join(" | "));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [outfitUploading, setOutfitUploading] = useState<string | null>(null);
@@ -134,6 +154,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         outfit_default_position: outfitPosition,
         outfit_default_scale: outfitScale,
         outfit_layer_priority: outfitLayer,
+        specs: lookSpecs(row?.specs ?? null, lookStyles, lookGender),
       };
       let id = row?.id;
       if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
@@ -155,7 +176,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   };
   return (
     <Modal open onClose={onClose} title={row ? "Mahsulotni tahrirlash" : "Yangi mahsulot"}>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={submit} onInput={(e) => { const t = e.target as HTMLInputElement; if (/^name_(ru|uz|en)$/.test(t.name)) { const fd = new FormData(e.currentTarget); setNameForGuess(["name_ru", "name_uz", "name_en"].map((k) => String(fd.get(k) ?? "").trim()).filter(Boolean).join(" | ")); } }} className="grid gap-3 sm:grid-cols-2">
         <Field label="Nomi (RU) *" name="name_ru" required defaultValue={row?.name_ru} />
         <Field label="Nomi (UZ)" name="name_uz" defaultValue={row?.name_uz ?? ""} />
         <Field label="Nomi (EN)" name="name_en" defaultValue={row?.name_en ?? ""} />
@@ -193,6 +214,22 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
             ))}
           </div>
           <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="outfit_enabled" defaultChecked={row?.outfit_enabled ?? false} />Available in Outfit Builder</label>
+          <div className="space-y-2 rounded-lg border bg-background p-3">
+            <p className="text-sm font-medium">Tayyor obrazlar uchun uslub</p>
+            <div className="flex flex-wrap gap-3">
+              {LOOK_STYLE_OPTIONS.map((o) => (
+                <label key={o.value} className="flex items-center gap-1.5 text-sm">
+                  <input type="checkbox" checked={lookStyles.includes(o.value)} onChange={(e) => setLookStyles((x) => (e.target.checked ? [...x, o.value] : x.filter((v) => v !== o.value)))} />{o.label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {lookStyles.length ? "Birinchi belgilangani asosiy uslub." : `Belgilanmasa, nomidan aniqlanadi: ${guessStylesFromName(nameForGuess).map((v) => LOOK_STYLE_OPTIONS.find((o) => o.value === v)?.label).join(", ")}.`}
+            </p>
+            <Select label="Kim uchun" value={lookGender} onChange={(e) => setLookGender(e.target.value)}>
+              {LOOK_GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Select label="Obraz kategoriyasi" value={outfitCategory} onChange={(e) => setOutfitCategory(e.target.value)}>
               {OUTFIT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -210,4 +247,15 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
       </form>
     </Modal>
   );
+}
+
+/** Keeps the other specs and writes look_style / look_gender, removing them when left on auto. */
+function lookSpecs(current: Row["specs"], styles: LookStyle[], gender: string): { [key: string]: Json | undefined } {
+  const next = { ...specObject(current) };
+  const ordered = [...new Set(styles)];
+  if (ordered.length) next[LOOK_STYLE_KEY] = ordered.join(",");
+  else delete next[LOOK_STYLE_KEY];
+  if (gender) next[LOOK_GENDER_KEY] = gender;
+  else delete next[LOOK_GENDER_KEY];
+  return next;
 }

@@ -113,7 +113,7 @@ export function hasOutfitPng(product: Product, color?: string): boolean {
   return Boolean((color ? images?.[color] : undefined) || images?.[""]);
 }
 
-type FlatSlot = "hat" | "upper" | "set" | "bottom" | "shoes" | "side";
+export type FlatSlot = "hat" | "upper" | "set" | "bottom" | "shoes" | "side";
 
 const SET_WORDS = /kostyum|komplekt|to['‘’ʻ`]?plam|dvoyka|двойк|костюм|комплект|\bset\b|2-in-1|2 in 1/i;
 
@@ -128,7 +128,7 @@ export function isOutfitSet(product: Product): boolean {
   return category === "sets" || (clothes && SET_WORDS.test(product.name));
 }
 
-function flatSlot(product: Product): FlatSlot {
+export function flatSlot(product: Product): FlatSlot {
   if (isOutfitSet(product)) return "set";
   const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
   if (category === "hats" || category === "caps-hats") return "hat";
@@ -138,7 +138,7 @@ function flatSlot(product: Product): FlatSlot {
   return "side";
 }
 
-function isOuterwear(product: Product): boolean {
+export function isOuterwear(product: Product): boolean {
   const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
   return ["outerwear", "jackets", "blazers", "coats"].includes(category);
 }

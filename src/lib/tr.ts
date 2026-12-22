@@ -2,6 +2,22 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Собери свой образ — получи скидку до {n}%": [
+"O'z obrazingizni yig'ing — {n}% gacha chegirma oling",
+"Build your look — get up to {n}% off"
+],
+"Собери свой образ и получи скидку": [
+"O'z obrazingizni yig'ing va chegirma oling",
+"Build your look and get a discount"
+],
+"Чем полнее образ, тем больше скидка": [
+"Obraz qanchalik to'liq bo'lsa, chegirma shuncha katta",
+"The fuller the look, the bigger the discount"
+],
+"Собрать образ": [
+"Obraz yig'ish",
+"Build a look"
+],
 "Nuqta — на главную": [
 "Nuqta — bosh sahifa",
 "Nuqta — home"

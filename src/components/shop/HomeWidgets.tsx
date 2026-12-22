@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Info, Timer, Zap } from "lucide-react";
+import { ArrowRight, Info, Timer, WandSparkles, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
+import { fetchOutfitMaxDiscount } from "@/lib/db";
 import { discountPercent } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Category, HomeWidget, Product } from "@/lib/types";
@@ -93,6 +94,28 @@ export function HomeSectionView({ s }: { s: HomeSection }) {
   return <ProductRail title={s.title} products={s.products} link={s.link} />;
 }
 
+/** Call to action in the home hero: build a look on /create-your-look and get the look discount. */
+export function OutfitPromo() {
+  const [max, setMax] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    fetchOutfitMaxDiscount().then((n) => { if (!cancelled) setMax(n); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+  const title = max > 0 ? tr("Собери свой образ — получи скидку до {n}%").replace("{n}", String(max)) : tr("Собери свой образ и получи скидку");
+  return (
+    <Link to="/create-your-look" className="group flex max-w-lg items-center gap-3 rounded-2xl border border-accent/60 bg-accent/15 p-3 pr-4 transition hover:bg-accent/25 sm:p-4">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground"><WandSparkles className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-extrabold leading-tight sm:text-lg">{title}</span>
+        <span className="mt-0.5 block text-sm opacity-85">{tr("Чем полнее образ, тем больше скидка")}</span>
+      </span>
+      <span className="hidden shrink-0 items-center gap-1 rounded-xl bg-accent px-3 py-2 text-sm font-bold text-accent-foreground sm:inline-flex">{tr("Собрать образ")} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
+      <ArrowRight className="h-5 w-5 shrink-0 sm:hidden" />
+    </Link>
+  );
+}
+
 export function WidgetView({ w }: { w: HomeWidget }) {
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories).filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -108,6 +131,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
               <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Everything you need</span>
               <h1 className="font-script text-5xl font-bold leading-none sm:text-7xl">{w.title}</h1>
               {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
+              <OutfitPromo />
               <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("В каталог")} <ArrowRight className="h-4 w-4" /></a>
             </div>
             <div className="hidden grid-cols-2 gap-3 md:grid">

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cleanCutout } from "@/lib/trimImage";
 import { addToOutfit, colorSwatch, setOutfitColor, groupOutfitProducts, nextTier, outfitFlatLayout, outfitImage, outfitLayoutStyle, type OutfitBox, outfitSection, outfitTotal, tierFor, toggleOutfitProduct } from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
@@ -298,5 +299,57 @@ describe("Outfit sets (комплект)", () => {
     expect(setBox!.height).toBeGreaterThan(single!.height);
     expect(coatBox!.left + coatBox!.width).toBeLessThan(setBox!.left);
     expect(shoesBox!.top).toBeGreaterThan(setBox!.top + setBox!.height);
+  });
+
+  it("makes a wide set (top and trousers side by side) the biggest piece, wider than the other items", () => {
+    const backpack = item("bag", "bags", "Ryukzak");
+    const [setBox, coatBox, shoesBox, bagBox] = outfitFlatLayout([set, coat, shoes, backpack], [1.3, 0.8, 1.8, 0.9], 1);
+    const [single] = outfitFlatLayout([sweater], [1.3], 1);
+    expect(setBox!.width).toBeGreaterThan(single!.width);
+    expect(setBox!.width * setBox!.height).toBeGreaterThan(coatBox!.width * coatBox!.height);
+    expect(setBox!.width * setBox!.height).toBeGreaterThan(bagBox!.width * bagBox!.height);
+    expect(shoesBox!.top).toBeGreaterThan(setBox!.top + setBox!.height);
+  });
+
+  it("shows a set of bags larger than a single bag", () => {
+    const bag = item("bag", "bags", "Ryukzak");
+    const bagSet = item("bagset", "bags", "Ryukzak (3-in-1 to'plam)");
+    const [, single] = outfitFlatLayout([sweater, bag], [0.9, 0.7], 1);
+    const [, many] = outfitFlatLayout([sweater, bagSet], [0.9, 0.7], 1);
+    expect(many!.height).toBeGreaterThan(single!.height);
+  });
+});
+
+describe("cleaning a cut-out", () => {
+  const picture = (w: number, h: number, solid: (x: number, y: number) => boolean) => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        data[i] = data[i + 1] = data[i + 2] = 40;
+        data[i + 3] = solid(x, y) ? 255 : 0;
+      }
+    return data;
+  };
+  const alphaAt = (data: Uint8ClampedArray, w: number, x: number, y: number) => data[(y * w + x) * 4 + 3]!;
+
+  it("drops small loose specks and keeps the main piece and other real pieces", () => {
+    const w = 100, h = 100;
+    // main piece 40x60, a second real piece 20x20 (like a wallet in a bag set), a 2x2 speck
+    const data = picture(w, h, (x, y) => (x >= 10 && x < 50 && y >= 10 && y < 70) || (x >= 70 && x < 90 && y >= 10 && y < 30) || (x >= 80 && x < 82 && y >= 80 && y < 82));
+    cleanCutout(data, w, h);
+    expect(alphaAt(data, w, 30, 40)).toBe(255);
+    expect(alphaAt(data, w, 80, 20)).toBe(255);
+    expect(alphaAt(data, w, 80, 80)).toBe(0);
+  });
+
+  it("shaves the outline and softens it, but leaves the inside alone", () => {
+    const w = 40, h = 40;
+    const data = picture(w, h, (x, y) => x >= 10 && x < 30 && y >= 10 && y < 30);
+    cleanCutout(data, w, h);
+    expect(alphaAt(data, w, 10, 20)).toBe(0);
+    expect(alphaAt(data, w, 11, 20)).toBeGreaterThan(0);
+    expect(alphaAt(data, w, 11, 20)).toBeLessThan(255);
+    expect(alphaAt(data, w, 20, 20)).toBe(255);
   });
 });

@@ -115,6 +115,7 @@ export function hasOutfitPng(product: Product, color?: string): boolean {
 
 export type FlatSlot = "hat" | "upper" | "set" | "bottom" | "shoes" | "side";
 
+const BAG_SET_WORDS = /to['‘’ʻ`]?plam|комплект|набор|\d\s*-?\s*in\s*-?\s*1|\d\s*в\s*1/i;
 const SET_WORDS = /kostyum|komplekt|to['‘’ʻ`]?plam|dvoyka|двойк|костюм|комплект|\bset\b|2-in-1|2 in 1/i;
 
 /**
@@ -162,6 +163,13 @@ const COL = {
   left: { left: 2, width: 30 },
   center: { left: 34, width: 32 },
   right: { left: 68, width: 30 },
+};
+// With a set (top and trousers in one picture) the middle column is wider, so the set
+// is the biggest piece of the look and the side columns give way to it.
+const SET_COL = {
+  left: { left: 1, width: 24 },
+  center: { left: 26, width: 48 },
+  right: { left: 75, width: 24 },
 };
 const MAX_HEIGHT: Record<FlatSlot, number> = { hat: 16, upper: 40, set: 66, bottom: 42, shoes: 22, side: 26 };
 // Width ÷ height used until the real picture has loaded.
@@ -215,6 +223,7 @@ export function outfitFlatLayout(products: Product[], aspects: (number | undefin
 
   const sets = indexes("set");
   const uppers = indexes("upper");
+  const cols = sets.length ? SET_COL : COL;
   let upperIndex = -1;
   if (sets.length) {
     // A set is top and trousers in one picture: it takes the middle, a bit larger,
@@ -247,18 +256,20 @@ export function outfitFlatLayout(products: Product[], aspects: (number | undefin
     boxes[i] = { left, top: row.top, width: row.width, height: row.height, zIndex, align: "center" };
   };
 
-  const centerRows = column(center.map(({ i }) => fitted(slots[i] === "set" ? COL.center.width + 2 : COL.center.width, aspectOf(i), canvasAspect, MAX_HEIGHT[slots[i]!])));
-  center.forEach(({ i, z }, k) => place(i, slots[i] === "set" ? { left: COL.center.left - 1, width: COL.center.width + 2 } : COL.center, centerRows[k]!, z, "center"));
+  const centerRows = column(center.map(({ i }) => fitted(cols.center.width, aspectOf(i), canvasAspect, MAX_HEIGHT[slots[i]!])));
+  center.forEach(({ i, z }, k) => place(i, cols.center, centerRows[k]!, z, "center"));
 
   // Outer layers stand on the left, level with the middle top, leaning towards it.
   const upperBox = upperIndex >= 0 ? boxes[upperIndex] : undefined;
   const leftMiddle = upperBox ? upperBox.top + upperBox.height / 2 : (TOP + BOTTOM) / 2;
-  const leftRows = column(leftItems.map((i) => fitted(COL.left.width, aspectOf(i), canvasAspect, MAX_HEIGHT.upper)), leftMiddle);
-  leftItems.forEach((i, k) => place(i, COL.left, leftRows[k]!, 1, "right"));
+  const leftRows = column(leftItems.map((i) => fitted(cols.left.width, aspectOf(i), canvasAspect, MAX_HEIGHT.upper)), leftMiddle);
+  leftItems.forEach((i, k) => place(i, cols.left, leftRows[k]!, 1, "right"));
 
   // Bags and accessories on the right, leaning towards the middle.
-  const sideRows = column(sideItems.map((i) => fitted(COL.right.width, aspectOf(i), canvasAspect, MAX_HEIGHT.side)));
-  sideItems.forEach((i, k) => place(i, COL.right, sideRows[k]!, 1, "left"));
+  // A set of bags (a backpack with a pouch and a wallet, say) is shown larger than a single bag.
+  const sideMax = (i: number) => (BAG_SET_WORDS.test(products[i]!.name) ? MAX_HEIGHT.side + 12 : MAX_HEIGHT.side);
+  const sideRows = column(sideItems.map((i) => fitted(cols.right.width, aspectOf(i), canvasAspect, sideMax(i))));
+  sideItems.forEach((i, k) => place(i, cols.right, sideRows[k]!, 1, "left"));
 
   return boxes;
 }

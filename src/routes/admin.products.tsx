@@ -7,7 +7,7 @@ import { slugify, uploadImage, uploadOutfitImage } from "@/components/admin/uplo
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
-import { LOOK_GENDER_KEY, LOOK_STYLE_KEY, guessStylesFromName, parseStyles, type LookStyle } from "@/lib/lookGenerator";
+import { LOOK_GENDER_KEY, LOOK_SEASON_KEY, LOOK_STYLE_KEY, guessSeasonsFromName, guessStylesFromName, parseSeasons, parseStyles, type LookSeason, type LookStyle } from "@/lib/lookGenerator";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
@@ -39,6 +39,10 @@ const LOOK_STYLE_OPTIONS: { value: LookStyle; label: string }[] = [
   { value: "classic", label: "Klassik" },
   { value: "casual", label: "Kundalik (casual)" },
   { value: "sport", label: "Sport" },
+];
+const LOOK_SEASON_OPTIONS: { value: LookSeason; label: string }[] = [
+  { value: "spring-summer", label: "Bahor–yoz" },
+  { value: "autumn-winter", label: "Kuz–qish" },
 ];
 const LOOK_GENDER_OPTIONS = [
   { value: "", label: "Avto (nomi va bo'limi bo'yicha)" },
@@ -107,6 +111,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   const [colorsText, setColorsText] = useState(row?.colors.join(", ") ?? "");
   const [lookStyles, setLookStyles] = useState<LookStyle[]>(parseStyles(specText(row?.specs ?? null, LOOK_STYLE_KEY)));
   const [lookGender, setLookGender] = useState(specText(row?.specs ?? null, LOOK_GENDER_KEY));
+  const [lookSeasons, setLookSeasons] = useState<LookSeason[]>(parseSeasons(specText(row?.specs ?? null, LOOK_SEASON_KEY)));
   const [nameForGuess, setNameForGuess] = useState([row?.name_ru, row?.name_uz, row?.name_en].filter(Boolean).join(" | "));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -154,7 +159,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         outfit_default_position: outfitPosition,
         outfit_default_scale: outfitScale,
         outfit_layer_priority: outfitLayer,
-        specs: lookSpecs(row?.specs ?? null, lookStyles, lookGender),
+        specs: lookSpecs(row?.specs ?? null, lookStyles, lookGender, lookSeasons),
       };
       let id = row?.id;
       if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
@@ -226,6 +231,17 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
             <p className="text-xs text-muted-foreground">
               {lookStyles.length ? "Birinchi belgilangani asosiy uslub." : `Belgilanmasa, nomidan aniqlanadi: ${guessStylesFromName(nameForGuess).map((v) => LOOK_STYLE_OPTIONS.find((o) => o.value === v)?.label).join(", ")}.`}
             </p>
+            <p className="text-sm font-medium">Mavsum</p>
+            <div className="flex flex-wrap gap-3">
+              {LOOK_SEASON_OPTIONS.map((o) => (
+                <label key={o.value} className="flex items-center gap-1.5 text-sm">
+                  <input type="checkbox" checked={lookSeasons.includes(o.value)} onChange={(e) => setLookSeasons((x) => (e.target.checked ? [...x, o.value] : x.filter((v) => v !== o.value)))} />{o.label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {lookSeasons.length ? "Tayyor obrazlarda faqat shu mavsumlarda chiqadi." : `Belgilanmasa, nomidan aniqlanadi: ${guessSeasonsFromName(nameForGuess).map((v) => LOOK_SEASON_OPTIONS.find((o) => o.value === v)?.label).join(", ")}.`}
+            </p>
             <Select label="Kim uchun" value={lookGender} onChange={(e) => setLookGender(e.target.value)}>
               {LOOK_GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </Select>
@@ -249,13 +265,16 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   );
 }
 
-/** Keeps the other specs and writes look_style / look_gender, removing them when left on auto. */
-function lookSpecs(current: Row["specs"], styles: LookStyle[], gender: string): { [key: string]: Json | undefined } {
+/** Keeps the other specs and writes look_style / look_gender / look_season, removing them when left on auto. */
+function lookSpecs(current: Row["specs"], styles: LookStyle[], gender: string, seasons: LookSeason[]): { [key: string]: Json | undefined } {
   const next = { ...specObject(current) };
   const ordered = [...new Set(styles)];
   if (ordered.length) next[LOOK_STYLE_KEY] = ordered.join(",");
   else delete next[LOOK_STYLE_KEY];
   if (gender) next[LOOK_GENDER_KEY] = gender;
   else delete next[LOOK_GENDER_KEY];
+  const seasonList = LOOK_SEASON_OPTIONS.map((o) => o.value).filter((v) => seasons.includes(v));
+  if (seasonList.length) next[LOOK_SEASON_KEY] = seasonList.join(",");
+  else delete next[LOOK_SEASON_KEY];
   return next;
 }

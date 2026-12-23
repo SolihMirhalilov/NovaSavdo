@@ -44,7 +44,7 @@ export function Header() {
           <SearchBox />
         </div>
         <nav className="hidden shrink-0 items-center gap-1 md:flex">
-          <HeaderLink to="/create-your-look" icon={<WandSparkles className="h-5 w-5" />} label="Образ" />
+          <HeaderLink to="/create-your-look" icon={<WandSparkles className="h-5 w-5" />} label={tr("Образ")} />
           <HeaderLink to="/account" icon={<User className="h-5 w-5" />} label={t("account")} />
           <HeaderLink to="/favorites" icon={<Heart className="h-5 w-5" />} label={t("favorites")} badge={favCount} />
           <HeaderLink to="/cart" icon={<ShoppingCart className="h-5 w-5" />} label={t("cart")} badge={cartCount} />

@@ -489,6 +489,378 @@ const DICT: Record<string, [string, string]> = {
 "Qayta urinish": [
 "Qayta urinish",
 "Try again"
+],
+"Образ": [
+"Obraz",
+"Look"
+],
+"Подбери себе лук": [
+"O'zingizga obraz tanlang",
+"Find your look"
+],
+"Соберите образ из реальных товаров Nuqta и добавьте его в корзину.": [
+"Nuqta mahsulotlaridan obraz yig'ing va uni savatga qo'shing.",
+"Build a look from real Nuqta products and add it to your cart."
+],
+"«{old}» заменён на «{new}»": [
+"«{old}» o'rniga «{new}» qo'yildi",
+"«{old}» replaced with «{new}»"
+],
+"Убрано: {list}": [
+"Olib tashlandi: {list}",
+"Removed: {list}"
+],
+"В образе может быть два верха и по одной вещи остального, а к комплекту — один верх и обувь.": [
+"Obrazda ikkita ust kiyim va qolganlaridan bittadan bo'lishi mumkin, to'plamga esa bitta ust kiyim va poyabzal.",
+"A look can have two tops and one of everything else; a set goes with one top and shoes."
+],
+"Образ добавлен в корзину — скидка {sum}": [
+"Obraz savatga qo'shildi — chegirma {sum}",
+"Look added to cart — {sum} off"
+],
+"Образ добавлен в корзину": [
+"Obraz savatga qo'shildi",
+"Look added to cart"
+],
+"Не удалось загрузить товары": [
+"Mahsulotlarni yuklab bo'lmadi",
+"Couldn't load products"
+],
+"Попробовать снова": [
+"Qayta urinish",
+"Try again"
+],
+"Лук перенесён в конструктор": [
+"Obraz konstruktorga o'tkazildi",
+"Look moved to the builder"
+],
+"Можно заменить любую вещь или сразу добавить образ в корзину.": [
+"Istalgan narsani almashtirishingiz yoki obrazni darhol savatga qo'shishingiz mumkin.",
+"You can swap any item or add the look to your cart right away."
+],
+"Выберите вещи из каждого раздела, проверьте образ и добавьте его в корзину.": [
+"Har bir bo'limdan narsalarni tanlang, obrazni tekshiring va savatga qo'shing.",
+"Pick items from each section, check the look and add it to your cart."
+],
+"Скидки за образ": [
+"Obraz uchun chegirmalar",
+"Look discounts"
+],
+"Предпросмотр образа": [
+"Obrazni oldindan ko'rish",
+"Look preview"
+],
+"Выберите вещи в разделах": [
+"Bo'limlardan narsalarni tanlang",
+"Pick items in the sections"
+],
+"Они появятся здесь": [
+"Ular shu yerda paydo bo'ladi",
+"They will show up here"
+],
+"Выбранные товары": [
+"Tanlangan mahsulotlar",
+"Selected items"
+],
+"{n} шт.": [
+"{n} dona",
+"{n} pcs"
+],
+"Без варианта": [
+"Variantsiz",
+"No variant"
+],
+"Убрать {name}": [
+"{name}: olib tashlash",
+"Remove {name}"
+],
+"Пока ничего не выбрано.": [
+"Hozircha hech narsa tanlanmagan.",
+"Nothing selected yet."
+],
+"Скидка за образ": [
+"Obraz uchun chegirma",
+"Look discount"
+],
+"Добавьте ещё {n} {word} — скидка станет {p}%": [
+"Yana {n} {word} qo'shing — chegirma {p}% bo'ladi",
+"Add {n} more {word} — the discount becomes {p}%"
+],
+"Не удалось проверить скидку на образ — показана сумма без неё.": [
+"Obraz chegirmasini tekshirib bo'lmadi — summa chegirmasiz ko'rsatilgan.",
+"Couldn't check the look discount — the total is shown without it."
+],
+"Добавить образ в корзину": [
+"Obrazni savatga qo'shish",
+"Add look to cart"
+],
+"Товары для образа": [
+"Obraz uchun mahsulotlar",
+"Items for the look"
+],
+"Пока нет товаров для конструктора. Включите «Available in Outfit Builder» в карточке товара.": [
+"Konstruktor uchun hozircha mahsulot yo'q. Mahsulot kartasida «Available in Outfit Builder» ni yoqing.",
+"No items for the builder yet. Turn on «Available in Outfit Builder» on the product card."
+],
+"{title}: назад": [
+"{title}: orqaga",
+"{title}: back"
+],
+"{title}: вперёд": [
+"{title}: oldinga",
+"{title}: forward"
+],
+"Убрать": [
+"Olib tashlash",
+"Remove"
+],
+"Добавить": [
+"Qo'shish",
+"Add"
+],
+"{name}: цвет": [
+"{name}: rang",
+"{name}: colour"
+],
+"Верхняя одежда": [
+"Ustki kiyim",
+"Outerwear"
+],
+"Брюки и джинсы": [
+"Shim va jinsilar",
+"Pants and jeans"
+],
+"Комплекты: верх и брюки": [
+"To'plamlar: ust va shim",
+"Sets: top and pants"
+],
+"Обувь": [
+"Poyabzal",
+"Shoes"
+],
+"Рубашки, футболки, свитера": [
+"Ko'ylak, futbolka, sviterlar",
+"Shirts, T-shirts, sweaters"
+],
+"Дополнительно: кепки, сумки, аксессуары": [
+"Qo'shimcha: kepka, sumka, aksessuarlar",
+"Extras: caps, bags, accessories"
+],
+"Комплект": [
+"To'plam",
+"Set"
+],
+"Верх": [
+"Ust kiyim",
+"Top"
+],
+"Брюки": [
+"Shim",
+"Pants"
+],
+"Аксессуар": [
+"Aksessuar",
+"Accessory"
+],
+"Добавить верхнюю одежду": [
+"Ustki kiyim qo'shish",
+"Add outerwear"
+],
+"Добавить аксессуар": [
+"Aksessuar qo'shish",
+"Add an accessory"
+],
+"верха с брюками": [
+"ust va shim to'plami",
+"top-and-pants sets"
+],
+"рубашек и свитеров": [
+"ko'ylak va sviterlar",
+"shirts and sweaters"
+],
+"брюк": [
+"shimlar",
+"pants"
+],
+"обуви": [
+"poyabzal",
+"shoes"
+],
+"верхней одежды": [
+"ustki kiyim",
+"outerwear"
+],
+"аксессуаров": [
+"aksessuarlar",
+"accessories"
+],
+"Собери свой лук": [
+"O'z obrazingizni yig'ing",
+"Build your look"
+],
+"Сайт подобрал вещи, которые подходят друг к другу по цвету и стилю. Любую вещь можно заменить.": [
+"Sayt rangi va uslubi bo'yicha bir-biriga mos narsalarni tanladi. Istalgan narsani almashtirish mumkin.",
+"The site picked items that match each other in colour and style. You can swap any item."
+],
+"Подбор": [
+"Tanlash",
+"Pick from"
+],
+"Из всего каталога": [
+"Butun katalogdan",
+"Whole catalogue"
+],
+"К моим вещам ({n})": [
+"Mening narsalarimga ({n})",
+"My items ({n})"
+],
+"Для кого": [
+"Kim uchun",
+"For"
+],
+"Мужчинам": [
+"Erkaklarga",
+"Men"
+],
+"Женщинам": [
+"Ayollarga",
+"Women"
+],
+"Сезон": [
+"Mavsum",
+"Season"
+],
+"{label} · сейчас": [
+"{label} · hozir",
+"{label} · now"
+],
+"Повод": [
+"Vaziyat",
+"Occasion"
+],
+"Бюджет": [
+"Byudjet",
+"Budget"
+],
+"С верхней одеждой": [
+"Ustki kiyim bilan",
+"With outerwear"
+],
+"Подходящей верхней одежды для этого сезона, повода и бюджета пока нет, поэтому показываем луки без неё.": [
+"Bu mavsum, vaziyat va byudjetga mos ustki kiyim hozircha yo'q, shuning uchun obrazlar usiz ko'rsatilmoqda.",
+"There's no matching outerwear for this season, occasion and budget yet, so the looks are shown without it."
+],
+"Другой лук": [
+"Boshqa obraz",
+"Another look"
+],
+"Из чего собран лук": [
+"Obraz nimalardan iborat",
+"What's in the look"
+],
+"Выбрать этот лук": [
+"Shu obrazni tanlash",
+"Choose this look"
+],
+"Ниже можно выбрать размеры и добавить лук в корзину.": [
+"Pastda o'lchamlarni tanlab, obrazni savatga qo'shishingiz mumkin.",
+"Below you can pick sizes and add the look to your cart."
+],
+"Другие варианты": [
+"Boshqa variantlar",
+"Other options"
+],
+"Показать лук за {sum}": [
+"{sum} lik obrazni ko'rsatish",
+"Show the {sum} look"
+],
+"Заменить": [
+"Almashtirish",
+"Swap"
+],
+"Других вещей, которые подходят к этому луку, пока нет.": [
+"Bu obrazga mos boshqa narsalar hozircha yo'q.",
+"No other items match this look yet."
+],
+"В этот бюджет лук пока не собирается. Самый недорогой подходящий лук стоит {sum}.": [
+"Bu byudjetga obraz hozircha yig'ilmaydi. Eng arzon mos obraz {sum} turadi.",
+"No look fits this budget yet. The cheapest matching look costs {sum}."
+],
+"Показать без ограничения бюджета": [
+"Byudjet cheklovisiz ko'rsatish",
+"Show without a budget limit"
+],
+"К выбранным вещам не нашлось подходящего лука. Попробуйте другой повод или уберите одну из вещей.": [
+"Tanlangan narsalarga mos obraz topilmadi. Boshqa vaziyatni tanlang yoki narsalardan birini olib tashlang.",
+"No look matches the items you picked. Try another occasion or remove one of the items."
+],
+"Подобрать из всего каталога": [
+"Butun katalogdan tanlash",
+"Pick from the whole catalogue"
+],
+"Пока не хватает вещей, чтобы собрать {gender} лук для этого сезона и повода: нет {list}. Можно собрать образ самому ниже.": [
+"Bu mavsum va vaziyat uchun {gender} obrazini yig'ishga narsalar yetishmayapti: {list} yo'q. Pastda obrazni o'zingiz yig'ishingiz mumkin.",
+"There aren't enough items yet to build a {gender} look for this season and occasion: no {list}. You can build a look yourself below."
+],
+"женский": [
+"ayollar",
+"women's"
+],
+"мужской": [
+"erkaklar",
+"men's"
+],
+"Для этого повода лук пока не собирается. Можно собрать образ самому ниже.": [
+"Bu vaziyat uchun obraz hozircha yig'ilmaydi. Pastda obrazni o'zingiz yig'ishingiz mumkin.",
+"No look can be built for this occasion yet. You can build a look yourself below."
+],
+"Классика": [
+"Klassika",
+"Classic"
+],
+"Casual": [
+"Casual",
+"Casual"
+],
+"Спорт": [
+"Sport",
+"Sport"
+],
+"Каждый день": [
+"Har kuni",
+"Everyday"
+],
+"Работа": [
+"Ish",
+"Work"
+],
+"Той": [
+"To'y",
+"Wedding"
+],
+"Свидание": [
+"Uchrashuv",
+"Date"
+],
+"Любой бюджет": [
+"Istalgan byudjet",
+"Any budget"
+],
+"до 300 тыс.": [
+"300 minggacha",
+"up to 300k"
+],
+"до 500 тыс.": [
+"500 minggacha",
+"up to 500k"
+],
+"Весна–лето": [
+"Bahor–yoz",
+"Spring–summer"
+],
+"Осень–зима": [
+"Kuz–qish",
+"Autumn–winter"
 ]
 };
 
@@ -497,4 +869,30 @@ export function tr(ru: string): string {
   if (l === "ru") return ru;
   const e = DICT[ru];
   return e ? (l === "uz" ? e[0] : e[1]) : ru;
+}
+
+/** tr() with {name} placeholders filled in after translating. */
+export function trf(ru: string, vars: Record<string, string | number>): string {
+  let out = tr(ru);
+  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
+  return out;
+}
+
+/** "3 вещи" / "3 ta narsa" / "3 items". */
+export function itemsWord(n: number): string {
+  const l = getState().locale;
+  if (l === "uz") return "ta narsa";
+  if (l === "en") return n === 1 ? "item" : "items";
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "вещь";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "вещи";
+  return "вещей";
+}
+
+/** "a, b и c" in the current language. */
+export function joinList(words: string[]): string {
+  if (words.length < 2) return words.join("");
+  const and = { ru: "и", uz: "va", en: "and" }[getState().locale] ?? "и";
+  return `${words.slice(0, -1).join(", ")} ${and} ${words[words.length - 1]}`;
 }

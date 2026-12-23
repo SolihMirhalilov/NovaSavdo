@@ -13,16 +13,14 @@ async function open(viewport) {
 const snap = async (section, page, name) => { await page.waitForTimeout(3500); await section.screenshot({ path: `preview-shots/${name}.png` }); };
 for (const [viewport, p] of [[{ width: 1280, height: 900 }, "desktop"], [{ width: 390, height: 844 }, "phone"]]) {
   const { page, section } = await open(viewport);
-  await snap(section, page, `${p}-a-osen-zima`);
-  await section.getByRole("button", { name: "Спорт", exact: true }).click();
-  await snap(section, page, `${p}-b-sport`);
-  await section.getByRole("button", { name: /Весна–лето/ }).click();
-  await snap(section, page, `${p}-c-vesna-leto`);
-  await section.getByRole("button", { name: "На каждый день" }).click().catch(() => {});
-  await snap(section, page, `${p}-d-vesna-leto-den`);
-  await section.getByRole("button", { name: /Осень–зима/ }).click();
-  await section.getByRole("button", { name: "Работа" }).click();
-  await snap(section, page, `${p}-e-rabota`);
+  await section.getByRole("button", { name: "Заменить" }).first().click();
+  await snap(section, page, `${p}-a-zamena-verhnej`);
+  const hoodie = section.getByRole("button", { name: /Zamokli xudi|kardigan/i }).first();
+  console.log("layer option found:", await hoodie.count());
+  await hoodie.click().catch((e) => console.log("no layer option", e.message));
+  await snap(section, page, `${p}-b-xudi-sverhu`);
+  await section.getByRole("button", { name: "Свидание" }).click();
+  await snap(section, page, `${p}-c-svidanie`);
   await page.close();
 }
 await browser.close();

@@ -21,7 +21,7 @@ import {
   type LookPart,
 } from "@/lib/lookGenerator";
 import { hasOutfitPng, outfitImage, type OutfitSelection } from "@/lib/outfit";
-import { trimTransparent, type TrimmedImage } from "@/lib/trimImage";
+import { OutfitCanvas } from "./OutfitCanvas";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -362,75 +362,16 @@ export function LookSuggestions({
   );
 }
 
-/** Crops the empty transparent edge off cut-out pictures, so each piece fills its tile. */
-function useTrimmed(items: LookItem[]): Record<string, TrimmedImage> {
-  const [trims, setTrims] = useState<Record<string, TrimmedImage>>({});
-  const urls = items
-    .filter((item) => hasOutfitPng(item.product, item.color))
-    .map((item) => outfitImage(item.product, item.color));
-  const key = urls.join("|");
-  useEffect(() => {
-    let cancelled = false;
-    for (const url of urls) {
-      void trimTransparent(url).then((trimmed) => {
-        if (!cancelled && trimmed)
-          setTrims((current) => (current[url] ? current : { ...current, [url]: trimmed }));
-      });
-    }
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return trims;
-}
-
-/**
- * The look as one tight flat-lay: every piece gets a tile of its own, side by side with no empty
- * space between them. The first piece (outerwear or the top) is the largest when the count is odd.
- */
+/** The look as one flat-lay, laid out the same way as the builder's preview below. */
 function LookCollage({ items, small = false }: { items: LookItem[]; small?: boolean }) {
-  const trims = useTrimmed(items);
-  const n = items.length;
-  const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
-  const rows = n <= 2 ? 1 : 2;
-  const heroTall = n === 3 || n === 5;
   return (
     <div
       className={cn(
-        "grid aspect-square w-full overflow-hidden bg-muted",
-        small ? "gap-0.5 p-1.5" : "gap-1 rounded-2xl p-2 sm:p-3",
-        cols === 1 ? "grid-cols-1" : cols === 2 ? "grid-cols-2" : "grid-cols-3",
-        rows === 1 ? "grid-rows-1" : "grid-rows-2",
+        "aspect-square w-full overflow-hidden bg-muted",
+        small ? "p-1" : "rounded-2xl p-3 sm:p-5",
       )}
     >
-      {items.map((item, index) => {
-        const original = outfitImage(item.product, item.color);
-        const png = hasOutfitPng(item.product, item.color);
-        const src = (png && trims[original]?.src) || original;
-        return (
-          <div
-            key={item.product.id}
-            className={cn(
-              "relative min-h-0 min-w-0 overflow-hidden",
-              index === 0 && heroTall && "row-span-2",
-              small ? "rounded-md" : "rounded-xl",
-              !png && "bg-white",
-            )}
-          >
-            <img
-              src={src}
-              alt={item.product.name}
-              loading="lazy"
-              className={cn(
-                "absolute inset-0 h-full w-full object-contain",
-                small ? "p-0.5" : "p-1.5",
-                png ? "drop-shadow-md" : "mix-blend-multiply",
-              )}
-            />
-          </div>
-        );
-      })}
+      <OutfitCanvas items={items.map((item) => ({ product: item.product, color: item.color }))} />
     </div>
   );
 }
@@ -465,7 +406,7 @@ function ItemRow({
         <Link
           to="/product/$slug"
           params={{ slug: item.product.slug }}
-          className="line-clamp-1 text-sm font-medium hover:text-primary"
+          className="line-clamp-2 text-sm font-medium leading-snug hover:text-primary"
         >
           {item.product.name}
         </Link>

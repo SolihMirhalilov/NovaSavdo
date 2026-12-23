@@ -94,6 +94,32 @@ export async function fetchOutfitCountTiers(): Promise<OutfitCountTier[]> {
     .sort((a, b) => a.minimumQuantity - b.minimumQuantity);
 }
 
+/**
+ * Biggest active look ("Образ") discount in percent, for the home banner's "up to N%" line.
+ * Only a hint: the real price always comes from quote_outfit on the server. 0 when no rule is active.
+ */
+export async function fetchOutfitMaxDiscount(): Promise<number> {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("outfit_discount_rules")
+    .select("discount_percentage")
+    .eq("is_active", true)
+    .lte("starts_at", today)
+    .gte("ends_at", today);
+  if (error) throw new Error(error.message);
+  return maxOutfitPercent((data ?? []).map((r) => r.discount_percentage));
+}
+
+/** Largest whole percent between 1 and 99 from a list of rule percentages; 0 when none. */
+export function maxOutfitPercent(values: (number | null | undefined)[]): number {
+  let best = 0;
+  for (const v of values) {
+    const n = Math.floor(Number(v));
+    if (Number.isFinite(n) && n > 0 && n < 100 && n > best) best = n;
+  }
+  return best;
+}
+
 export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
   const { data, error } = await supabase.rpc("place_order", {
     _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,

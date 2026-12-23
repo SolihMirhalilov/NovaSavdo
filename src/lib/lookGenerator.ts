@@ -1,4 +1,11 @@
-import { flatSlot, guessCategory, hasOutfitPng, isOuterwear, outfitColorOptions } from "./outfit";
+import {
+  flatSlot,
+  guessCategory,
+  hasOutfitPng,
+  isLayer,
+  isOuterwear,
+  outfitColorOptions,
+} from "./outfit";
 import type { Category, Product } from "./types";
 
 /**
@@ -436,6 +443,18 @@ export function fitsSeason(product: Product, season: LookSeason | undefined): bo
 export interface LookItem {
   product: Product;
   color?: string;
+  /** The part this item plays in the look, when it differs from its own (a cardigan worn as outerwear). */
+  part?: LookPart;
+}
+
+/** The part an item plays in its look. */
+export function itemPart(item: LookItem): LookPart {
+  return item.part ?? lookPart(item.product);
+}
+
+/** A top that is worn as the outer layer (cardigan, zip hoodie) rather than real outerwear. */
+function isTopLayer(product: Product): boolean {
+  return lookPart(product) === "top" && isLayer(product);
 }
 
 export interface GeneratedLook {
@@ -478,6 +497,7 @@ interface Variant {
   png: number;
   styles: LookStyle[];
   anchored: boolean;
+  part: LookPart;
 }
 
 interface Partial {
@@ -499,6 +519,7 @@ function makeVariant(
   color: string | undefined,
   styles: LookStyle[],
   anchored: boolean,
+  part: LookPart = lookPart(product),
 ): Variant {
   return {
     id,
@@ -508,6 +529,7 @@ function makeVariant(
     png: pngScore(product, color),
     styles,
     anchored,
+    part,
   };
 }
 
@@ -585,10 +607,11 @@ function build(
     styles: LookStyle[],
     anchored: boolean,
     fixedColor?: string,
+    part: LookPart = lookPart(product),
   ): Variant[] => {
     let colors = anchored && fixedColor !== undefined ? [fixedColor] : lookColorChoices(product);
     if (anchored && !colors.length) colors = [product.variants.colors[0]];
-    return colors.map((color) => makeVariant(nextId++, product, color, styles, anchored));
+    return colors.map((color) => makeVariant(nextId++, product, color, styles, anchored, part));
   };
 
   // Anchored parts: what the shopper picked fills its part.
@@ -602,8 +625,23 @@ function build(
   };
   for (const { product, color } of anchorProducts) {
     let part = lookPart(product);
-    if (part === "top" && (anchored.top.length || anchored.set.length)) part = "outer"; // a second top is worn as the outer layer
-    anchored[part].push(variantsOf(product, productStyles(product), true, color));
+    if (part === "top" && (anchored.top.length || anchored.set.length)) {
+      // A second top is worn as the outer layer. If the first one opens (a cardigan) and the
+      // new one does not (a sweater), the cardigan goes over the sweater.
+      const first = anchored.top[0]?.[0];
+      if (
+        first &&
+        first.part === "top" &&
+        isLayer(first.product) &&
+        !isLayer(product) &&
+        !anchored.outer.length
+      ) {
+        anchored.outer.push(
+          anchored.top.shift()!.map((v) => ({ ...v, part: "outer" as LookPart })),
+        );
+      } else part = "outer";
+    }
+    anchored[part].push(variantsOf(product, productStyles(product), true, color, part));
   }
 
   const eligible = products.filter((p) => {
@@ -629,6 +667,9 @@ function build(
       const styles = productStyles(product);
       if (!styles.includes(style)) continue;
       pool[lookPart(product)].push(...variantsOf(product, styles, false));
+      // A cardigan or zip hoodie can also be the outer layer over a sweater or shirt.
+      if (isTopLayer(product))
+        pool.outer.push(...variantsOf(product, styles, false, undefined, "outer"));
     }
     const partVariants = (part: LookPart): Variant[] =>
       anchored[part].length ? anchored[part][0]! : pool[part];
@@ -679,13 +720,29 @@ function build(
       for (const partial of partials) {
         const options: Partial[] = [];
         for (const outer of outers) {
+          if (partial.variants.some((v) => v.product.id === outer.product.id)) continue;
+          // A cardigan or zip hoodie goes only over a top that is not a layer itself, never over a set.
+          if (isTopLayer(outer.product) && !outer.anchored) {
+            const under = partial.variants.find((v) => v.part === "top" || v.part === "set");
+            if (!under || under.part === "set" || isLayer(under.product)) continue;
+          }
           const vs = [outer, ...partial.variants];
           const total = partial.total + outer.product.price;
           if (!within(total)) continue;
           const score = scoreLook(vs, style, occasion);
           if (score !== null) options.push({ variants: vs, total, score });
         }
-        next.push(...topBy(options, 2, (p) => p.score));
+        // The two best coats and jackets, and the two best cardigans or zip hoodies, so those show up too.
+        const soft = (p: Partial) =>
+          p.variants[0]!.part === "outer" && isTopLayer(p.variants[0]!.product);
+        next.push(
+          ...topBy(
+            options.filter((o) => !soft(o)),
+            2,
+            (p) => p.score,
+          ),
+        );
+        next.push(...topBy(options.filter(soft), 2, (p) => p.score));
       }
       partials = next;
     }
@@ -715,8 +772,12 @@ function build(
       const existing = looks.get(key);
       if (!existing || existing.score < result.score) {
         const items = [...result.variants]
-          .sort((a, b) => PART_ORDER[lookPart(a.product)] - PART_ORDER[lookPart(b.product)])
-          .map((v) => ({ product: v.product, color: v.color }));
+          .sort((a, b) => PART_ORDER[a.part] - PART_ORDER[b.part])
+          .map((v) =>
+            v.part === lookPart(v.product)
+              ? { product: v.product, color: v.color }
+              : { product: v.product, color: v.color, part: v.part },
+          );
         looks.set(key, { key, items, total: result.total, style, score: result.score });
       }
     }
@@ -782,6 +843,8 @@ export const ADDABLE_PARTS: LookPart[] = ["outer", "extra"];
 export interface SwapOption {
   product: Product;
   color?: string;
+  /** The part the option plays in the look (a cardigan offered as outerwear). */
+  part?: LookPart;
   /** The look's total with this option in place. */
   total: number;
   score: number;
@@ -809,18 +872,36 @@ export interface SwapRequest {
 export function swapOptions(request: SwapRequest): SwapOption[] {
   const { products, categories, gender, occasion, budget, look, index } = request;
   const current = index === null ? undefined : look.items[index];
-  const part = current ? lookPart(current.product) : request.part;
+  const part = current ? itemPart(current) : request.part;
   if (!part) return [];
   const others = look.items.filter((_, i) => i !== index);
   const inLook = new Set(look.items.map((item) => item.product.id));
   let id = 0;
   const otherVariants = others.map((item) =>
-    makeVariant(id++, item.product, item.color, productStyles(item.product), true),
+    makeVariant(id++, item.product, item.color, productStyles(item.product), true, itemPart(item)),
   );
+  // A cardigan or zip hoodie as outerwear needs a plain top under it, and a plain top is the
+  // only kind that goes under one.
+  const innerTop = others.find((item) => itemPart(item) === "top" || itemPart(item) === "set");
+  const outerItem = others.find((item) => itemPart(item) === "outer");
+  const fits = (p: Product): boolean => {
+    if (part === "outer") {
+      if (lookPart(p) === "outer") return true;
+      return (
+        isTopLayer(p) && !!innerTop && itemPart(innerTop) === "top" && !isLayer(innerTop.product)
+      );
+    }
+    if (lookPart(p) !== part) return false;
+    if (outerItem && isTopLayer(outerItem.product)) {
+      if (part === "set") return false;
+      if (part === "top" && isLayer(p)) return false;
+    }
+    return true;
+  };
   const baseTotal = others.reduce((sum, item) => sum + item.product.price, 0);
   const candidates = products.filter((p) => {
     if (inLook.has(p.id) || !p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
-    if (lookPart(p) !== part) return false;
+    if (!fits(p)) return false;
     if (!fitsSeason(p, request.season)) return false;
     const g = productGender(p, categories);
     return g === "unisex" || g === gender;
@@ -834,12 +915,17 @@ export function swapOptions(request: SwapRequest): SwapOption[] {
       const total = baseTotal + product.price;
       if (budget !== null && total > budget) continue;
       for (const color of lookColorChoices(product)) {
-        const variant = makeVariant(id++, product, color, styles, false);
+        const variant = makeVariant(id++, product, color, styles, false, part);
         const score = scoreLook([...otherVariants, variant], look.style, occasion);
         if (score === null) continue;
         const existing = best.get(product.id);
         if (!existing || existing.score < score)
-          best.set(product.id, { product, color, total, score });
+          best.set(
+            product.id,
+            part === lookPart(product)
+              ? { product, color, total, score }
+              : { product, color, total, score, part },
+          );
       }
     }
     return [...best.values()].sort(
@@ -856,9 +942,7 @@ export function swapOptions(request: SwapRequest): SwapOption[] {
 }
 
 function withItems(look: GeneratedLook, items: LookItem[], score = look.score): GeneratedLook {
-  const sorted = [...items].sort(
-    (a, b) => PART_ORDER[lookPart(a.product)] - PART_ORDER[lookPart(b.product)],
-  );
+  const sorted = [...items].sort((a, b) => PART_ORDER[itemPart(a)] - PART_ORDER[itemPart(b)]);
   return {
     key: sorted
       .map((item) => item.product.id)
@@ -875,9 +959,14 @@ function withItems(look: GeneratedLook, items: LookItem[], score = look.score): 
 export function replaceLookItem(
   look: GeneratedLook,
   index: number | null,
-  option: { product: Product; color?: string },
+  option: { product: Product; color?: string; part?: LookPart },
 ): GeneratedLook {
-  const item = { product: option.product, color: option.color };
+  const part =
+    index === null ? (option.part ?? lookPart(option.product)) : itemPart(look.items[index]!);
+  const item: LookItem =
+    part === lookPart(option.product)
+      ? { product: option.product, color: option.color }
+      : { product: option.product, color: option.color, part };
   const items =
     index === null ? [...look.items, item] : look.items.map((it, i) => (i === index ? item : it));
   return withItems(look, items);
@@ -886,7 +975,7 @@ export function replaceLookItem(
 /** The look without one of its removable items (outerwear or an accessory). */
 export function removeLookItem(look: GeneratedLook, index: number): GeneratedLook {
   const item = look.items[index];
-  if (!item || !REMOVABLE_PARTS.includes(lookPart(item.product))) return look;
+  if (!item || !REMOVABLE_PARTS.includes(itemPart(item))) return look;
   return withItems(
     look,
     look.items.filter((_, i) => i !== index),

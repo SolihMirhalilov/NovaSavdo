@@ -144,6 +144,29 @@ export function isOuterwear(product: Product): boolean {
   return ["outerwear", "jackets", "blazers", "coats"].includes(category);
 }
 
+// A top that opens down the front and is worn over another top: it can be the outer layer.
+const LAYER_WORDS =
+  /kardigan|кардиган|cardigan|jiletk|жилет|\bvest\b|bomber|бомбер|kurtk|куртк|jacket|palto|пальто|\bcoat\b|vetrovk|ветровк|blazer|pidjak|пиджак|zip[-\s]?(xudi|hoodie|худи|up)|zamokli|на молни|full[-\s]?zip/i;
+// A half-zip or quarter-zip is pulled over the head, like a sweater.
+const NOT_LAYER_WORDS = /half[-\s]?zip|quarter[-\s]?zip|1\/4[-\s]?zip|полузамок|полумолни/i;
+
+/**
+ * Outerwear, or a top worn open over another top (cardigan, zip hoodie, bomber, vest).
+ * Sweaters, half-zips and T-shirts are never a layer, so two sweaters never go on top of each other.
+ */
+export function isLayer(product: Product): boolean {
+  if (isOuterwear(product)) return true;
+  if (flatSlot(product) !== "upper") return false;
+  return LAYER_WORDS.test(product.name) && !NOT_LAYER_WORDS.test(product.name);
+}
+
+/** Of several tops, the one worn underneath: a top that is not a layer, else one that is not a coat, else the last. */
+function innermost(tops: Product[], indexes: number[]): number {
+  for (let k = tops.length - 1; k >= 0; k--) if (!isLayer(tops[k]!)) return indexes[k]!;
+  for (let k = tops.length - 1; k >= 0; k--) if (!isOuterwear(tops[k]!)) return indexes[k]!;
+  return indexes[indexes.length - 1]!;
+}
+
 /** A box in percent of the preview canvas; the image is fitted inside it without cropping. */
 export interface OutfitBox {
   left: number;
@@ -235,7 +258,7 @@ export function outfitFlatLayout(products: Product[], aspects: (number | undefin
   } else if (uppers.length) {
     // The middle goes to the innermost piece (a shirt or sweater, the last one picked);
     // outerwear goes to the left.
-    const inner = uppers.length === 1 ? uppers[0]! : ([...uppers].reverse().find((i) => !isOuterwear(products[i]!)) ?? uppers[uppers.length - 1]!);
+    const inner = uppers.length === 1 ? uppers[0]! : innermost(uppers.map((i) => products[i]!), uppers);
     upperIndex = inner;
     center.push({ i: inner, z: 2 });
     leftItems.push(...uppers.filter((i) => i !== inner));
@@ -338,7 +361,7 @@ export function addToOutfit(
   }
   // A new set replaces any set, trousers and shirt or sweater; one outer layer may stay.
   if (newSlot === "set") {
-    const outer = selections.filter((item) => slotOf(item) === "upper" && isOuterwear(byId.get(item.productId)!));
+    const outer = selections.filter((item) => slotOf(item) === "upper" && isLayer(byId.get(item.productId)!));
     const keepOuter = outer[outer.length - 1];
     const drop = selections.filter((item) => {
       const slot = slotOf(item);
@@ -361,7 +384,7 @@ export function addToOutfit(
   if (sameGroup.length >= limit) {
     // For tops, swap a coat for a coat and a shirt for a shirt; otherwise the oldest pick goes.
     drop = group === "upper"
-      ? sameGroup.find((item) => isOuterwear(byId.get(item.productId)!) === isOuterwear(product)) ?? sameGroup[0]
+      ? sameGroup.find((item) => isLayer(byId.get(item.productId)!) === isLayer(product)) ?? sameGroup[0]
       : sameGroup[0];
   }
   const kept = drop ? selections.filter((item) => item !== drop) : selections;

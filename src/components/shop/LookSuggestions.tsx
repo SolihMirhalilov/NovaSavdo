@@ -11,7 +11,7 @@ import {
   LOOK_OCCASIONS,
   LOOK_SEASONS,
   LOOK_STYLES,
-  lookPart,
+  itemPart,
   REMOVABLE_PARTS,
   removeLookItem,
   replaceLookItem,
@@ -146,7 +146,7 @@ export function LookSuggestions({
   // Parts that can be added (outerwear, an accessory) and have at least one match.
   const addable = useMemo(() => {
     if (!look) return [];
-    const has = new Set(look.items.map((item) => lookPart(item.product)));
+    const has = new Set(look.items.map((item) => itemPart(item)));
     return ADDABLE_PARTS.filter(
       (part) =>
         !has.has(part) &&
@@ -264,7 +264,7 @@ export function LookSuggestions({
               <p className="text-sm font-bold">Из чего собран лук</p>
               <ul className="mt-1 flex-1 divide-y">
                 {look.items.map((item, index) => {
-                  const part = lookPart(item.product);
+                  const part = itemPart(item);
                   const open = slot?.kind === "swap" && slot.index === index;
                   return (
                     <li key={item.product.id} className="py-2">

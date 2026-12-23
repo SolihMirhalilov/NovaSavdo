@@ -8,9 +8,9 @@ import { fetchOutfitCountTiers, quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { trimTransparent, type TrimmedImage } from "@/lib/trimImage";
-import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, hasOutfitPng, nextTier, outfitFlatLayout, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
+import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, nextTier, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { LookSuggestions } from "@/components/shop/LookSuggestions";
+import { OutfitCanvas } from "@/components/shop/OutfitCanvas";
 import type { GeneratedLook } from "@/lib/lookGenerator";
 import { cartService } from "@/lib/services";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
@@ -33,11 +33,8 @@ function OutfitBuilder() {
   const navigate = useNavigate();
   const { product: initialProduct, color: initialColor, size: initialSize } = Route.useSearch();
   const products = useStore((state) => state.products);
-  const categories = useStore((state) => state.categories);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [canvasAspect, setCanvasAspect] = useState(0.9);
-  const [aspects, setAspects] = useState<Record<string, number>>({});
-  const [trims, setTrims] = useState<Record<string, TrimmedImage>>({});
+  const categories = useStore((state) => state.categories);
   const status = useCatalogStatus();
   const [selections, setSelections] = useState<OutfitSelection[]>([]);
   const [quote, setQuote] = useState<OutfitQuote | null>(null);
@@ -67,30 +64,6 @@ function OutfitBuilder() {
   });
   const sections = groupOutfitProducts(products.filter((product) => product.outfit?.enabled));
 
-  // Crop the transparent margin off each cut-out PNG once, so pieces sit close together.
-  const pngUrls = selected.filter(({ product, selection }) => hasOutfitPng(product, selection.color)).map(({ product, selection }) => outfitImage(product, selection.color));
-  const pngKey = pngUrls.join("|");
-  useEffect(() => {
-    let cancelled = false;
-    pngUrls.filter((url) => !trims[url]).forEach((url) => {
-      void trimTransparent(url).then((result) => {
-        if (!cancelled && result) setTrims((current) => (current[url] ? current : { ...current, [url]: result }));
-      });
-    });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pngKey]);
-
-  // The layout needs the canvas' width ÷ height (it changes between phone and desktop).
-  useEffect(() => {
-    const node = canvasRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const update = () => { if (node.clientWidth && node.clientHeight) setCanvasAspect(node.clientWidth / node.clientHeight); };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   const naiveTotal = outfitTotal(selections, products);
 
   useEffect(() => {
@@ -190,34 +163,9 @@ function OutfitBuilder() {
       <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         <section className="space-y-3 lg:sticky lg:top-36" aria-label="Предпросмотр образа">
           <div ref={canvasRef} className="relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[380px]">
-            {selected.length ? (() => {
-              const pieces = selected.map(({ selection, product }) => {
-                const original = outfitImage(product, selection.color);
-                const png = hasOutfitPng(product, selection.color);
-                return { product, png, original, trimmed: png ? trims[original] : undefined };
-              });
-              const boxes = outfitFlatLayout(pieces.map((piece) => piece.product), pieces.map((piece) => piece.trimmed?.aspect ?? aspects[piece.original]), canvasAspect);
-              return pieces.map(({ product, png, original, trimmed }, index) => {
-                const box = boxes[index]!;
-                // A catalog photo (no cut-out PNG yet) keeps its white background; multiply
-                // blends that white into the canvas so it doesn't show as a box.
-                return (
-                  <img
-                    key={product.id}
-                    src={trimmed?.src ?? original}
-                    alt={product.name}
-                    onLoad={(event) => {
-                      const img = event.currentTarget;
-                      if (!trimmed && img.naturalWidth && img.naturalHeight && !aspects[original]) {
-                        setAspects((current) => ({ ...current, [original]: img.naturalWidth / img.naturalHeight }));
-                      }
-                    }}
-                    className={`absolute object-contain transition-all duration-200 ${png ? "drop-shadow-md" : "mix-blend-multiply"}`}
-                    style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%`, zIndex: box.zIndex, objectPosition: box.align }}
-                  />
-                );
-              });
-            })() : (
+            {selected.length ? (
+              <OutfitCanvas items={selected.map(({ selection, product }) => ({ product, color: selection.color }))} />
+            ) : (
               <div className="grid h-full place-items-center p-6 text-center text-muted-foreground">
                 <div><Shirt className="mx-auto mb-2 h-10 w-10" /><p className="text-sm font-medium">Выберите вещи в разделах</p><p className="mt-1 text-xs">Они появятся здесь</p></div>
               </div>

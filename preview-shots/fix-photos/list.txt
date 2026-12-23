@@ -1,0 +1,49 @@
+preview-shots/fix-photos/4-toqilgan-kardigan__bez-cveta__na-sajte.png <- Erkaklar to‘qilgan kardigani — Zamokli (Zip-up) issiq sviter / 
+preview-shots/fix-photos/4-toqilgan-kardigan__foto-tovara-1__73a10b.jpg <- Erkaklar to‘qilgan kardigani — Zamokli (Zip-up) issiq sviter photo 1
+preview-shots/fix-photos/4-toqilgan-kardigan__foto-tovara-2__73a10b.jpg <- Erkaklar to‘qilgan kardigani — Zamokli (Zip-up) issiq sviter photo 2
+preview-shots/fix-photos/5-ayollar-sumka-toplam__bez-cveta__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / 
+preview-shots/fix-photos/5-ayollar-sumka-toplam__qora__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / qora
+preview-shots/fix-photos/5-ayollar-sumka-toplam__jigarrang__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / jigarrang
+preview-shots/fix-photos/5-ayollar-sumka-toplam__oq-sutrang__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / Oq (sutrang)
+preview-shots/fix-photos/5-ayollar-sumka-toplam__kulrang__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / kulrang
+preview-shots/fix-photos/5-ayollar-sumka-toplam__pushti__na-sajte.png <- Ayollar sumkasi to'plami (3-in-1) / pushti
+preview-shots/fix-photos/5-ayollar-sumka-toplam__foto-tovara-1__1f22ab.jpg <- Ayollar sumkasi to'plami (3-in-1) photo 1
+preview-shots/fix-photos/6-jiletka__qora__na-sajte.png <- Jiletka (Erkaklar uchun) / Qora
+preview-shots/fix-photos/6-jiletka__bez-cveta__na-sajte.png <- Jiletka (Erkaklar uchun) / 
+preview-shots/fix-photos/6-jiletka__oq-sutrang__na-sajte.png <- Jiletka (Erkaklar uchun) / oq (sutrang)
+preview-shots/fix-photos/6-jiletka__foto-tovara-1__e5c645.jpg <- Jiletka (Erkaklar uchun) photo 1
+preview-shots/fix-photos/5-ayollar-sumka-toplam__bez-cveta__na-sajte.png <- Erkaklar sumkasi to'plami (4-in-1) / 
+preview-shots/fix-photos/5-ayollar-sumka-toplam__qora__na-sajte.png <- Erkaklar sumkasi to'plami (4-in-1) / qora
+preview-shots/fix-photos/5-ayollar-sumka-toplam__to-q-jigarrang__na-sajte.png <- Erkaklar sumkasi to'plami (4-in-1) / To'q jigarrang
+preview-shots/fix-photos/5-ayollar-sumka-toplam__och-jigarrang-xaki__na-sajte.png <- Erkaklar sumkasi to'plami (4-in-1) / och jigarrang (xaki)
+preview-shots/fix-photos/5-ayollar-sumka-toplam__foto-tovara-1__ae366f.jpg <- Erkaklar sumkasi to'plami (4-in-1) photo 1
+preview-shots/fix-photos/1-sport-toplam-kuz-qish__bez-cveta__na-sajte.png <- Erkaklar sportivniy to‘plami (Kuz-qish) / 
+preview-shots/fix-photos/1-sport-toplam-kuz-qish__qora__na-sajte.png <- Erkaklar sportivniy to‘plami (Kuz-qish) / Qora
+preview-shots/fix-photos/1-sport-toplam-kuz-qish__kulrang__na-sajte.png <- Erkaklar sportivniy to‘plami (Kuz-qish) / kulrang
+preview-shots/fix-photos/1-sport-toplam-kuz-qish__to-q-ko-k__na-sajte.png <- Erkaklar sportivniy to‘plami (Kuz-qish) / to‘q ko‘k
+preview-shots/fix-photos/1-sport-toplam-kuz-qish__foto-tovara-1__8c1f69.jpg <- Erkaklar sportivniy to‘plami (Kuz-qish) photo 1
+preview-shots/fix-photos/2-bomber-kuz-qish__to-q-ko-k__na-sajte.png <- Erkaklar bomber kurtkasi (Kuz-qish) / to‘q ko‘k
+preview-shots/fix-photos/2-bomber-kuz-qish__bez-cveta__na-sajte.png <- Erkaklar bomber kurtkasi (Kuz-qish) / 
+preview-shots/fix-photos/2-bomber-kuz-qish__qora__na-sajte.png <- Erkaklar bomber kurtkasi (Kuz-qish) / Qora
+preview-shots/fix-photos/2-bomber-kuz-qish__foto-tovara-1__0becb6.jpg <- Erkaklar bomber kurtkasi (Kuz-qish) photo 1
+preview-shots/fix-photos/5-ayollar-sumka-toplam__bez-cveta__na-sajte.png <- Ayollar sumkasi to'plami (6-in-1) / 
+preview-shots/fix-photos/5-ayollar-sumka-toplam__to-q-jigarrang__na-sajte.png <- Ayollar sumkasi to'plami (6-in-1) / to'q jigarrang
+preview-shots/fix-photos/5-ayollar-sumka-toplam__qora__na-sajte.png <- Ayollar sumkasi to'plami (6-in-1) / Qora
+preview-shots/fix-photos/5-ayollar-sumka-toplam__oq-qaymoqrang__na-sajte.png <- Ayollar sumkasi to'plami (6-in-1) / oq (qaymoqrang)
+preview-shots/fix-photos/5-ayollar-sumka-toplam__xaki-bej__na-sajte.png <- Ayollar sumkasi to'plami (6-in-1) / xaki (bej)
+preview-shots/fix-photos/5-ayollar-sumka-toplam__foto-tovara-1__61bd4d.jpg <- Ayollar sumkasi to'plami (6-in-1) photo 1
+preview-shots/fix-photos/3-ayollar-qisqa-palto__qora__na-sajte.png <- Ayollar uchun qisqa palto / Qora
+preview-shots/fix-photos/3-ayollar-qisqa-palto__oq__na-sajte.png <- Ayollar uchun qisqa palto / Oq
+preview-shots/fix-photos/3-ayollar-qisqa-palto__jigarrang__na-sajte.png <- Ayollar uchun qisqa palto / Jigarrang
+preview-shots/fix-photos/3-ayollar-qisqa-palto__siyohrang__na-sajte.png <- Ayollar uchun qisqa palto / Siyohrang
+preview-shots/fix-photos/3-ayollar-qisqa-palto__bez-cveta__na-sajte.png <- Ayollar uchun qisqa palto / 
+preview-shots/fix-photos/3-ayollar-qisqa-palto__foto-tovara-1__e6967a.jpg <- Ayollar uchun qisqa palto photo 1
+preview-shots/fix-photos/3-ayollar-qisqa-palto__foto-tovara-2__e6967a.jpg <- Ayollar uchun qisqa palto photo 2
+preview-shots/fix-photos/3-ayollar-qisqa-palto__foto-tovara-3__e6967a.jpg <- Ayollar uchun qisqa palto photo 3
+preview-shots/fix-photos/4-toqilgan-kardigan__qora__na-sajte.png <- Erkaklar to'qilgan kardigani / Qora
+preview-shots/fix-photos/4-toqilgan-kardigan__oq__na-sajte.png <- Erkaklar to'qilgan kardigani / Oq
+preview-shots/fix-photos/4-toqilgan-kardigan__kulrang__na-sajte.png <- Erkaklar to'qilgan kardigani / Kulrang
+preview-shots/fix-photos/4-toqilgan-kardigan__bez-cveta__na-sajte.png <- Erkaklar to'qilgan kardigani / 
+preview-shots/fix-photos/4-toqilgan-kardigan__foto-tovara-1__34a5f9.jpg <- Erkaklar to'qilgan kardigani photo 1
+preview-shots/fix-photos/4-toqilgan-kardigan__foto-tovara-2__34a5f9.jpg <- Erkaklar to'qilgan kardigani photo 2
+preview-shots/fix-photos/4-toqilgan-kardigan__foto-tovara-3__34a5f9.jpg <- Erkaklar to'qilgan kardigani photo 3

@@ -27,6 +27,8 @@ import { hasOutfitPng, outfitImage, type OutfitSelection } from "@/lib/outfit";
 import { OutfitCanvas } from "./OutfitCanvas";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useStore } from "@/lib/store";
+import { itemsWord, joinList, tr, trf } from "@/lib/tr";
 
 const MISSING_WORDS: Record<LookPart, string> = {
   set: "верха с брюками",
@@ -77,6 +79,7 @@ export function LookSuggestions({
   preferMine: boolean;
   onUse: (look: GeneratedLook) => void;
 }) {
+  useStore((s) => s.locale); // re-render the texts when the language changes
   const [gender, setGender] = useState<"men" | "women">("men");
   const [occasion, setOccasion] = useState<LookOccasion>("everyday");
   const [budget, setBudget] = useState<number | null>(null);
@@ -177,67 +180,75 @@ export function LookSuggestions({
   };
 
   return (
-    <section className="rounded-3xl border bg-primary/5 p-4 sm:p-5" aria-label="Собери свой лук">
+    <section
+      className="rounded-3xl border bg-primary/5 p-4 sm:p-5"
+      aria-label={tr("Собери свой лук")}
+    >
       <div>
         <h2 className="flex items-center gap-2 text-lg font-extrabold">
           <Sparkles className="h-5 w-5 text-primary" />
-          Собери свой лук
+          {tr("Собери свой лук")}
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-          Сайт подобрал вещи, которые подходят друг к другу по цвету и стилю. Любую вещь можно
-          заменить.
+          {tr(
+            "Сайт подобрал вещи, которые подходят друг к другу по цвету и стилю. Любую вещь можно заменить.",
+          )}
         </p>
       </div>
 
       <div className="mt-3 space-y-2">
         {selections.length > 0 && (
-          <ChipRow label="Подбор">
+          <ChipRow label={tr("Подбор")}>
             <Chip active={!useMine} onClick={() => setMine(false)}>
-              Из всего каталога
+              {tr("Из всего каталога")}
             </Chip>
             <Chip active={useMine} onClick={() => setMine(true)}>
-              К моим вещам ({selections.length})
+              {trf("К моим вещам ({n})", { n: selections.length })}
             </Chip>
           </ChipRow>
         )}
-        <ChipRow label="Для кого">
+        <ChipRow label={tr("Для кого")}>
           <Chip active={gender === "men"} onClick={() => setGender("men")}>
-            Мужчинам
+            {tr("Мужчинам")}
           </Chip>
           <Chip active={gender === "women"} onClick={() => setGender("women")}>
-            Женщинам
+            {tr("Женщинам")}
           </Chip>
         </ChipRow>
-        <ChipRow label="Сезон">
+        <ChipRow label={tr("Сезон")}>
           {LOOK_SEASONS.map((o) => (
             <Chip key={o.value} active={season === o.value} onClick={() => pickSeason(o.value)}>
-              {o.value === nowSeason ? `${o.label} · сейчас` : o.label}
+              {o.value === nowSeason
+                ? trf("{label} · сейчас", { label: tr(o.label) })
+                : tr(o.label)}
             </Chip>
           ))}
         </ChipRow>
-        <ChipRow label="Повод">
+        <ChipRow label={tr("Повод")}>
           {LOOK_OCCASIONS.map((o) => (
             <Chip key={o.value} active={occasion === o.value} onClick={() => setOccasion(o.value)}>
-              {o.label}
+              {tr(o.label)}
             </Chip>
           ))}
         </ChipRow>
-        <ChipRow label="Бюджет">
+        <ChipRow label={tr("Бюджет")}>
           {LOOK_BUDGETS.map((b) => (
             <Chip key={b.label} active={budget === b.value} onClick={() => setBudget(b.value)}>
-              {b.label}
+              {tr(b.label)}
             </Chip>
           ))}
           <Chip active={withOuterwear} onClick={() => setWithOuterwear((v) => !v)}>
-            {withOuterwear ? "✓ " : ""}С верхней одеждой
+            {withOuterwear ? "✓ " : ""}
+            {tr("С верхней одеждой")}
           </Chip>
         </ChipRow>
       </div>
 
       {result.droppedOuterwear && (
         <p className="mt-3 text-xs text-muted-foreground">
-          Подходящей верхней одежды для этого сезона, повода и бюджета пока нет, поэтому показываем
-          луки без неё.
+          {tr(
+            "Подходящей верхней одежды для этого сезона, повода и бюджета пока нет, поэтому показываем луки без неё.",
+          )}
         </p>
       )}
 
@@ -247,7 +258,7 @@ export function LookSuggestions({
             <div className="relative">
               <LookCollage items={look.items} />
               <span className="absolute left-3 top-3 z-10 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm">
-                {LOOK_STYLES.find((s) => s.value === look.style)?.label ?? look.style}
+                {tr(LOOK_STYLES.find((s) => s.value === look.style)?.label ?? look.style)}
               </span>
               {count > 1 && (
                 <button
@@ -255,13 +266,13 @@ export function LookSuggestions({
                   className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold shadow-sm hover:bg-background"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Другой лук
+                  {tr("Другой лук")}
                 </button>
               )}
             </div>
 
             <div className="flex flex-col rounded-2xl border bg-card p-3 sm:p-4">
-              <p className="text-sm font-bold">Из чего собран лук</p>
+              <p className="text-sm font-bold">{tr("Из чего собран лук")}</p>
               <ul className="mt-1 flex-1 divide-y">
                 {look.items.map((item, index) => {
                   const part = itemPart(item);
@@ -310,7 +321,7 @@ export function LookSuggestions({
                         )}
                       >
                         <Plus className="h-3.5 w-3.5" />
-                        {ADD_LABELS[part]}
+                        {tr(ADD_LABELS[part])}
                       </button>
                     );
                   })}
@@ -327,7 +338,7 @@ export function LookSuggestions({
               )}
               <div className="mt-3 flex items-center justify-between border-t pt-3">
                 <span className="text-xs text-muted-foreground">
-                  {look.items.length} {look.items.length >= 5 ? "вещей" : "вещи"}
+                  {look.items.length} {itemsWord(look.items.length)}
                 </span>
                 <span className="text-lg font-extrabold">{formatUZS(look.total)}</span>
               </div>
@@ -335,17 +346,17 @@ export function LookSuggestions({
                 onClick={pick}
                 className="mt-2 w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Выбрать этот лук
+                {tr("Выбрать этот лук")}
               </button>
               <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
-                Ниже можно выбрать размеры и добавить лук в корзину.
+                {tr("Ниже можно выбрать размеры и добавить лук в корзину.")}
               </p>
             </div>
           </div>
 
           {others.length > 0 && (
             <div className="mt-4">
-              <p className="mb-2 text-sm font-bold">Другие варианты</p>
+              <p className="mb-2 text-sm font-bold">{tr("Другие варианты")}</p>
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {others.map((index) => {
                   const other = result.looks[index]!;
@@ -353,7 +364,7 @@ export function LookSuggestions({
                     <button
                       key={other.key}
                       onClick={() => showLook(index)}
-                      aria-label={`Показать лук за ${formatUZS(other.total)}`}
+                      aria-label={trf("Показать лук за {sum}", { sum: formatUZS(other.total) })}
                       className="flex flex-col overflow-hidden rounded-2xl border bg-card text-left transition hover:border-primary"
                     >
                       <LookCollage items={other.items} small />
@@ -420,7 +431,7 @@ function ItemRow({
       </Link>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {PART_LABELS[part]}
+          {tr(PART_LABELS[part])}
         </p>
         <Link
           to="/product/$slug"
@@ -446,12 +457,12 @@ function ItemRow({
           )}
         >
           <Repeat2 className="h-3.5 w-3.5" />
-          Заменить
+          {tr("Заменить")}
         </button>
         {onRemove && (
           <button
             onClick={onRemove}
-            aria-label={`Убрать ${item.product.name}`}
+            aria-label={trf("Убрать {name}", { name: item.product.name })}
             className="rounded-full border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -474,7 +485,7 @@ function OptionStrip({
   if (!options.length)
     return (
       <p className="mt-2 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
-        Других вещей, которые подходят к этому луку, пока нет.
+        {tr("Других вещей, которые подходят к этому луку, пока нет.")}
       </p>
     );
   return (
@@ -546,16 +557,28 @@ function EmptyState({
   let text: string;
   let action: { label: string; onClick: () => void } | null = null;
   if (cheapest !== undefined) {
-    text = `В этот бюджет лук пока не собирается. Самый недорогой подходящий лук стоит ${formatUZS(cheapest)}.`;
-    action = { label: "Показать без ограничения бюджета", onClick: onAnyBudget };
+    text = trf(
+      "В этот бюджет лук пока не собирается. Самый недорогой подходящий лук стоит {sum}.",
+      {
+        sum: formatUZS(cheapest),
+      },
+    );
+    action = { label: tr("Показать без ограничения бюджета"), onClick: onAnyBudget };
   } else if (useMine) {
-    text =
-      "К выбранным вещам не нашлось подходящего лука. Попробуйте другой повод или уберите одну из вещей.";
-    action = { label: "Подобрать из всего каталога", onClick: onCatalog };
+    text = tr(
+      "К выбранным вещам не нашлось подходящего лука. Попробуйте другой повод или уберите одну из вещей.",
+    );
+    action = { label: tr("Подобрать из всего каталога"), onClick: onCatalog };
   } else if (missing.length) {
-    text = `Пока не хватает вещей, чтобы собрать ${gender === "women" ? "женский" : "мужской"} лук для этого сезона и повода: нет ${listRu(missing.map((m) => MISSING_WORDS[m]))}. Можно собрать образ самому ниже.`;
+    text = trf(
+      "Пока не хватает вещей, чтобы собрать {gender} лук для этого сезона и повода: нет {list}. Можно собрать образ самому ниже.",
+      {
+        gender: tr(gender === "women" ? "женский" : "мужской"),
+        list: joinList(missing.map((m) => tr(MISSING_WORDS[m]))),
+      },
+    );
   } else {
-    text = "Для этого повода лук пока не собирается. Можно собрать образ самому ниже.";
+    text = tr("Для этого повода лук пока не собирается. Можно собрать образ самому ниже.");
   }
   return (
     <div className="mt-3 rounded-2xl border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
@@ -570,12 +593,6 @@ function EmptyState({
       )}
     </div>
   );
-}
-
-function listRu(words: string[]): string {
-  return words.length < 2
-    ? words.join("")
-    : `${words.slice(0, -1).join(", ")} и ${words[words.length - 1]}`;
 }
 
 function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {

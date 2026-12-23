@@ -4,21 +4,24 @@ import { useEffect, useMemo, useState } from "react";
 import { formatUZS } from "@/lib/format";
 import {
   ADDABLE_PARTS,
-  defaultWithOuterwear,
+  currentSeason,
   displayColor,
   generateLooks,
   LOOK_BUDGETS,
   LOOK_OCCASIONS,
+  LOOK_SEASONS,
   LOOK_STYLES,
   lookPart,
   REMOVABLE_PARTS,
   removeLookItem,
   replaceLookItem,
+  seasonWantsOuterwear,
   swapOptions,
   type GeneratedLook,
   type LookItem,
   type LookOccasion,
   type LookPart,
+  type LookSeason,
 } from "@/lib/lookGenerator";
 import { hasOutfitPng, outfitImage, type OutfitSelection } from "@/lib/outfit";
 import { OutfitCanvas } from "./OutfitCanvas";
@@ -77,7 +80,13 @@ export function LookSuggestions({
   const [gender, setGender] = useState<"men" | "women">("men");
   const [occasion, setOccasion] = useState<LookOccasion>("everyday");
   const [budget, setBudget] = useState<number | null>(null);
-  const [withOuterwear, setWithOuterwear] = useState(() => defaultWithOuterwear());
+  const [nowSeason] = useState(() => currentSeason());
+  const [season, setSeason] = useState<LookSeason>(nowSeason);
+  const [withOuterwear, setWithOuterwear] = useState(() => seasonWantsOuterwear(nowSeason));
+  const pickSeason = (next: LookSeason) => {
+    setSeason(next);
+    setWithOuterwear(seasonWantsOuterwear(next));
+  };
   const [mine, setMine] = useState(preferMine);
   const [mainIndex, setMainIndex] = useState(0);
   const [edited, setEdited] = useState<GeneratedLook | null>(null);
@@ -100,16 +109,17 @@ export function LookSuggestions({
         occasion,
         budget,
         withOuterwear,
+        season,
         anchors: useMine ? selections : [],
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [products, categories, gender, occasion, budget, withOuterwear, anchorKey],
+    [products, categories, gender, occasion, budget, withOuterwear, season, anchorKey],
   );
   useEffect(() => {
     setMainIndex(0);
     setEdited(null);
     setSlot(null);
-  }, [gender, occasion, budget, withOuterwear, anchorKey]);
+  }, [gender, occasion, budget, withOuterwear, season, anchorKey]);
 
   const count = result.looks.length;
   const main = count ? result.looks[mainIndex % count]! : null;
@@ -126,11 +136,12 @@ export function LookSuggestions({
       gender,
       occasion,
       budget,
+      season,
       look,
       index: slot.kind === "swap" ? slot.index : null,
       part: slot.kind === "add" ? slot.part : undefined,
     });
-  }, [products, categories, gender, occasion, budget, look, slot]);
+  }, [products, categories, gender, occasion, budget, season, look, slot]);
 
   // Parts that can be added (outerwear, an accessory) and have at least one match.
   const addable = useMemo(() => {
@@ -145,13 +156,14 @@ export function LookSuggestions({
           gender,
           occasion,
           budget,
+          season,
           look,
           index: null,
           part,
           limit: 1,
         }).length > 0,
     );
-  }, [products, categories, gender, occasion, budget, look]);
+  }, [products, categories, gender, occasion, budget, season, look]);
 
   const showLook = (index: number) => {
     setMainIndex(index);
@@ -196,6 +208,13 @@ export function LookSuggestions({
             Женщинам
           </Chip>
         </ChipRow>
+        <ChipRow label="Сезон">
+          {LOOK_SEASONS.map((o) => (
+            <Chip key={o.value} active={season === o.value} onClick={() => pickSeason(o.value)}>
+              {o.value === nowSeason ? `${o.label} · сейчас` : o.label}
+            </Chip>
+          ))}
+        </ChipRow>
         <ChipRow label="Повод">
           {LOOK_OCCASIONS.map((o) => (
             <Chip key={o.value} active={occasion === o.value} onClick={() => setOccasion(o.value)}>
@@ -217,8 +236,8 @@ export function LookSuggestions({
 
       {result.droppedOuterwear && (
         <p className="mt-3 text-xs text-muted-foreground">
-          Подходящей верхней одежды для этого повода и бюджета пока нет, поэтому показываем луки без
-          неё.
+          Подходящей верхней одежды для этого сезона, повода и бюджета пока нет, поэтому показываем
+          луки без неё.
         </p>
       )}
 
@@ -534,7 +553,7 @@ function EmptyState({
       "К выбранным вещам не нашлось подходящего лука. Попробуйте другой повод или уберите одну из вещей.";
     action = { label: "Подобрать из всего каталога", onClick: onCatalog };
   } else if (missing.length) {
-    text = `Пока не хватает вещей, чтобы собрать ${gender === "women" ? "женский" : "мужской"} лук для этого повода: нет ${listRu(missing.map((m) => MISSING_WORDS[m]))}. Можно собрать образ самому ниже.`;
+    text = `Пока не хватает вещей, чтобы собрать ${gender === "women" ? "женский" : "мужской"} лук для этого сезона и повода: нет ${listRu(missing.map((m) => MISSING_WORDS[m]))}. Можно собрать образ самому ниже.`;
   } else {
     text = "Для этого повода лук пока не собирается. Можно собрать образ самому ниже.";
   }

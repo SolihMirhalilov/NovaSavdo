@@ -3,14 +3,19 @@ import {
   colorFamilies,
   colorPairScore,
   colorTable,
+  currentSeason,
   defaultWithOuterwear,
   displayColor,
   generateLooks,
+  guessSeasonsFromName,
   guessStylesFromName,
   lookColorChoices,
   lookPart,
   LOOK_OCCASIONS,
+  parseSeasons,
   parseStyles,
+  productSeasons,
+  seasonWantsOuterwear,
   productGender,
   productStyles,
   removeLookItem,
@@ -471,5 +476,105 @@ describe("editing a look on the real catalogue", () => {
     expect(add.length).toBeGreaterThan(0);
     const back = replaceLookItem(without, null, add[0]!);
     expect(lookPart(back.items[0]!.product)).toBe("outer");
+  });
+});
+
+describe("seasons", () => {
+  it("picks the season from the date: March to August spring-summer, the rest autumn-winter", () => {
+    expect(currentSeason(new Date(2026, 11, 23))).toBe("autumn-winter");
+    expect(currentSeason(new Date(2027, 1, 28))).toBe("autumn-winter");
+    expect(currentSeason(new Date(2027, 2, 1))).toBe("spring-summer");
+    expect(currentSeason(new Date(2027, 7, 31))).toBe("spring-summer");
+    expect(currentSeason(new Date(2027, 8, 1))).toBe("autumn-winter");
+    expect(seasonWantsOuterwear("autumn-winter")).toBe(true);
+    expect(seasonWantsOuterwear("spring-summer")).toBe(false);
+  });
+
+  it("guesses the season from the name", () => {
+    expect(guessSeasonsFromName("Erkaklar qishki qalin kurtkasi (Puxovik)")).toEqual([
+      "autumn-winter",
+    ]);
+    expect(guessSeasonsFromName("Erkaklar vodolazkasi (Kuz-qish)")).toEqual(["autumn-winter"]);
+    expect(guessSeasonsFromName("Shapka")).toEqual(["autumn-winter"]);
+    expect(guessSeasonsFromName("Erkaklar uchun yozgi futbolka")).toEqual(["spring-summer"]);
+    expect(guessSeasonsFromName("Kuzgi-bahorgi uzun kurtka (Vetrovka)")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
+    expect(guessSeasonsFromName("Erkaklar kundalik krossovkasi")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
+  });
+
+  it("lets the admin's look_season win, and reads single seasons as their half of the year", () => {
+    expect(parseSeasons("winter")).toEqual(["autumn-winter"]);
+    expect(parseSeasons("spring-summer, autumn-winter")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
+    expect(parseSeasons("all")).toEqual(["spring-summer", "autumn-winter"]);
+    expect(parseSeasons("")).toEqual([]);
+    const tee = product("Futbolka", "tops", 100000, [], {
+      specs: { look_season: "autumn-winter" },
+    });
+    expect(productSeasons(tee)).toEqual(["autumn-winter"]);
+  });
+
+  it("builds looks only from products worn in the chosen season", () => {
+    const items = [
+      product("Erkaklar uchun yozgi futbolka", "tops", 100000, ["Oq"]),
+      product("Erkaklar vodolazkasi (Kuz-qish)", "tops", 150000, ["Qora"]),
+      product("Erkaklar jogger shimi", "bottoms", 200000, ["Qora"]),
+      product("Erkaklar krossovkasi", "shoes", 300000, ["Qora"]),
+      product("Erkaklar qishki kurtkasi", "outerwear", 500000, ["Qora"]),
+      product("Shapka", "hats", 50000, ["Qora"]),
+    ];
+    const summer = generateLooks(request(items, { season: "spring-summer", withOuterwear: false }));
+    const winter = generateLooks(request(items, { season: "autumn-winter", withOuterwear: true }));
+    const names = (r: ReturnType<typeof generateLooks>) =>
+      r.looks.flatMap((l) => l.items.map((i) => i.product.name));
+    expect(summer.looks.length).toBeGreaterThan(0);
+    expect(winter.looks.length).toBeGreaterThan(0);
+    expect(names(summer)).not.toContain("Erkaklar vodolazkasi (Kuz-qish)");
+    expect(names(summer)).not.toContain("Erkaklar qishki kurtkasi");
+    expect(names(winter)).not.toContain("Erkaklar uchun yozgi futbolka");
+    expect(names(winter)).toContain("Erkaklar qishki kurtkasi");
+  });
+
+  it("has autumn-winter looks for every men's occasion on the real catalogue", () => {
+    for (const occasion of LOOK_OCCASIONS.map((o) => o.value)) {
+      const r = generateLooks({
+        products: liveOutfitProducts,
+        categories: liveCategories,
+        gender: "men",
+        occasion,
+        budget: null,
+        withOuterwear: true,
+        season: "autumn-winter",
+      });
+      expect(r.looks.length, occasion).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("season guesses on tricky names", () => {
+  it("doesn't take a sweatshirt for a t-shirt, and keeps a light bomber for both halves of the year", () => {
+    expect(guessSeasonsFromName("Uniseks svitshot — Half-Zip Stand Collar Sweatshirt")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
+    expect(guessSeasonsFromName("Futbolka — Minimal Print T-Shirt")).toEqual(["spring-summer"]);
+    expect(guessSeasonsFromName("Erkaklar bomber kurtkasi — Street Print Bomber")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
+    expect(
+      guessSeasonsFromName("Erkaklar trenddagi qalinlashtirilgan zamonaviy kurtka-bomberi"),
+    ).toEqual(["autumn-winter"]);
+    expect(guessSeasonsFromName("Erkaklar uchun yengil kurtka (kuz-bahor)")).toEqual([
+      "spring-summer",
+      "autumn-winter",
+    ]);
   });
 });

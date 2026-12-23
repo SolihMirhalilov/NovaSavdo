@@ -34,6 +34,15 @@ export const LOOK_BUDGETS: { value: number | null; label: string }[] = [
 /** Keys in products.specs that the admin or the Telegram bot may set; hidden from the product page. */
 export const LOOK_STYLE_KEY = "look_style";
 export const LOOK_GENDER_KEY = "look_gender";
+export const LOOK_SEASON_KEY = "look_season";
+
+/** Two seasons, as the shop sells: warm (spring and summer) and cold (autumn and winter). */
+export type LookSeason = "spring-summer" | "autumn-winter";
+export const LOOK_SEASONS: { value: LookSeason; label: string }[] = [
+  { value: "spring-summer", label: "Весна–лето" },
+  { value: "autumn-winter", label: "Осень–зима" },
+];
+const ALL_SEASONS: LookSeason[] = ["spring-summer", "autumn-winter"];
 export const isLookSpecKey = (key: string) => key.startsWith("look_");
 
 // ---------------------------------------------------------------- colours
@@ -347,6 +356,81 @@ export function defaultWithOuterwear(date = new Date()): boolean {
   return month >= 9 || month <= 2;
 }
 
+// ---------------------------------------------------------------- seasons
+
+/** The season of a date: March to August is spring–summer, September to February autumn–winter. */
+export function currentSeason(date = new Date()): LookSeason {
+  const month = date.getMonth();
+  return month >= 2 && month <= 7 ? "spring-summer" : "autumn-winter";
+}
+
+/** Outerwear goes into a look by default in autumn–winter. */
+export function seasonWantsOuterwear(season: LookSeason): boolean {
+  return season === "autumn-winter";
+}
+
+const WARM: LookSeason[] = ["spring-summer"];
+const COLD: LookSeason[] = ["autumn-winter"];
+
+// First match wins. Words in Uzbek, Russian and English, as product names use all three.
+const SEASON_RULES: [RegExp, LookSeason[]][] = [
+  [/kuz-qish|kuzgi-qishki|осень-зим/, COLD],
+  [
+    /qish|зим|winter|puxovik|пухов|mo'yna|мех|sherpa|шерп|утепл|termo|термо|flis|флис|issiq|тепл|тёпл|warm|qalin/,
+    COLD,
+  ],
+  [
+    /kuzgi-bahorgi|kuz-bahor|bahorgi|весен|vetrovka|ветровк|yengil|легк|лёгк|demi|демисезон|bomber|бомбер/,
+    [...ALL_SEASONS],
+  ],
+  [
+    /shapka|шапк|sharf|шарф|qo'lqop|перчат|botink|ботин|palto|пальто|coat|junli|wool|шерст|vodolazk|водолазк|sviter|свитер|kurtka|куртк/,
+    COLD,
+  ],
+  [
+    /yozgi|\byoz\b|летн|summer|shorti|шорт|sandal|сандал|shlepan|шлепан|futbolka|футболк|(^|[^a-z])t-?shirt|\bmayka|майк/,
+    WARM,
+  ],
+];
+
+/**
+ * Parses a look_season value: "spring-summer", "autumn-winter" or both, comma-separated; "all" means
+ * both. The single seasons (spring, summer, autumn, winter) are read as their half of the year.
+ */
+export function parseSeasons(value: string | undefined): LookSeason[] {
+  const words = (value ?? "")
+    .toLowerCase()
+    .split(/[,;\s]+/)
+    .filter(Boolean);
+  if (words.includes("all")) return [...ALL_SEASONS];
+  const found = new Set<LookSeason>();
+  for (const word of words) {
+    if (word === "spring-summer" || word === "spring" || word === "summer")
+      found.add("spring-summer");
+    if (word === "autumn-winter" || word === "autumn" || word === "winter")
+      found.add("autumn-winter");
+  }
+  return ALL_SEASONS.filter((s) => found.has(s));
+}
+
+/** Seasons read from a product name, used while the admin or the bot hasn't set them. */
+export function guessSeasonsFromName(name: string): LookSeason[] {
+  const text = normalize(name);
+  for (const [pattern, seasons] of SEASON_RULES) if (pattern.test(text)) return seasons;
+  return [...ALL_SEASONS];
+}
+
+/** The seasons a product is worn in. The admin's choice wins over the guess. */
+export function productSeasons(product: Product): LookSeason[] {
+  const raw = product.specs?.[LOOK_SEASON_KEY];
+  const set = parseSeasons(typeof raw === "string" ? raw : undefined);
+  return set.length ? set : guessSeasonsFromName(product.allNames || product.name);
+}
+
+export function fitsSeason(product: Product, season: LookSeason | undefined): boolean {
+  return !season || productSeasons(product).includes(season);
+}
+
 // ---------------------------------------------------------------- generator
 
 export interface LookItem {
@@ -369,6 +453,8 @@ export interface LookRequest {
   occasion: LookOccasion;
   budget: number | null;
   withOuterwear: boolean;
+  /** Only products worn in this season go into the looks. */
+  season?: LookSeason;
   /** Items the shopper already picked; every look keeps them. */
   anchors?: { productId: string; color?: string }[];
   limit?: number;
@@ -522,6 +608,7 @@ function build(
 
   const eligible = products.filter((p) => {
     if (anchorIds.has(p.id) || !p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
+    if (!fitsSeason(p, request.season)) return false;
     const g = productGender(p, categories);
     return g === "unisex" || g === gender;
   });
@@ -706,6 +793,7 @@ export interface SwapRequest {
   gender: "men" | "women";
   occasion: LookOccasion;
   budget: number | null;
+  season?: LookSeason;
   look: GeneratedLook;
   /** The item to replace, or null to add a new item of `part`. */
   index: number | null;
@@ -733,6 +821,7 @@ export function swapOptions(request: SwapRequest): SwapOption[] {
   const candidates = products.filter((p) => {
     if (inLook.has(p.id) || !p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
     if (lookPart(p) !== part) return false;
+    if (!fitsSeason(p, request.season)) return false;
     const g = productGender(p, categories);
     return g === "unisex" || g === gender;
   });

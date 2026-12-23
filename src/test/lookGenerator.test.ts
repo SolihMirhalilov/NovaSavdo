@@ -10,6 +10,7 @@ import {
   guessSeasonsFromName,
   guessStylesFromName,
   lookColorChoices,
+  itemPart,
   lookPart,
   LOOK_OCCASIONS,
   parseSeasons,
@@ -23,7 +24,7 @@ import {
   swapOptions,
   type LookRequest,
 } from "@/lib/lookGenerator";
-import { addToOutfit, type OutfitSelection } from "@/lib/outfit";
+import { addToOutfit, isLayer, outfitFlatLayout, type OutfitSelection } from "@/lib/outfit";
 import type { Category, Product } from "@/lib/types";
 import { liveCategories, liveOutfitProducts } from "./fixtures/liveOutfitCatalog";
 
@@ -576,5 +577,138 @@ describe("season guesses on tricky names", () => {
       "spring-summer",
       "autumn-winter",
     ]);
+  });
+});
+
+describe("a second top worn as outerwear", () => {
+  const sweater = product("Erkaklar sviteri", "sweaters", 99000, ["Qora"]);
+  const halfZip = product("Sviter / Half-zip (Erkaklar uchun)", "sweaters", 109000, ["Qora"]);
+  const tee = product("Futbolka", "tops", 59000, ["Oq"]);
+  const cardigan = product("Erkaklar to'qilgan kardigani", "sweaters", 225000, ["Kulrang"]);
+  const zipHoodie = product("Zamokli xudi — Zip Hoodie", "tops", 150000, ["Qora"]);
+  const trousers = product("Jogger shim", "bottoms", 99000, ["Qora"]);
+  const sneakers = product("Erkaklar krossovkasi", "shoes", 99000, ["Oq"]);
+  const set = product("Sport kostyumi (2-in-1)", "tops", 139000, ["Qora"]);
+  const catalog = [sweater, halfZip, tee, cardigan, zipHoodie, trousers, sneakers, set];
+
+  it("knows which tops open and go over another one", () => {
+    expect(isLayer(cardigan)).toBe(true);
+    expect(isLayer(zipHoodie)).toBe(true);
+    expect(isLayer(product("Jiletka (Erkaklar uchun)", "tops", 1))).toBe(true);
+    expect(
+      isLayer(product("Erkaklar trikotaj kardigani — Stand Collar Knit Jacket", "tops", 1)),
+    ).toBe(true);
+    expect(isLayer(sweater)).toBe(false);
+    expect(isLayer(halfZip)).toBe(false);
+    expect(isLayer(product("Uniseks svitshot — Half-Zip Stand Collar Sweatshirt", "tops", 1))).toBe(
+      false,
+    );
+    expect(isLayer(tee)).toBe(false);
+    expect(isLayer(product("Erkaklar vodolazkasi", "tops", 1))).toBe(false);
+  });
+
+  it("with outerwear on, wears a cardigan or zip hoodie over a plain top, never two sweaters", () => {
+    const { looks } = generateLooks(request(catalog, { withOuterwear: true, limit: 100 }));
+    expect(looks.length).toBeGreaterThan(0);
+    expect(
+      looks.some((l) =>
+        l.items.some((i) => i.product.id === cardigan.id && itemPart(i) === "outer"),
+      ),
+    ).toBe(true);
+    for (const look of looks) {
+      const outer = look.items.filter((i) => itemPart(i) === "outer");
+      expect(outer.length).toBe(1);
+      expect(isLayer(outer[0]!.product)).toBe(true);
+      const under = look.items.find((i) => itemPart(i) === "top" || itemPart(i) === "set")!;
+      expect(itemPart(under)).toBe("top");
+      expect(isLayer(under.product)).toBe(false);
+      expect(new Set(look.items.map((i) => i.product.id)).size).toBe(look.items.length);
+      expect(fitsBuilder(look.items, catalog)).toBe(true);
+    }
+  });
+
+  it("a cardigan worn as outerwear can be removed, swapped for outerwear, and shows on the left", () => {
+    const { looks } = generateLooks(request(catalog, { withOuterwear: true, limit: 100 }));
+    const look = looks.find((l) =>
+      l.items.some((i) => i.product.id === cardigan.id && itemPart(i) === "outer"),
+    )!;
+    const index = look.items.findIndex((i) => i.product.id === cardigan.id);
+    expect(removeLookItem(look, index).items.some((i) => i.product.id === cardigan.id)).toBe(false);
+    const options = swapOptions({
+      products: catalog,
+      categories,
+      gender: "men",
+      occasion: "everyday",
+      budget: null,
+      look,
+      index,
+    });
+    expect(options.map((o) => o.product.id)).toContain(zipHoodie.id);
+    expect(options.every((o) => isLayer(o.product))).toBe(true);
+    const swapped = replaceLookItem(look, index, options[0]!);
+    expect(itemPart(swapped.items.find((i) => i.product.id === options[0]!.product.id)!)).toBe(
+      "outer",
+    );
+    // The top under the cardigan may only be swapped for another plain top.
+    const topIndex = look.items.findIndex((i) => itemPart(i) === "top");
+    const tops = swapOptions({
+      products: catalog,
+      categories,
+      gender: "men",
+      occasion: "everyday",
+      budget: null,
+      look,
+      index: topIndex,
+    });
+    expect(tops.every((o) => !isLayer(o.product))).toBe(true);
+    // In the picture the cardigan stands left of the plain top.
+    const products = look.items.map((i) => i.product);
+    const layout = outfitFlatLayout(products);
+    const left = (p: Product) => layout[products.indexOf(p)]!.left;
+    const top = look.items.find((i) => itemPart(i) === "top")!.product;
+    expect(left(cardigan)).toBeLessThan(left(top));
+  });
+
+  it("a shopper's cardigan and sweater: the cardigan goes over the sweater whatever the order", () => {
+    for (const anchors of [
+      [cardigan, sweater],
+      [sweater, cardigan],
+    ]) {
+      const { looks } = generateLooks(
+        request(catalog, {
+          anchors: anchors.map((p) => ({ productId: p.id, color: p.variants.colors[0] })),
+        }),
+      );
+      expect(looks.length).toBeGreaterThan(0);
+      for (const look of looks) {
+        expect(itemPart(look.items.find((i) => i.product.id === cardigan.id)!)).toBe("outer");
+        expect(itemPart(look.items.find((i) => i.product.id === sweater.id)!)).toBe("top");
+      }
+    }
+  });
+
+  it("the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too", () => {
+    const seen = new Set<string>();
+    for (const occasion of LOOK_OCCASIONS.map((o) => o.value)) {
+      const { looks } = generateLooks({
+        products: liveOutfitProducts,
+        categories: liveCategories,
+        gender: "men",
+        occasion,
+        budget: null,
+        withOuterwear: true,
+        limit: 200,
+      });
+      for (const look of looks) {
+        const outer = look.items.filter((i) => itemPart(i) === "outer");
+        expect(outer.length).toBe(1);
+        expect(isLayer(outer[0]!.product), outer[0]!.product.name).toBe(true);
+        if (lookPart(outer[0]!.product) === "top") seen.add(outer[0]!.product.name);
+        const under = look.items.find((i) => itemPart(i) === "top");
+        if (under && lookPart(outer[0]!.product) === "top")
+          expect(isLayer(under.product), under.product.name).toBe(false);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(0);
   });
 });

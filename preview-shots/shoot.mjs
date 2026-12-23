@@ -13,18 +13,16 @@ async function open(viewport) {
 const snap = async (section, page, name) => { await page.waitForTimeout(3500); await section.screenshot({ path: `preview-shots/${name}.png` }); };
 for (const [viewport, p] of [[{ width: 1280, height: 900 }, "desktop"], [{ width: 390, height: 844 }, "phone"]]) {
   const { page, section } = await open(viewport);
-  await snap(section, page, `${p}-a-casual`);
+  await snap(section, page, `${p}-a-osen-zima`);
+  await section.getByRole("button", { name: "Спорт", exact: true }).click();
+  await snap(section, page, `${p}-b-sport`);
+  await section.getByRole("button", { name: /Весна–лето/ }).click();
+  await snap(section, page, `${p}-c-vesna-leto`);
+  await section.getByRole("button", { name: "На каждый день" }).click().catch(() => {});
+  await snap(section, page, `${p}-d-vesna-leto-den`);
+  await section.getByRole("button", { name: /Осень–зима/ }).click();
   await section.getByRole("button", { name: "Работа" }).click();
-  await snap(section, page, `${p}-b-classic`);
-  await section.getByRole("button", { name: /С верхней одеждой/ }).click();
-  await snap(section, page, `${p}-c-no-outer`);
-  const remove = section.getByRole("button", { name: /^Убрать / });
-  if (await remove.count()) { await remove.last().click(); await snap(section, page, `${p}-d-no-accessory`); }
-  if (p === "desktop") {
-    await section.getByRole("button", { name: "Выбрать этот лук" }).click();
-    await page.waitForTimeout(3500);
-    await page.getByRole("region", { name: "Предпросмотр образа" }).screenshot({ path: `preview-shots/${p}-e-builder.png` });
-  }
+  await snap(section, page, `${p}-e-rabota`);
   await page.close();
 }
 await browser.close();

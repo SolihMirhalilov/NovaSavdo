@@ -1197,6 +1197,22 @@ const DICT: Record<string, [string, string]> = {
 "Осень–зима": [
 "Kuz–qish",
 "Autumn–winter"
+],
+"Новинка": [
+"Yangi",
+"New"
+],
+"Хит": [
+"Xit",
+"Bestseller"
+],
+"Premium": [
+"Premium",
+"Premium"
+],
+"Sale": [
+"Chegirma",
+"Sale"
 ]
 };
 

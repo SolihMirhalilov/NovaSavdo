@@ -7,6 +7,7 @@ import { slugify, uploadImage, uploadOutfitImage } from "@/components/admin/uplo
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
+import { BADGES, BADGE_KEY, CARD_BADGE_LIMIT, parseBadges, withBadges, type BadgeId } from "@/lib/badges";
 import { LOOK_GENDER_KEY, LOOK_SEASON_KEY, LOOK_STYLE_KEY, guessSeasonsFromName, guessStylesFromName, parseSeasons, parseStyles, type LookSeason, type LookStyle } from "@/lib/lookGenerator";
 import { refreshCatalog } from "@/lib/store";
 
@@ -111,6 +112,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   const [colorsText, setColorsText] = useState(row?.colors.join(", ") ?? "");
   const [lookStyles, setLookStyles] = useState<LookStyle[]>(parseStyles(specText(row?.specs ?? null, LOOK_STYLE_KEY)));
   const [lookGender, setLookGender] = useState(specText(row?.specs ?? null, LOOK_GENDER_KEY));
+  const [badges, setBadges] = useState<BadgeId[]>(parseBadges(specText(row?.specs ?? null, BADGE_KEY)));
   const [lookSeasons, setLookSeasons] = useState<LookSeason[]>(parseSeasons(specText(row?.specs ?? null, LOOK_SEASON_KEY)));
   const [nameForGuess, setNameForGuess] = useState([row?.name_ru, row?.name_uz, row?.name_en].filter(Boolean).join(" | "));
   const [busy, setBusy] = useState(false);
@@ -159,7 +161,7 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
         outfit_default_position: outfitPosition,
         outfit_default_scale: outfitScale,
         outfit_layer_priority: outfitLayer,
-        specs: lookSpecs(row?.specs ?? null, lookStyles, lookGender, lookSeasons),
+        specs: withBadges(lookSpecs(row?.specs ?? null, lookStyles, lookGender, lookSeasons), badges),
       };
       let id = row?.id;
       if (id) { const r = await supabase.from("products").update(payload).eq("id", id); if (r.error) throw r.error; }
@@ -255,6 +257,17 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
             </Select>
             <Field label="O'lcham (0.5–2)" type="number" min={0.5} max={2} step={0.1} value={outfitScale} onChange={(e) => setOutfitScale(Number(e.target.value))} />
             <Field label="Qatlam tartibi (layer)" type="number" step={1} value={outfitLayer} onChange={(e) => setOutfitLayer(Number(e.target.value))} />
+          </div>
+        </div>
+        <div className="space-y-2 rounded-xl border p-4 sm:col-span-2">
+          <div><h3 className="font-semibold">Belgilar</h3><p className="text-xs text-muted-foreground">Kartochkada eng ko'pi {CARD_BADGE_LIMIT} ta belgi chiqadi, shu tartibda. Sale eski narx bo'lsa, Yangi esa yangi tovarda o'zi qo'yiladi.</p></div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {BADGES.map((b) => (
+              <label key={b.id} className="flex items-start gap-2 rounded-lg bg-muted/40 p-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={badges.includes(b.id)} onChange={(e) => setBadges((x) => (e.target.checked ? [...x, b.id] : x.filter((v) => v !== b.id)))} />
+                <span><span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${b.className}`}>{b.adminLabel}</span><span className="mt-0.5 block text-xs text-muted-foreground">{b.adminHint}</span></span>
+              </label>
+            ))}
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={row?.is_active ?? true} />Saytda ko'rsatish</label>

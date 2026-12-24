@@ -1,0 +1,32 @@
+{
+  "premium": {
+    "slug": "erkaklar-toqilgan-kardigani-mxz6m0ad",
+    "sku": "ERK-272",
+    "name": "Erkaklar to'qilgan kardigani"
+  },
+  "sale": {
+    "slug": "ayollar-uchun-qisqa-palto-mxz52whl",
+    "sku": "AYL-268",
+    "name": "Ayollar uchun qisqa palto"
+  },
+  "new": {
+    "slug": "erkaklar-zamokli-longslivi-mxuvt6al78",
+    "sku": "ERK-249",
+    "name": "Erkaklar zamokli longslivi"
+  },
+  "premium-new": {
+    "slug": "erkaklar-yozgi-muzdek-trikotaj-polo-koylagi-mxuvt4zr77",
+    "sku": "ERK-247",
+    "name": "Erkaklar yozgi muzdek trikotaj polo ko'ylagi"
+  },
+  "all": {
+    "slug": "erkaklar-uchun-qalinlashtirilgan-kapyushonli-hudi-mxuvt36c76",
+    "sku": "ERK-245",
+    "name": "Erkaklar uchun qalinlashtirilgan kapyushonli hudi"
+  },
+  "hit": {
+    "slug": "erkaklar-qora-qishki-nimchasi-va-hudi-mxuvt1nd75",
+    "sku": "ERK-244",
+    "name": "Erkaklar qora qishki nimchasi va hudi"
+  }
+}

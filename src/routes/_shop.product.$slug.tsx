@@ -3,7 +3,9 @@ import { Heart, Minus, Plus, ShieldCheck, Truck, WandSparkles } from "lucide-rea
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
-import { discountPercent, formatUZS } from "@/lib/format";
+import { ProductBadges } from "@/components/shop/ProductBadges";
+import { isBadgeSpecKey } from "@/lib/badges";
+import { formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { isLookSpecKey } from "@/lib/lookGenerator";
 import { seedProducts } from "@/lib/seed";
@@ -43,9 +45,8 @@ function ProductView({ slug }: { slug: string }) {
   const [size, setSize] = useState<string | undefined>(p?.variants.sizes[0]);
   const [color, setColor] = useState<string | undefined>(p?.variants.colors[0]);
   if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
-  const specRows = Object.entries(p.specs ?? {}).filter(([k, v]) => !isLookSpecKey(k) && v !== null && v !== undefined && String(v).trim() !== "");
+  const specRows = Object.entries(p.specs ?? {}).filter(([k, v]) => !isLookSpecKey(k) && !isBadgeSpecKey(k) && v !== null && v !== undefined && String(v).trim() !== "");
   const cat = categories.find((c) => c.id === p.categoryId);
-  const d = discountPercent(p.price, p.oldPrice);
   // Never point the main photo at a missing index (e.g. after the photo list changes).
   const activeImg = img < p.images.length ? img : 0;
   const mainSrc = p.images[activeImg];
@@ -62,7 +63,7 @@ function ProductView({ slug }: { slug: string }) {
           <div className="relative aspect-square w-full flex-1 overflow-hidden rounded-3xl bg-muted">
             {mainSrc && <img src={mainSrc} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
             {mainSrc && <img key={mainSrc} src={mainSrc} alt={p.name} decoding="async" className="relative h-full w-full object-contain" />}
-            {d > 0 && <span className="absolute left-4 top-4 rounded-lg bg-sale px-3 py-1 font-bold text-sale-foreground">−{d}%</span>}
+            <ProductBadges product={p} size="lg" className="absolute left-4 top-4" />
           </div>
         </div>
         <div className="space-y-5">

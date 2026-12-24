@@ -2,24 +2,24 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
-import { discountPercent, formatUZS } from "@/lib/format";
+import { formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cartService, favoritesService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
+import { ProductBadges } from "./ProductBadges";
 
 export function ProductCard({ product: p }: { product: Product }) {
   const t = useT();
   const fav = useStore((s) => s.favorites.includes(p.id));
-  const d = discountPercent(p.price, p.oldPrice);
   const out = p.stock <= 0;
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl bg-card transition hover:shadow-lg">
       <Link to="/product/$slug" params={{ slug: p.slug }} className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-muted">
         <img src={p.images[0]} alt={p.name} loading="lazy" className={cn("h-full w-full object-cover transition duration-300 group-hover:scale-105", out && "opacity-50")} />
-        {d > 0 && <span className="absolute bottom-2 left-2 rounded-md bg-sale px-2 py-0.5 text-xs font-bold text-sale-foreground">−{d}%</span>}
+        <ProductBadges product={p} className="absolute left-2 top-2" />
         {out && <span className="absolute inset-x-2 bottom-2 rounded-md bg-background/90 py-1 text-center text-xs font-semibold">{t("outOfStock")}</span>}
       </Link>
       <button onClick={() => favoritesService.toggle(p.id)} aria-label={fav ? tr("Убрать из избранного") : tr("В избранное")} className="absolute right-2 top-2 rounded-full bg-background/80 p-2 backdrop-blur">

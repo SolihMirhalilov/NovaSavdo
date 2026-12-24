@@ -17,9 +17,12 @@ export interface OutfitCanvasItem {
 export function OutfitCanvas({
   items,
   className,
+  animateIn = false,
 }: {
   items: OutfitCanvasItem[];
   className?: string;
+  /** Each piece fades and pops in when it is added (the About page's look demo). */
+  animateIn?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [canvasAspect, setCanvasAspect] = useState(0.9);
@@ -92,7 +95,7 @@ export function OutfitCanvas({
                 }));
               }
             }}
-            className={`absolute object-contain transition-all duration-200 ${png ? "drop-shadow-md" : "mix-blend-multiply"}`}
+            className={`absolute object-contain transition-all duration-200 ${png ? "drop-shadow-md" : "mix-blend-multiply"} ${animateIn ? "motion-safe:animate-nuqta-pop" : ""}`}
             style={{
               left: `${box.left}%`,
               top: `${box.top}%`,

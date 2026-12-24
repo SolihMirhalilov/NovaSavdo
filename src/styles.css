@@ -175,3 +175,18 @@
 @utility bg-stars { background-image: url("/brand/star-pattern.svg"); background-size: 72px 72px; }
 @utility bg-gradient-warm { background-image: var(--gradient-warm); }
 @utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* About page motion. Used with motion-safe: so people who ask for less motion get a still page. */
+@keyframes nuqta-drift { from { background-position: 0 0; } to { background-position: 72px 72px; } }
+@keyframes nuqta-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+@keyframes nuqta-spin { to { transform: rotate(360deg); } }
+@keyframes nuqta-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes nuqta-glow { 0%, 100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.12); } }
+@keyframes nuqta-pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+@utility animate-nuqta-drift { animation: nuqta-drift 7s linear infinite; }
+@utility animate-nuqta-float { animation: nuqta-float 6s ease-in-out infinite; }
+@utility animate-nuqta-spin { animation: nuqta-spin 40s linear infinite; }
+@utility animate-nuqta-spin-reverse { animation: nuqta-spin 60s linear infinite reverse; }
+@utility animate-nuqta-shine { animation: nuqta-shine 5s linear infinite; }
+@utility animate-nuqta-glow { animation: nuqta-glow 7s ease-in-out infinite; }
+@utility animate-nuqta-pop { animation: nuqta-pop 0.5s ease-out both; }

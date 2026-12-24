@@ -9,7 +9,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t bg-muted pb-20 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3">
-        <div className="space-y-3"><Logo /><p className="text-sm text-muted-foreground">{tr("Everything you need. Оформите заказ — мы позвоним для подтверждения. Оплата при получении.")}</p></div>
+        <div className="space-y-3"><Logo /><p className="text-sm text-muted-foreground">{tr("Everything you need. Оформите заказ — мы позвоним для подтверждения. Оплата при получении.")}</p><Link to="/about" className="inline-block text-sm font-semibold text-primary hover:underline">{tr("О Nuqta")}</Link></div>
         <div><h3 className="mb-3 font-bold">{tr("Категории")}</h3><ul className="space-y-1.5 text-sm text-muted-foreground">{roots.map((c) => <li key={c.id}><Link to="/category/$slug" params={{ slug: c.slug }} className="hover:text-primary">{c.name}</Link></li>)}</ul></div>
         <div><h3 className="mb-3 font-bold">{tr("Контакты")}</h3><ul className="space-y-1.5 text-sm text-muted-foreground"><li>{s.phone}</li><li>{s.address}</li><li>{s.workingHours}</li></ul></div>
       </div>

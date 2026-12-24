@@ -286,6 +286,10 @@ const DICT: Record<string, [string, string]> = {
 "Katalogga",
 "To catalog"
 ],
+"Подобрать стиль": [
+"Uslubingizni tanlang",
+"Find your style"
+],
 "Ваш заказ": [
 "Buyurtmangiz",
 "Your order"

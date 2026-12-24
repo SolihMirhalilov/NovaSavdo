@@ -132,7 +132,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
               <h1 className="font-script text-5xl font-bold leading-none sm:text-7xl">{w.title}</h1>
               {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
               <OutfitPromo />
-              <a href={w.link ?? "/catalog"} className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("В каталог")} <ArrowRight className="h-4 w-4" /></a>
+              <Link to="/create-your-look" className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("Подобрать стиль")} <ArrowRight className="h-4 w-4" /></Link>
             </div>
             <div className="hidden grid-cols-2 gap-3 md:grid">
               {products.filter((p) => p.isFeatured).slice(0, 4).map((p) => <img key={p.id} src={p.images[0]} alt={p.name} className="aspect-square rounded-2xl object-cover shadow-lg" />)}

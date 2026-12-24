@@ -42,10 +42,6 @@ const DICT: Record<string, [string, string]> = {
 "Pastga suring",
 "Scroll down"
 ],
-"На сайт": [
-"Saytga",
-"To the site"
-],
 "Не каталог вещей, а": [
 "Shunchaki narsalar katalogi emas, balki",
 "Not a catalogue of items, but"

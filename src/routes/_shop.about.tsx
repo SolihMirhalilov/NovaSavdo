@@ -169,7 +169,7 @@ function About() {
   const lookReady = products.filter((p) => p.outfit?.enabled && hasOutfitPng(p)).length;
 
   return (
-    <div className="space-y-16 pb-6 sm:space-y-24">
+    <div className="space-y-16 overflow-x-clip pb-6 sm:space-y-24">
       <Hero />
 
       {products.length > 0 && (
@@ -258,7 +258,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="relative order-1 mx-auto grid h-56 w-56 place-items-center sm:h-80 sm:w-80 lg:order-2">
+        <div className="relative order-1 mx-auto grid h-40 w-40 place-items-center sm:h-80 sm:w-80 lg:order-2">
           <svg
             aria-hidden
             viewBox="0 0 200 200"
@@ -278,7 +278,7 @@ function Hero() {
           <svg
             aria-hidden
             viewBox="0 0 200 200"
-            className="absolute inset-6 h-[calc(100%-3rem)] w-[calc(100%-3rem)] text-navy-foreground motion-safe:animate-nuqta-spin-reverse"
+            className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] sm:inset-6 sm:h-[calc(100%-3rem)] sm:w-[calc(100%-3rem)] text-navy-foreground motion-safe:animate-nuqta-spin-reverse"
           >
             <circle
               cx="100"
@@ -293,14 +293,14 @@ function Hero() {
           </svg>
           <div
             aria-hidden
-            className="absolute inset-12 rounded-full bg-accent/25 blur-2xl motion-safe:animate-nuqta-glow"
+            className="absolute inset-8 rounded-full bg-accent/25 sm:inset-12 blur-2xl motion-safe:animate-nuqta-glow"
           />
           <img
             src={MARK}
             alt="Nuqta"
             width={256}
             height={256}
-            className="relative h-28 w-28 drop-shadow-[0_10px_30px_rgba(227,176,75,0.45)] motion-safe:animate-nuqta-float sm:h-40 sm:w-40"
+            className="relative h-20 w-20 drop-shadow-[0_10px_30px_rgba(227,176,75,0.45)] motion-safe:animate-nuqta-float sm:h-40 sm:w-40"
           />
         </div>
       </div>
@@ -422,7 +422,7 @@ function LookDemo({ max }: { max: number }) {
   return (
     <section id="look-demo" className="scroll-mt-24">
       <div ref={ref} className="grid items-center gap-8 lg:grid-cols-2">
-        <Reveal className="space-y-5">
+        <Reveal className="min-w-0 space-y-5">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">
             {tr("Главная фишка")}
           </p>
@@ -482,7 +482,7 @@ function LookDemo({ max }: { max: number }) {
           </Link>
         </Reveal>
 
-        <Reveal delay={150}>
+        <Reveal delay={150} className="min-w-0">
           <div className="relative overflow-hidden rounded-[2rem] border bg-card p-4 shadow-xl">
             <div aria-hidden className="absolute inset-0 bg-stars opacity-[0.07] dark:opacity-20" />
             <div className="relative h-[360px] sm:h-[440px]">
@@ -604,7 +604,7 @@ function Sellers() {
   return (
     <section id="sellers" className="scroll-mt-24">
       <div className="grid items-center gap-10 lg:grid-cols-2">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Reveal className="space-y-3">
             <p className="text-sm font-bold uppercase tracking-widest text-primary">
               {tr("Продавцам")}
@@ -632,7 +632,7 @@ function Sellers() {
             ))}
           </ol>
         </div>
-        <Reveal delay={150}>
+        <Reveal delay={150} className="min-w-0">
           <ChatDemo />
         </Reveal>
       </div>
@@ -691,7 +691,17 @@ function ChatDemo() {
           </div>
           <div className="flex h-[420px] flex-col justify-end gap-2 p-3 text-[13px]">
             {step >= 1 && photos.length > 0 && (
-              <div className={cn(bubbleMe, "grid w-48 grid-cols-3 gap-1 p-1")}>
+              <div
+                className={cn(
+                  bubbleMe,
+                  "grid gap-1 p-1",
+                  photos.length >= 3
+                    ? "w-48 grid-cols-3"
+                    : photos.length === 2
+                      ? "w-32 grid-cols-2"
+                      : "w-20 grid-cols-1",
+                )}
+              >
                 {photos.map((src, i) => (
                   <img
                     key={i}
@@ -736,7 +746,7 @@ function ChatDemo() {
                       : "bg-white/80 text-[#13194A] dark:bg-[#182533] dark:text-white",
                   )}
                 >
-                  ✅ {tr("На сайт")}
+                  {/* The bot's own button reads this way in every language. */}✅ На сайт
                 </span>
               </div>
             )}

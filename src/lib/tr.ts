@@ -10,9 +10,9 @@ const DICT: Record<string, [string, string]> = {
 "O'z obrazingizni yig'ing va chegirma oling",
 "Build your look and get a discount"
 ],
-"Чем полнее образ, тем больше скидка": [
-"Obraz qanchalik to'liq bo'lsa, chegirma shuncha katta",
-"The fuller the look, the bigger the discount"
+"Скидка для образов с курткой или пальто": [
+"Kurtka yoki paltoli obrazlarga chegirma",
+"Discount on looks with a jacket or coat"
 ],
 "Собрать образ": [
 "Obraz yig'ish",

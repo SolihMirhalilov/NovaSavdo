@@ -17,10 +17,9 @@ jobs:
           (bunx vite dev --port 5173 --host 127.0.0.1 > dev.log 2>&1 &)
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:5173/ > /dev/null && break; sleep 2; done
           node preview-shots/shoot.mjs || (tail -50 dev.log; exit 1)
-          for f in preview-shots/*.webm; do ffmpeg -loglevel error -y -i "$f" -c:v libx264 -pix_fmt yuv420p -crf 30 -movflags +faststart "${f%.webm}.mp4"; done
           ls -la preview-shots
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -f preview-shots/*.png preview-shots/*.mp4
+          git add -f preview-shots/*.png preview-shots/*.webm
           git commit -m "about preview shots [skip ci]" && git push

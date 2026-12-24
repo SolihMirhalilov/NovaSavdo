@@ -26,7 +26,9 @@ function decorate(rows) {
     if (p.badge) specs.badge = p.badge;
     r.specs = specs;
     if (p.old) r.old_price = Math.round((Number(r.price) * p.old) / 1000) * 1000;
-    if (p.fresh) r.created_at = iso(now - p.fresh * 3600_000);
+    // "New" by itself starts for products added from Dec 25 (Tashkent), so date the demo ones just after it.
+    if (p.fresh) r.created_at = iso(Date.parse("2026-12-25T00:00:00+05:00") + p.fresh * 60_000);
+    if (p.badge?.startsWith("premium") && !p.old) r.old_price = null;
     demo[p.name] = { slug: r.slug, sku: r.sku, name: r.name_ru };
   });
   return rows;

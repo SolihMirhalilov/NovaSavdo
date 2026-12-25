@@ -6,17 +6,13 @@ const DICT: Record<string, [string, string]> = {
 "Buyurtma asosida",
 "Made to order"
 ],
-"Под заказ из Китая": [
-"Xitoydan buyurtma asosida",
-"Made to order from China"
-],
 "Только доступные к заказу": [
 "Faqat buyurtma qilsa bo'ladiganlar",
 "Available to order only"
 ],
-"Почему дешевле: мы работаем напрямую с поставщиками в Китае, без перекупщиков и посредников, и везём вещи под заказ, без склада.": [
-"Nega arzon: biz Xitoydagi yetkazib beruvchilar bilan to'g'ridan-to'g'ri ishlaymiz, qayta sotuvchilar va vositachilarsiz, mahsulotlarni omborsiz, buyurtma asosida olib kelamiz.",
-"Why it costs less: we work directly with suppliers in China, with no resellers or middlemen, and bring items to order, with no warehouse."
+"Почему дешевле: мы берём товар из первых рук, а не через третьи и четвёртые руки, без перекупщиков и посредников, и везём его под заказ, без склада.": [
+"Nega arzon: mahsulotni birinchi qo'ldan olamiz, uchinchi-to'rtinchi qo'l orqali emas, qayta sotuvchilar va vositachilarsiz, omborsiz, buyurtma asosida olib kelamiz.",
+"Why it costs less: we buy first-hand, not through third or fourth hands, with no resellers or middlemen, and bring items to order, with no warehouse."
 ],
 "Мы в соцсетях": [
 "Ijtimoiy tarmoqlarda",

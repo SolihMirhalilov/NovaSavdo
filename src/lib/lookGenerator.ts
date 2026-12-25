@@ -213,8 +213,17 @@ const PAIR_EXCEPTIONS: Record<string, number> = {
 };
 
 /** How well two colour families go together: 2 good, 1 acceptable, 0 clash. */
+const pairCache = new Map<string, number>();
+
 export function colorPairScore(a: ColorFamily, b: ColorFamily): number {
   if (a === b) return 2;
+  const cacheKey = a + "|" + b;
+  let cached = pairCache.get(cacheKey);
+  if (cached === undefined) pairCache.set(cacheKey, (cached = rawPairScore(a, b)));
+  return cached;
+}
+
+function rawPairScore(a: ColorFamily, b: ColorFamily): number {
   const key = [a, b].sort().join("|");
   if (key in PAIR_EXCEPTIONS) return PAIR_EXCEPTIONS[key]!;
   if (NEUTRAL.includes(a) && NEUTRAL.includes(b)) return 2;
@@ -253,9 +262,13 @@ const STYLE_RULES: [RegExp, LookStyle[]][] = [
   [/kepka|beysbolka|кепк|ryukzak|рюкзак|sling/, ["casual", "sport"]],
   [/shapka|шапк|sharf|шарф/, ["casual", "classic", "sport"]],
   [/martin/, ["casual"]],
+  [/tufli|туфл|portfel|портфел|briefcase|biznes|бизнес|klatch|клатч/, ["classic"]],
+  // A coat suits the office and also an everyday look (over a sweater with boots).
+  [/palto|пальто|\bcoat/, ["classic", "casual"]],
+  // Classic trousers also make a neat everyday look with a sweater and boots.
   [
-    /tufli|туфл|palto|пальто|coat|portfel|портфел|briefcase|biznes|бизнес|klatch|клатч/,
-    ["classic"],
+    /(klassik|classic|классич)[^,;]*(shim|брюк|trouser|pants)|(shim|брюк|trouser|pants)[^,;]*(klassik|classic|классич)|(klassik|classic|классич)[^,;]*(botink|ботин|boot)|(botink|ботин|boot)[^,;]*(klassik|classic|классич)/,
+    ["classic", "casual"],
   ],
   [/klassik|classic|классич/, ["classic"]],
   [
@@ -498,6 +511,8 @@ export interface LookRequest {
   limit?: number;
   /** Add a look for every fitting product the first looks left out (default true). */
   coverAll?: boolean;
+  /** Styles to build in place of the occasion's own (used when picked items need another style). */
+  styles?: LookStyle[];
 }
 
 export interface LookResult {
@@ -519,6 +534,10 @@ interface Variant {
   styles: LookStyle[];
   anchored: boolean;
   part: LookPart;
+  /** Read once from the name, since looks are scored many thousands of times. */
+  formal: boolean;
+  sporty: boolean;
+  sportLeaning: boolean;
 }
 
 interface Partial {
@@ -542,7 +561,14 @@ function makeVariant(
   anchored: boolean,
   part: LookPart = lookPart(product),
 ): Variant {
+  const text = normalize(product.allNames || product.name);
+  const sporty = SPORT_WEAR.test(text) || styles[0] === "sport";
+  const sportLeaning = SPORT_LEANING.test(text);
   return {
+    // "Klassik" in a sneaker's name ("classic sneakers") doesn't make it formal.
+    formal: FORMAL.test(text) && !sporty && !sportLeaning,
+    sporty,
+    sportLeaning,
     id,
     product,
     color,
@@ -555,6 +581,12 @@ function makeVariant(
 }
 
 const FORMAL = /palto|пальто|coat|tufli|туфл|klassik|classic|классич|charm|junli|wool/;
+/** Made for sport: kept out of the front of everyday and date looks where there is a choice. */
+const SPORT_WEAR =
+  /sport|спорт|jogger|джоггер|trening|training|futbol|football|xudi|hudi|худи|hoodie|svitshot|свитшот|sweatshirt|\bflis|флис/;
+/** Fine for every day, but a look made only of these reads as sport. */
+const SPORT_LEANING =
+  /krossov|кроссов|keda|\bкед|sneaker|ryukzak|рюкзак|backpack|kepka|beysbolka|кепк/;
 
 function pairScore(a: Variant, b: Variant): number {
   if (!a.families.length || !b.families.length) return 1; // unknown colour: neither good nor bad
@@ -584,10 +616,22 @@ function scoreLook(variants: Variant[], style: LookStyle, occasion: LookOccasion
     0.1 * share((v) => v.families.length > 0) +
     (0.3 * variants.reduce((sum, v) => sum + v.png, 0)) / n +
     0.3 * share((v) => v.styles[0] === style);
-  if (occasion === "toy") score += 0.5 * share((v) => FORMAL.test(normalize(v.product.name)));
+  if (occasion === "sport") score += 0.4 * share((v) => v.sporty);
+  else {
+    score -= 0.6 * share((v) => v.sporty);
+    score -= 0.25 * share((v) => v.sportLeaning);
+  }
+  // Classic trousers or a coat never go with a hoodie, joggers, sneakers or a backpack:
+  // that reads as two styles at once.
+  if (variants.some((v) => v.formal) && variants.some((v) => v.sportLeaning || v.sporty))
+    return null;
+  if (occasion === "toy") score += 0.5 * share((v) => v.formal);
   if (occasion === "date") score += 0.3 * share((v) => v.styles.includes("classic"));
   return Math.round(score * 1000) / 1000;
 }
+
+/** How many base looks (with shoes) go on to get outerwear and an accessory. */
+const MAX_PARTIALS = 90;
 
 const lookKey = (variants: Variant[]) =>
   variants
@@ -601,7 +645,9 @@ function topBy<T>(
   score: (item: T) => number,
   tieBreak: (item: T) => number = () => 0,
 ): T[] {
-  return [...items].sort((a, b) => score(b) - score(a) || tieBreak(a) - tieBreak(b)).slice(0, count);
+  return [...items]
+    .sort((a, b) => score(b) - score(a) || tieBreak(a) - tieBreak(b))
+    .slice(0, count);
 }
 
 function build(
@@ -621,7 +667,8 @@ function build(
 
   // Style of the look: the occasion's styles, preferring those every anchored item also fits.
   // What the shopper picked stays in the look; the rest always follows the occasion's style.
-  const occasionStyles = LOOK_OCCASIONS.find((o) => o.value === occasion)?.styles ?? ["casual"];
+  const occasionStyles = request.styles ??
+    LOOK_OCCASIONS.find((o) => o.value === occasion)?.styles ?? ["casual"];
   const shared = occasionStyles.filter((s) =>
     anchorProducts.every(({ product }) => fitsStyle(product, s)),
   );
@@ -681,7 +728,7 @@ function build(
   // How often a product was kept so far: among equally good options the less used one wins,
   // so every product gets its turn instead of the first in the list every time.
   const uses = new Map<string, number>();
-  const use = (vs: Variant[]) => {
+  const markUsed = (vs: Variant[]) => {
     for (const v of vs) uses.set(v.product.id, (uses.get(v.product.id) ?? 0) + 1);
   };
   const lastUses = (p: Partial) => uses.get(p.variants[p.variants.length - 1]!.product.id) ?? 0;
@@ -745,8 +792,26 @@ function build(
         if (score !== null) options.push({ variants: vs, total, score });
       }
       const kept = topBy(options, 3, (p) => p.score, lastUses);
-      for (const k of kept) use([k.variants[k.variants.length - 1]!]);
+      for (const k of kept) markUsed([k.variants[k.variants.length - 1]!]);
       partials.push(...kept);
+    }
+
+    // Only the best bases go on (scoring every coat over every base is the slow part); each top,
+    // trousers and pair of shoes keeps at least its own best base, so nothing drops out here.
+    if (partials.length > MAX_PARTIALS) {
+      const keep = new Set<Partial>();
+      const bestOf = new Map<string, Partial>();
+      for (const p of partials)
+        for (const v of p.variants) {
+          const b = bestOf.get(v.product.id);
+          if (!b || b.score < p.score) bestOf.set(v.product.id, p);
+        }
+      for (const p of bestOf.values()) keep.add(p);
+      for (const p of topBy(partials, MAX_PARTIALS, (x) => x.score)) {
+        if (keep.size >= MAX_PARTIALS) break;
+        keep.add(p);
+      }
+      partials = [...keep];
     }
 
     // Outerwear: the two best for each.
@@ -779,7 +844,7 @@ function build(
           ),
           ...topBy(options.filter(soft), 2, (p) => p.score, firstUses),
         ];
-        for (const k of kept) use([k.variants[0]!]);
+        for (const k of kept) markUsed([k.variants[0]!]);
         next.push(...kept);
       }
       partials = next;
@@ -803,14 +868,16 @@ function build(
           const score = scoreLook(vs, style, occasion);
           if (score === null || score < partial.score - 0.05) continue;
           const u = uses.get(extra.product.id) ?? 0;
-          const bestU = best ? (uses.get(best.variants[best.variants.length - 1]!.product.id) ?? 0) : 0;
+          const bestU = best
+            ? (uses.get(best.variants[best.variants.length - 1]!.product.id) ?? 0)
+            : 0;
           // Equally good extras (within a hair) take turns, the less used first.
           if (!best || score > best.score + 0.02 || (score > best.score - 0.02 && u < bestU))
             best = { variants: vs, total, score };
         }
         if (best) {
           result = best;
-          use([best.variants[best.variants.length - 1]!]);
+          markUsed([best.variants[best.variants.length - 1]!]);
         }
       }
       const key = lookKey(result.variants);
@@ -830,8 +897,16 @@ function build(
   return { looks: [...looks.values()], missing: looks.size ? [] : [...missing] };
 }
 
-/** Picks varied looks: a product already shown in an earlier look pulls the next look down. */
-function diverse(looks: GeneratedLook[], limit: number): GeneratedLook[] {
+/**
+ * Picks varied looks: a product already shown in an earlier look pulls the next look down, so the
+ * first looks a shopper sees bring as many different products as they can.
+ */
+function diverse(
+  looks: GeneratedLook[],
+  limit: number,
+  reusePenalty = 0.45,
+  newBonus = 0,
+): GeneratedLook[] {
   const remaining = [...looks].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
   const used = new Map<string, number>();
   const picked: GeneratedLook[] = [];
@@ -841,8 +916,9 @@ function diverse(looks: GeneratedLook[], limit: number): GeneratedLook[] {
     for (let i = 0; i < remaining.length; i++) {
       const look = remaining[i]!;
       const penalty =
-        look.items.reduce((sum, item) => sum + (used.get(item.product.id) ?? 0), 0) * 0.45;
-      const value = look.score - penalty;
+        look.items.reduce((sum, item) => sum + (used.get(item.product.id) ?? 0), 0) * reusePenalty;
+      const fresh = look.items.filter((item) => !used.has(item.product.id)).length;
+      const value = look.score - penalty + (picked.length ? fresh * newBonus : 0);
       if (value > bestValue) {
         bestValue = value;
         bestIndex = i;
@@ -858,6 +934,20 @@ function diverse(looks: GeneratedLook[], limit: number): GeneratedLook[] {
 export function generateLooks(request: LookRequest): LookResult {
   const limit = request.limit ?? 24;
   let { looks, missing } = build(request, request.budget, request.withOuterwear);
+  // Picked items that make no look in the occasion's style (classic trousers on «Каждый день»
+  // with only sneakers to go with them) get looks in their own style instead of none.
+  if (!looks.length && request.anchors?.length) {
+    const own = [
+      ...new Set(
+        request.anchors.flatMap((a) => {
+          const p = request.products.find((x) => x.id === a.productId);
+          return p ? productStyles(p) : [];
+        }),
+      ),
+    ];
+    const retry = build({ ...request, styles: own }, request.budget, request.withOuterwear);
+    if (retry.looks.length) ({ looks, missing } = retry);
+  }
   let droppedOuterwear = false;
   if (!looks.length && request.withOuterwear) {
     const without = build(request, request.budget, false);
@@ -884,8 +974,23 @@ export function generateLooks(request: LookRequest): LookResult {
     const extra: GeneratedLook[] = [];
     for (const product of coverable(request, withOuter)) {
       if (inLooks.has(product.id)) continue;
+      // Most products already stand in some look the first pass built; take the best of those
+      // and build a new one only when there is none (building is the slow part).
+      const built = looks.filter((l) => l.items.some((i) => i.product.id === product.id));
+      if (built.length) {
+        const best = diverse(built, 1)[0]!;
+        extra.push(best);
+        for (const item of best.items) inLooks.add(item.product.id);
+        continue;
+      }
+      // Around it go the products of the looks already picked: quick to build, and the new
+      // look matches the others.
       const around = build(
-        { ...request, anchors: [{ productId: product.id }] },
+        {
+          ...request,
+          products: request.products.filter((p) => p.id === product.id || inLooks.has(p.id)),
+          anchors: [{ productId: product.id }],
+        },
         request.budget,
         withOuter,
       ).looks;
@@ -894,7 +999,9 @@ export function generateLooks(request: LookRequest): LookResult {
       extra.push(best);
       for (const item of best.items) inLooks.add(item.product.id);
     }
-    picked = [...picked, ...extra];
+    // Mix the looks built around left-out products in with the rest, so new products show up
+    // in the first looks and in «Другой лук», not only at the end of the list.
+    if (extra.length) picked = diverse([...picked, ...extra], picked.length + extra.length, 0.1, 1);
   }
   return { looks: picked, droppedOuterwear, missing, cheapest };
 }

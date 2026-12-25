@@ -238,11 +238,15 @@ export function LookSuggestions({
               </span>
               {count > 1 && (
                 <button
-                  onClick={() => showLook(mainIndex + 1)}
+                  // Next page: skip the looks already shown under «Другие варианты».
+                  onClick={() => showLook(mainIndex + 1 + others.length)}
                   className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold shadow-sm hover:bg-background"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   {tr("Другой лук")}
+                  <span className="font-normal text-muted-foreground">
+                    {(mainIndex % count) + 1}/{count}
+                  </span>
                 </button>
               )}
             </div>

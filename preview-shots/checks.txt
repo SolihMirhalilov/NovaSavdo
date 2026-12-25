@@ -1,0 +1,91 @@
+== vitest
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/runner/work/NovaSavdo/NovaSavdo[39m
+
+ [32m✓[39m src/test/sizes.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/outfit.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/test/badges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/homeSections.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/outfitPngImport.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/adminAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 198[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m42 tests[22m[2m)[22m[33m 4830[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1448[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 1162[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1006[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 449[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 511[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m112 passed[39m[22m[90m (112)[39m
+[2m   Start at [22m 20:49:05
+[2m   Duration [22m 6.19s[2m (transform 1.02s, setup 1.12s, import 2.46s, tests 5.10s, environment 3.93s)[22m
+
+exit 0
+== tsc
+src/lib/zip.ts(14,10): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(14,18): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,11): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,19): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,37): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,56): error TS2532: Object is possibly 'undefined'.
+== eslint (changed files)
+  67:29  error  Replace `"w-full·rounded-lg·border·bg-background·px-2·py-1.5·text-sm·font-semibold·outline-none·focus:border-primary",·!value[kind]·&&·"text-muted-foreground"` with `⏎················"w-full·rounded-lg·border·bg-background·px-2·py-1.5·text-sm·font-semibold·outline-none·focus:border-primary",⏎················!value[kind]·&&·"text-muted-foreground",⏎··············`                                                       prettier/prettier
+  70:52  error  Replace `<option·key={size}·value={size}>{size}</option>` with `(⏎················<option·key={size}·value={size}>⏎··················{size}⏎················</option>⏎··············)`                                                                                                                                                                                                                                              prettier/prettier
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/sizes.ts
+   29:30  error  Replace `"92",·"98",·"104",·"110",·"116",·"122",·"128",·"134",·"140",·"146",·"152",·"158"` with `⏎··"92",⏎··"98",⏎··"104",⏎··"110",⏎··"116",⏎··"122",⏎··"128",⏎··"134",⏎··"140",⏎··"146",⏎··"152",⏎··"158",⏎`                                                                                          prettier/prettier
+   30:44  error  Insert `⏎·`                                                                                                                                                                                                                                                                                            prettier/prettier
+   38:61  error  Replace `·top:·LETTER_SIZES,·bottom:·LETTER_SIZES,·shoes:·range(35,·46)·` with `⏎··top:·LETTER_SIZES,⏎··bottom:·LETTER_SIZES,⏎··shoes:·range(35,·46),⏎`                                                                                                                                                prettier/prettier
+   45:64  error  Insert `⏎···`                                                                                                                                                                                                                                                                                          prettier/prettier
+   69:26  error  Replace `·?·{·kind:·"top",·sizes:·own,·fromShop:·true,·byHeight:·false,·gender:·"unisex",·generic:·true·}` with `⏎······?·{⏎··········kind:·"top",⏎··········sizes:·own,⏎··········fromShop:·true,⏎··········byHeight:·false,⏎··········gender:·"unisex",⏎··········generic:·true,⏎········}⏎·····`    prettier/prettier
+   73:24  error  Insert `⏎···`                                                                                                                                                                                                                                                                                          prettier/prettier
+   74:25  error  Insert `⏎···`                                                                                                                                                                                                                                                                                          prettier/prettier
+   79:26  error  Replace `options:·SizeOptions·|·null,·mine:·MySizes·|·undefined` with `⏎··options:·SizeOptions·|·null,⏎··mine:·MySizes·|·undefined,⏎`                                                                                                                                                                  prettier/prettier
+   88:29  error  Replace `options:·SizeOptions·|·null,·chosen:·string·|·undefined,·mine:·MySizes·|·undefined` with `⏎··options:·SizeOptions·|·null,⏎··chosen:·string·|·undefined,⏎··mine:·MySizes·|·undefined,⏎`                                                                                                        prettier/prettier
+  101:18  error  Replace `options·&&·!options.generic·&&·!options.byHeight·&&·options.gender·!==·"kids"·&&·MY_SIZE_CHOICES[options.kind].includes(size)` with `⏎····options·&&⏎····!options.generic·&&⏎····!options.byHeight·&&⏎····options.gender·!==·"kids"·&&⏎····MY_SIZE_CHOICES[options.kind].includes(size),⏎··`  prettier/prettier
+  105:27  error  Replace `options:·SizeOptions·|·null,·size:·string·|·undefined` with `⏎··options:·SizeOptions·|·null,⏎··size:·string·|·undefined,⏎`                                                                                                                                                                    prettier/prettier
+  111:81  error  Replace `lines:·T[],·categories:·Category[]` with `⏎··lines:·T[],⏎··categories:·Category[],⏎`                                                                                                                                                                                                          prettier/prettier
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/sizes.test.ts
+    4:9    error  Replace `·KIDS_HEIGHTS,·LETTER_SIZES,·SHOE_SIZES,·linesWithoutSize,·pickSize,·rememberable,·resolveSize,·sizeKind,·sizeOptions·` with `⏎··KIDS_HEIGHTS,⏎··LETTER_SIZES,⏎··SHOE_SIZES,⏎··linesWithoutSize,⏎··pickSize,⏎··rememberable,⏎··resolveSize,⏎··sizeKind,⏎··sizeOptions,⏎`                                                                                                   prettier/prettier
+    9:4    error  Replace `·id:·"men-shoes",·slug:·"men-shoes",·name:·"Men·shoes",·parentId:·"men",·icon:·"",·sortOrder:·2,·isActive:·true` with `⏎····id:·"men-shoes",⏎····slug:·"men-shoes",⏎····name:·"Men·shoes",⏎····parentId:·"men",⏎····icon:·"",⏎····sortOrder:·2,⏎····isActive:·true,⏎·`                                                                                                     prettier/prettier
+   10:4    error  Replace `·id:·"women",·slug:·"women",·name:·"Women",·parentId:·null,·icon:·"",·sortOrder:·3,·isActive:·true` with `⏎····id:·"women",⏎····slug:·"women",⏎····name:·"Women",⏎····parentId:·null,⏎····icon:·"",⏎····sortOrder:·3,⏎····isActive:·true,⏎·`                                                                                                                               prettier/prettier
+   11:4    error  Replace `·id:·"kids",·slug:·"kids",·name:·"Kids",·parentId:·null,·icon:·"",·sortOrder:·4,·isActive:·true` with `⏎····id:·"kids",⏎····slug:·"kids",⏎····name:·"Kids",⏎····parentId:·null,⏎····icon:·"",⏎····sortOrder:·4,⏎····isActive:·true,⏎·`                                                                                                                                     prettier/prettier
+   12:4    error  Replace `·id:·"home",·slug:·"home",·name:·"Home",·parentId:·null,·icon:·"",·sortOrder:·5,·isActive:·true` with `⏎····id:·"home",⏎····slug:·"home",⏎····name:·"Home",⏎····parentId:·null,⏎····icon:·"",⏎····sortOrder:·5,⏎····isActive:·true,⏎·`                                                                                                                                     prettier/prettier
+   15:18   error  Replace `name:·string,·categoryId:·string,·outfitCategory?:·string,·sizes:·string[]·=·[]` with `⏎··name:·string,⏎··categoryId:·string,⏎··outfitCategory?:·string,⏎··sizes:·string[]·=·[],⏎`                                                                                                                                                                                         prettier/prettier
+   33:21   error  Replace `·?·{·outfit:·{·enabled:·true,·category:·outfitCategory,·defaultPosition:·"auto",·defaultScale:·1,·layerPriority:·0,·images:·{}·}·}` with `⏎····?·{⏎········outfit:·{⏎··········enabled:·true,⏎··········category:·outfitCategory,⏎··········defaultPosition:·"auto",⏎··········defaultScale:·1,⏎··········layerPriority:·0,⏎··········images:·{},⏎········},⏎······}⏎···`  prettier/prettier
+   38:96   error  Replace `"top"` with `⏎······"top",⏎····`                                                                                                                                                                                                                                                                                                                                           prettier/prettier
+   41:94   error  Replace `"shoes"` with `⏎······"shoes",⏎····`                                                                                                                                                                                                                                                                                                                                       prettier/prettier
+   59:101  error  Replace `{·sizes:·LETTER_SIZES,·fromShop:·false·}` with `⏎······{·sizes:·LETTER_SIZES,·fromShop:·false·},⏎····`                                                                                                                                                                                                                                                                     prettier/prettier
+   60:12   error  Replace `sizeOptions(product("Erkaklar·krossovkasi",·"men-shoes",·"shoes"),·categories)?.sizes` with `⏎······sizeOptions(product("Erkaklar·krossovkasi",·"men-shoes",·"shoes"),·categories)?.sizes,⏎····`                                                                                                                                                                           prettier/prettier
+   61:98   error  Replace `SHOE_SIZES.women` with `⏎······SHOE_SIZES.women,⏎····`                                                                                                                                                                                                                                                                                                                     prettier/prettier
+   62:101  error  Replace `{·sizes:·KIDS_HEIGHTS,·byHeight:·true·}` with `⏎······{·sizes:·KIDS_HEIGHTS,·byHeight:·true·},⏎····`                                                                                                                                                                                                                                                                       prettier/prettier
+   66:30   error  Replace `product("Charm·kamar",·"home",·undefined,·["S",·"M",·"L"]),·categories` with `⏎······product("Charm·kamar",·"home",·undefined,·["S",·"M",·"L"]),⏎······categories,⏎····`                                                                                                                                                                                                   prettier/prettier
+   90:12   error  Replace `pickSize(sizeOptions(product("Kurtka",·"men",·"outerwear",·["One·size"]),·categories),·{})` with `⏎······pickSize(sizeOptions(product("Kurtka",·"men",·"outerwear",·["One·size"]),·categories),·{}),⏎····`                                                                                                                                                                 prettier/prettier
+   95:12   error  Replace `rememberable(sizeOptions(product("Bolalar·kurtkasi",·"kids",·"outerwear"),·categories),·"110")` with `⏎······rememberable(⏎········sizeOptions(product("Bolalar·kurtkasi",·"kids",·"outerwear"),·categories),⏎········"110",⏎······),⏎····`                                                                                                                                prettier/prettier
+  105:58   error  Replace `{·productId:·"a",·quantity:·1,·color:·"Qora",·size:·"M"·},·cart[1]` with `⏎······{·productId:·"a",·quantity:·1,·color:·"Qora",·size:·"M"·},⏎······cart[1],⏎····`                                                                                                                                                                                                           prettier/prettier
+  106:58   error  Replace `{·productId:·"a",·quantity:·3,·color:·"Qora",·size:·"L"·}` with `⏎······{·productId:·"a",·quantity:·3,·color:·"Qora",·size:·"L"·},⏎····`                                                                                                                                                                                                                                   prettier/prettier
+
+✖ 45 problems (45 errors, 0 warnings)
+  45 errors and 0 warnings potentially fixable with the `--fix` option.
+
+== build
+exit 0
+.output/server/_libs/supabase__realtime-js+unenv.mjs      83.62 kB │ gzip:  21.55 kB
+.output/server/_libs/tailwind-merge.mjs                   88.13 kB │ gzip:  15.66 kB
+.output/server/_libs/zod.mjs                              99.96 kB │ gzip:  17.28 kB
+.output/server/_libs/supabase__postgrest-js.mjs          112.05 kB │ gzip:  23.70 kB
+.output/server/_libs/@supabase/storage-js+[...].mjs      127.77 kB │ gzip:  24.14 kB
+.output/server/_libs/supabase__auth-js+tslib.mjs         322.66 kB │ gzip:  65.71 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs    754.46 kB │ gzip: 159.84 kB
+
+[32m✓ built in 430ms[39m
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`

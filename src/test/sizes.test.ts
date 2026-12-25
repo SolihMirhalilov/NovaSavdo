@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changeSize } from "@/lib/cart";
 import { addToOutfit } from "@/lib/outfit";
-import { KIDS_HEIGHTS, LETTER_SIZES, SHOE_SIZES, linesWithoutSize, pickSize, rememberable, resolveSize, sizeKind, sizeOptions } from "@/lib/sizes";
+import { KIDS_HEIGHTS, LETTER_SIZES, SHOE_SIZES, linesWithoutSize, pickSize, rememberable, resolveSize, sameSize, sizeKind, sizeOptions } from "@/lib/sizes";
 import type { CartItem, Category, Product } from "@/lib/types";
 
 const categories: Category[] = [
@@ -116,5 +116,12 @@ describe("cart and look", () => {
   it("doesn't pick the first of several sizes when a product goes into the look", () => {
     const jeans = product("Jinsi shim", "men", "bottoms", ["30", "32"]);
     expect(addToOutfit([], jeans, [jeans]).selections[0]?.size).toBeUndefined();
+  });
+  it("treats 2XL and XXL as the same size", () => {
+    expect(sameSize("2XL", "XXL")).toBe(true);
+    expect(sameSize("xxxl", "3XL")).toBe(true);
+    expect(sameSize("XL", "XXL")).toBe(false);
+    const set = product("Sport kostyum", "men", "outerwear", ["S", "M", "L", "XL", "XXL"]);
+    expect(pickSize(sizeOptions(set, categories), { top: "2XL" })).toBe("XXL");
   });
 });

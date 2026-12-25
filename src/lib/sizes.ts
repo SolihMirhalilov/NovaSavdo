@@ -25,7 +25,7 @@ export interface SizeOptions {
   generic?: boolean;
 }
 
-export const LETTER_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
+export const LETTER_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 export const KIDS_HEIGHTS = ["92", "98", "104", "110", "116", "122", "128", "134", "140", "146", "152", "158"];
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 export const SHOE_SIZES: Record<LookGender, string[]> = {
@@ -75,11 +75,24 @@ export function sizeOptions(product: Product, categories: Category[]): SizeOptio
   return { kind, sizes: LETTER_SIZES, fromShop: false, byHeight: false, gender };
 }
 
+/** One spelling for the same letter size, so "2XL" from one list finds "XXL" on another. */
+export function sameSize(a: string, b: string): boolean {
+  const norm = (v: string) =>
+    v.trim().toUpperCase().replace(/^2XL$/, "XXL").replace(/^XXXL$/, "3XL").replace(/^4XL$/, "XXXXL");
+  return norm(a) === norm(b);
+}
+
+/** The product's own spelling of a size, if the product has that size. */
+function findSize(list: string[], size: string): string | undefined {
+  return list.find((v) => sameSize(v, size));
+}
+
 /** The size to start with: the shopper's own size when the product has it, or the only size there is. */
 export function pickSize(options: SizeOptions | null, mine: MySizes | undefined): string | undefined {
   if (!options) return undefined;
   const own = options.generic ? undefined : mine?.[options.kind];
-  if (own && options.sizes.includes(own)) return own;
+  const match = own ? findSize(options.sizes, own) : undefined;
+  if (match) return match;
   if (options.fromShop && options.sizes.length === 1) return options.sizes[0];
   return undefined;
 }
@@ -98,7 +111,7 @@ export function sizeMissing(options: SizeOptions | null, size: string | undefine
 
 /** A size worth remembering as "mine": adult sizes from the standard lists only. */
 export function rememberable(options: SizeOptions | null, size: string): boolean {
-  return Boolean(options && !options.generic && !options.byHeight && options.gender !== "kids" && MY_SIZE_CHOICES[options.kind].includes(size));
+  return Boolean(options && !options.generic && !options.byHeight && options.gender !== "kids" && findSize(MY_SIZE_CHOICES[options.kind], size));
 }
 
 /** A size that is on the product's list, or nothing (a size from an older list doesn't count). */

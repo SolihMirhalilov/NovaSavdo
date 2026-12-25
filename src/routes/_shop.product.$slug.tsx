@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
 
 /** Why the price is lower than the crossed-out one, under the price on the product page. */
-const DISCOUNT_NOTE = "Зачёркнута обычная цена такой вещи в магазинах. У нас дешевле: мы везём под заказ прямо из Китая, без склада и посредников.";
+const DISCOUNT_NOTE = "Почему дешевле: мы работаем напрямую с поставщиками в Китае, без перекупщиков и посредников, и везём вещи под заказ, без склада.";
 
 export const Route = createFileRoute("/_shop/product/$slug")({
   head: ({ params }) => {

@@ -14,9 +14,9 @@ const DICT: Record<string, [string, string]> = {
 "Faqat buyurtma qilsa bo'ladiganlar",
 "Available to order only"
 ],
-"Зачёркнута обычная цена такой вещи в магазинах. У нас дешевле: мы везём под заказ прямо из Китая, без склада и посредников.": [
-"Chizilgan narx — bunday kiyimning do'konlardagi odatiy narxi. Bizda arzonroq: Xitoydan to'g'ridan-to'g'ri buyurtma asosida olib kelamiz, omborsiz va vositachilarsiz.",
-"The crossed-out price is what a similar item usually costs in shops. Ours is lower because we bring it to order straight from China, with no warehouse and no middlemen."
+"Почему дешевле: мы работаем напрямую с поставщиками в Китае, без перекупщиков и посредников, и везём вещи под заказ, без склада.": [
+"Nega arzon: biz Xitoydagi yetkazib beruvchilar bilan to'g'ridan-to'g'ri ishlaymiz, qayta sotuvchilar va vositachilarsiz, mahsulotlarni omborsiz, buyurtma asosida olib kelamiz.",
+"Why it costs less: we work directly with suppliers in China, with no resellers or middlemen, and bring items to order, with no warehouse."
 ],
 "Мы в соцсетях": [
 "Ijtimoiy tarmoqlarda",

@@ -1,4 +1,5 @@
-import { addToCart, setQuantity } from "./cart";
+import { addToCart, changeSize, setQuantity } from "./cart";
+import type { MySizes, SizeKind } from "./sizes";
 import { uid } from "./format";
 import { getState, refreshCatalog, setState } from "./store";
 import { logSearch, placeOrder } from "./db";
@@ -25,7 +26,22 @@ export const cartService = {
     const p = getState().products.find((x) => x.id === item.productId);
     setState((s) => ({ cart: setQuantity(s.cart, item, q, p?.stock ?? 0) }));
   },
+  setSize(item: CartItem, size: string | undefined) {
+    const p = getState().products.find((x) => x.id === item.productId);
+    setState((s) => ({ cart: changeSize(s.cart, item, size, p?.stock ?? 0) }));
+  },
   clear() { setState(() => ({ cart: [] })); },
+};
+
+export const sizeService = {
+  setMine(kind: SizeKind, size: string | undefined) {
+    setState((s) => {
+      const next: MySizes = { ...s.mySizes };
+      if (size) next[kind] = size;
+      else delete next[kind];
+      return { mySizes: next };
+    });
+  },
 };
 
 export const favoritesService = {

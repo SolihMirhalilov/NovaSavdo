@@ -27,7 +27,7 @@ export function loadPersisted() {
 }
 
 /** Catalog data always comes from the database; only shopper-owned data lives in the browser. */
-const PERSISTED = ["cart", "favorites", "searchHistory", "profile", "locale", "orders"] as const;
+const PERSISTED = ["cart", "favorites", "searchHistory", "profile", "locale", "orders", "mySizes"] as const;
 export let catalogStatus: "loading" | "ready" | "error" = "loading";
 export async function refreshCatalog() {
   const { fetchCatalog } = await import("./db");

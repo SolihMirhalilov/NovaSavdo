@@ -1,11 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cartService, favoritesService } from "@/lib/services";
-import { useStore } from "@/lib/store";
+import { pickSize, sizeOptions } from "@/lib/sizes";
+import { getState, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
@@ -14,7 +15,21 @@ import { ProductBadges } from "./ProductBadges";
 export function ProductCard({ product: p }: { product: Product }) {
   const t = useT();
   const fav = useStore((s) => s.favorites.includes(p.id));
+  const navigate = useNavigate();
   const out = p.stock <= 0;
+  // Clothes and shoes need a size: the shopper's own size fills in, otherwise the product page asks for one.
+  const quickAdd = () => {
+    const { categories, mySizes } = getState();
+    const sizing = sizeOptions(p, categories);
+    const size = pickSize(sizing, mySizes);
+    if (sizing && !size) {
+      toast(tr("Выберите размер"));
+      void navigate({ to: "/product/$slug", params: { slug: p.slug } });
+      return;
+    }
+    cartService.add({ productId: p.id, quantity: 1, size, color: p.variants.colors[0] });
+    toast.success(size ? `${tr("Товар добавлен в корзину")} · ${size}` : tr("Товар добавлен в корзину"));
+  };
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl bg-card transition hover:shadow-lg">
       <Link to="/product/$slug" params={{ slug: p.slug }} className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-muted">
@@ -34,7 +49,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <span className="text-[11px] text-muted-foreground">{tr("Арт.")} {p.sku} · {out ? t("outOfStock") : `${t("inStock")}: ${p.stock}`}</span>
         <button
           disabled={out}
-          onClick={() => { cartService.add({ productId: p.id, quantity: 1, size: p.variants.sizes[0], color: p.variants.colors[0] }); toast.success(tr("Товар добавлен в корзину")); }}
+          onClick={quickAdd}
           className="mt-auto flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />{t("addToCart")}

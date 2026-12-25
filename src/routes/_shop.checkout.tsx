@@ -9,6 +9,7 @@ import { meta } from "@/lib/meta";
 import { orderService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
+import { linesWithoutSize } from "@/lib/sizes";
 
 export const Route = createFileRoute("/_shop/checkout")({
   head: () => meta("Оформление заказа", "Оформите заказ в Nuqta: только имя и телефон, оплата при получении."),
@@ -19,9 +20,20 @@ function Checkout() {
   const navigate = useNavigate();
   const lines = cartLines(useStore((s) => s.cart), useStore((s) => s.products));
   const profile = useStore((s) => s.profile);
+  const categories = useStore((s) => s.categories);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   if (!lines.length) return <div className="py-20 text-center"><h1 className="text-xl font-bold">{tr("Корзина пуста")}</h1><Link to="/catalog" className="mt-3 inline-block text-primary">{tr("Перейти в каталог")}</Link></div>;
+
+  // Clothes and shoes need a size before the order goes out; the cart is where it's picked.
+  const noSize = linesWithoutSize(lines, categories);
+  if (noSize.length) return (
+    <div className="mx-auto max-w-md space-y-3 py-16 text-center">
+      <h1 className="text-xl font-bold">{tr("Не у всех товаров выбран размер")}</h1>
+      <p className="text-sm text-muted-foreground">{noSize.map((l) => l.product.name).join(", ")}</p>
+      <Link to="/cart" className="inline-block rounded-xl bg-primary px-5 py-2.5 font-semibold text-primary-foreground">{tr("Вернуться в корзину")}</Link>
+    </div>
+  );
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

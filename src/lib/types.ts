@@ -153,4 +153,6 @@ export interface StoreState {
   searchHistory: string[];
   profile: CustomerProfile;
   locale: Locale;
+  /** The shopper's own sizes (top, trousers, shoes), see lib/sizes.ts. */
+  mySizes?: Partial<Record<"top" | "bottom" | "shoes", string>>;
 }

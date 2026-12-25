@@ -9,7 +9,9 @@ import { formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { isLookSpecKey } from "@/lib/lookGenerator";
 import { seedProducts } from "@/lib/seed";
-import { cartService, favoritesService } from "@/lib/services";
+import { cartService, favoritesService, sizeService } from "@/lib/services";
+import { pickSize, rememberable, sizeOptions } from "@/lib/sizes";
+import { SizeChips } from "@/components/shop/SizePicker";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/_shop/product/$slug")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
-  // Keyed by slug: moving from one product to another starts with fresh state (photo 1, first size and color).
+  // Keyed by slug: moving from one product to another starts with fresh state (photo 1, the shopper's own size, first color).
   return <ProductView key={slug} slug={slug} />;
 }
 
@@ -42,8 +44,27 @@ function ProductView({ slug }: { slug: string }) {
   const p = products.find((x) => x.slug === slug);
   const [img, setImg] = useState(0);
   const [qty, setQty] = useState(1);
-  const [size, setSize] = useState<string | undefined>(p?.variants.sizes[0]);
+  const mySizes = useStore((s) => s.mySizes);
+  const sizing = p ? sizeOptions(p, categories) : null;
+  const [size, setSize] = useState<string | undefined>(() => pickSize(sizing, mySizes));
+  const [sizeError, setSizeError] = useState(false);
   const [color, setColor] = useState<string | undefined>(p?.variants.colors[0]);
+  const chooseSize = (value: string) => {
+    setSize(value);
+    setSizeError(false);
+    if (sizing && rememberable(sizing, value)) sizeService.setMine(sizing.kind, value);
+  };
+  const addToCart = () => {
+    if (!p) return;
+    if (sizing && !size) {
+      setSizeError(true);
+      toast.error(tr("Выберите размер"));
+      document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    cartService.add({ productId: p.id, quantity: qty, size, color });
+    toast.success(tr("Товар добавлен в корзину"));
+  };
   if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   const specRows = Object.entries(p.specs ?? {}).filter(([k, v]) => !isLookSpecKey(k) && !isBadgeSpecKey(k) && v !== null && v !== undefined && String(v).trim() !== "");
   const cat = categories.find((c) => c.id === p.categoryId);
@@ -74,7 +95,7 @@ function ProductView({ slug }: { slug: string }) {
           </div>
           <div className="flex items-baseline gap-3"><span className="text-3xl font-extrabold">{formatUZS(p.price)}</span>{p.oldPrice && <span className="text-lg text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}</div>
           {p.variants.colors.length > 0 && <Opt title={`${tr("Цвет")}: ${color ?? ""}`} values={p.variants.colors} value={color} onChange={setColor} />}
-          {p.variants.sizes.length > 0 && <Opt title={tr("Размер")} values={p.variants.sizes} value={size} onChange={setSize} />}
+          {sizing && <SizeChips options={sizing} value={size} onChange={chooseSize} invalid={sizeError} />}
           <p className={cn("text-sm font-semibold", p.stock > 0 ? "text-teal" : "text-sale")}>{p.stock > 0 ? `${t("inStock")}: ${p.stock} ${tr("шт.")}` : t("outOfStock")}</p>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-xl border">
@@ -82,7 +103,7 @@ function ProductView({ slug }: { slug: string }) {
               <span className="w-10 text-center font-bold tabular-nums">{qty}</span>
               <button onClick={() => setQty((q) => Math.min(p.stock, q + 1))} className="p-3" aria-label={tr("Больше")}><Plus className="h-4 w-4" /></button>
             </div>
-            <button disabled={p.stock <= 0} onClick={() => { cartService.add({ productId: p.id, quantity: qty, size, color }); toast.success(tr("Товар добавлен в корзину")); }} className="flex-1 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
+            <button disabled={p.stock <= 0} onClick={addToCart} className="flex-1 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
             <button onClick={() => favoritesService.toggle(p.id)} className="rounded-xl border p-3" aria-label={tr("Избранное")}><Heart className={cn("h-5 w-5", fav && "fill-sale text-sale")} /></button>
           </div>
           <div className="grid gap-2 rounded-2xl bg-muted p-4 text-sm">

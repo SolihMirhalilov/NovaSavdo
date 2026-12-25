@@ -30,7 +30,7 @@ function Account() {
           <li key={o.id} className="rounded-2xl border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><b>{tr("Заказ №")}{o.number}</b><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{ORDER_STATUS[o.status]}</span></div>
             <p className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleString("ru-RU")}</p>
-            <ul className="mt-2 text-sm">{o.items.map((i) => <li key={i.productId + i.size + i.color}>{i.name} × {i.quantity}</li>)}</ul>
+            <ul className="mt-2 text-sm">{o.items.map((i) => <li key={i.productId + i.size + i.color}>{i.name}{[i.color, i.size].filter(Boolean).map((v) => ` · ${v}`).join("")} × {i.quantity}</li>)}</ul>
             <p className="mt-2 font-extrabold">{formatUZS(o.total)}</p>
           </li>
         ))}</ul>

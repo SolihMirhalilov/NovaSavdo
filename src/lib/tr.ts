@@ -1229,6 +1229,46 @@ const DICT: Record<string, [string, string]> = {
 "Sale": [
 "Chegirma",
 "Sale"
+],
+"Выберите размер": [
+"O'lchamni tanlang",
+"Choose a size"
+],
+"Рост, см": [
+"Bo'y, sm",
+"Height, cm"
+],
+"Выбрать": [
+"Tanlash",
+"Choose"
+],
+"Выберите свой обычный размер. Менеджер уточнит его, когда позвонит.": [
+"Odatdagi o'lchamingizni tanlang. Menejer qo'ng'iroq qilganda uni aniqlashtiradi.",
+"Choose your usual size. The manager will check it when they call."
+],
+"Мои размеры": [
+"Mening o'lchamlarim",
+"My sizes"
+],
+"Укажите их один раз, и они подставятся во все вещи образа.": [
+"Bir marta belgilang, obrazdagi barcha narsalarga o'zi qo'yiladi.",
+"Set them once and they fill in for every item in the look."
+],
+"Укажите размер для всех вещей образа": [
+"Obrazdagi barcha narsalar uchun o'lchamni tanlang",
+"Choose a size for every item in the look"
+],
+"Выберите размер у отмеченных товаров, чтобы оформить заказ.": [
+"Buyurtma berish uchun belgilangan mahsulotlarning o'lchamini tanlang.",
+"Choose a size for the marked items to place your order."
+],
+"Не у всех товаров выбран размер": [
+"Hamma mahsulotlarda o'lcham tanlanmagan",
+"Some items have no size yet"
+],
+"Вернуться в корзину": [
+"Savatga qaytish",
+"Back to cart"
 ]
 };
 

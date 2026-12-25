@@ -4,7 +4,9 @@ import { OrderSummary } from "@/components/shop/OrderSummary";
 import { cartLines } from "@/lib/cart";
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { cartService } from "@/lib/services";
+import { cartService, sizeService } from "@/lib/services";
+import { rememberable, sizeMissing, sizeOptions, validSize } from "@/lib/sizes";
+import { SizeSelect } from "@/components/shop/SizePicker";
 import { useStore } from "@/lib/store";
 import { Empty } from "./_shop.favorites";
 import { tr } from "@/lib/tr";
@@ -17,7 +19,12 @@ export const Route = createFileRoute("/_shop/cart")({
 function Cart() {
   const cart = useStore((s) => s.cart);
   const products = useStore((s) => s.products);
-  const lines = cartLines(cart, products);
+  const categories = useStore((s) => s.categories);
+  const lines = cartLines(cart, products).map((l) => {
+    const sizing = sizeOptions(l.product, categories);
+    return { ...l, sizing, chosenSize: validSize(sizing, l.size) };
+  });
+  const missing = lines.filter((l) => sizeMissing(l.sizing, l.chosenSize));
   if (!lines.length) return <Empty icon={<ShoppingCart className="h-10 w-10" />} title={tr("Корзина пуста")} text={tr("Добавьте товары из каталога, чтобы оформить заказ.")} />;
   return (
     <div className="space-y-5">
@@ -29,7 +36,18 @@ function Cart() {
               <Link to="/product/$slug" params={{ slug: l.product.slug }} className="shrink-0"><img src={l.product.images[0]} alt="" className="h-24 w-24 rounded-xl object-cover" /></Link>
               <div className="min-w-0 flex-1 space-y-1">
                 <Link to="/product/$slug" params={{ slug: l.product.slug }} className="line-clamp-2 font-medium hover:text-primary">{l.product.name}</Link>
-                <p className="text-xs text-muted-foreground">{[l.color, l.size].filter(Boolean).join(" · ")} · {formatUZS(l.unitPrice ?? l.product.price)} / {tr("шт.")}</p>
+                <p className="text-xs text-muted-foreground">{[l.color, l.sizing ? undefined : l.size, `${formatUZS(l.unitPrice ?? l.product.price)} / ${tr("шт.")}`].filter(Boolean).join(" · ")}</p>
+                {l.sizing && (
+                  <SizeSelect
+                    options={l.sizing}
+                    value={l.chosenSize}
+                    invalid={!l.chosenSize}
+                    onChange={(size) => {
+                      cartService.setSize(l, size);
+                      if (rememberable(l.sizing, size)) sizeService.setMine(l.sizing!.kind, size);
+                    }}
+                  />
+                )}
                 {!!l.outfitDiscountPercent && <p className="text-xs font-semibold text-sale">Скидка образа −{l.outfitDiscountPercent}% · <span className="line-through opacity-70">{formatUZS(l.originalUnitPrice ?? l.product.price)}</span></p>}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center rounded-lg border">
@@ -44,7 +62,16 @@ function Cart() {
             </li>
           ))}
         </ul>
-        <OrderSummary lines={lines}><Link to="/checkout" className="block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">{tr("Оформить заказ")}</Link></OrderSummary>
+        <OrderSummary lines={lines}>
+          {missing.length ? (
+            <>
+              <p className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{tr("Выберите размер у отмеченных товаров, чтобы оформить заказ.")}</p>
+              <button type="button" disabled className="block w-full rounded-xl bg-muted py-3 text-center font-bold text-muted-foreground">{tr("Оформить заказ")}</button>
+            </>
+          ) : (
+            <Link to="/checkout" className="block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">{tr("Оформить заказ")}</Link>
+          )}
+        </OrderSummary>
       </div>
     </div>
   );

@@ -10,9 +10,9 @@ const DICT: Record<string, [string, string]> = {
 "Faqat buyurtma qilsa bo'ladiganlar",
 "Available to order only"
 ],
-"Почему дешевле: мы берём товар из первых рук, а не через третьи и четвёртые руки, без перекупщиков и посредников, и везём его под заказ, без склада.": [
-"Nega arzon: mahsulotni birinchi qo'ldan olamiz, uchinchi-to'rtinchi qo'l orqali emas, qayta sotuvchilar va vositachilarsiz, omborsiz, buyurtma asosida olib kelamiz.",
-"Why it costs less: we buy first-hand, not through third or fourth hands, with no resellers or middlemen, and bring items to order, with no warehouse."
+"Почему дешевле: мы не берём товар через третьи и четвёртые руки, работаем без перекупщиков и посредников и везём его под заказ, без склада.": [
+"Nega arzon: mahsulotni uchinchi-to'rtinchi qo'l orqali olmaymiz, qayta sotuvchilar va vositachilarsiz ishlaymiz va omborsiz, buyurtma asosida olib kelamiz.",
+"Why it costs less: we don't buy through third or fourth hands, we work with no resellers or middlemen, and we bring items to order, with no warehouse."
 ],
 "Мы в соцсетях": [
 "Ijtimoiy tarmoqlarda",

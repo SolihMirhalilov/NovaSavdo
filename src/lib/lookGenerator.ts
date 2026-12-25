@@ -384,9 +384,23 @@ const PART_ORDER: Record<LookPart, number> = {
  */
 export function lookColorChoices(product: Product): (string | undefined)[] {
   if (!product.variants.colors.length) return [undefined];
-  return outfitColorOptions(product.variants.colors).filter(
+  const colors = outfitColorOptions(product.variants.colors).filter(
     (color) => color.length <= 30 && colorFamilies(color).length > 0,
   );
+  // When some colours have a picture of their own, only those go into looks: a colour that only
+  // reuses another picture would show one colour in the picture and another in the list.
+  const own = colors.filter((color) => ownPicture(product, color));
+  return own.length ? own : colors;
+}
+
+const picturePath = (url: string | undefined) => (url ? url.split("?")[0] : "");
+
+/** The colour has a picture that no other colour (and not the shared picture) uses. */
+function ownPicture(product: Product, color: string): boolean {
+  const images = product.outfit?.images ?? {};
+  const mine = picturePath(images[color]);
+  if (!mine) return false;
+  return Object.entries(images).every(([key, url]) => key === color || picturePath(url) !== mine);
 }
 
 /** Months when a look starts with outerwear by default (October to March). */

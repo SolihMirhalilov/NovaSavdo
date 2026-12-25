@@ -10,6 +10,7 @@ import {
   guessSeasonsFromName,
   guessStylesFromName,
   lookColorChoices,
+  fitsStyle,
   itemPart,
   lookPart,
   LOOK_OCCASIONS,
@@ -289,6 +290,41 @@ describe("generateLooks", () => {
       expect(look.items.some((i) => i.product.id === shoes.id)).toBe(false);
   });
 
+  it("keeps office looks free of sporty things and everyday looks free of sportswear", () => {
+    const blazer = product("Erkaklar klassik paltosi", "outerwear", 500000, ["Qora"]);
+    const hoodie = product("Xudi — Oversize Hoodie", "tops", 120000, ["Qora"]);
+    const all = [...catalog, blazer, hoodie];
+    const sporty = new Set([jogger.id, sneakers.id, set.id, cap.id, hoodie.id, coat.id]);
+    for (const occasion of ["work", "toy"] as const) {
+      const { looks } = generateLooks(request(all, { occasion, withOuterwear: true, limit: 200 }));
+      expect(looks.length).toBeGreaterThan(0);
+      for (const look of looks) {
+        expect(look.style).toBe("classic");
+        for (const item of look.items) expect(sporty.has(item.product.id)).toBe(false);
+      }
+    }
+    const everyday = generateLooks(request(all, { limit: 200 }));
+    for (const look of everyday.looks)
+      expect(look.items.some((i) => i.product.id === set.id)).toBe(false);
+    expect(fitsStyle(set, "sport")).toBe(true);
+    expect(fitsStyle(set, "casual")).toBe(false);
+    expect(fitsStyle(sneakers, "classic")).toBe(false);
+    expect(fitsStyle(shoes, "classic")).toBe(true);
+    // The admin's own choice wins over the name.
+    const tagged = product("Krossovka", "shoes", 1, [], { specs: { look_style: "classic" } });
+    expect(fitsStyle(tagged, "classic")).toBe(true);
+  });
+
+  it("gives every fitting product a look", () => {
+    const extraShoes = [1, 2, 3, 4, 5].map((n) =>
+      product(`Erkaklar krossovkasi ${n}`, "shoes", 90000 + n, ["Oq"]),
+    );
+    const all = [...catalog, ...extraShoes];
+    const { looks } = generateLooks(request(all, { limit: 2 }));
+    const used = new Set(looks.flatMap((l) => l.items.map((i) => i.product.id)));
+    for (const p of [sneakers, ...extraShoes]) expect(used.has(p.id)).toBe(true);
+  });
+
   it("keeps the shopper's picked items in every look", () => {
     const { looks } = generateLooks(
       request(catalog, { anchors: [{ productId: trousers.id, color: "Qora" }] }),
@@ -426,11 +462,11 @@ describe("editing a look on the real catalogue", () => {
 
   it("offers swaps of the same part that keep the look's colours valid", () => {
     look.items.forEach((item, index) => {
-      const part = lookPart(item.product);
+      const part = itemPart(item);
       const options = swapOptions({ ...base, index });
       const ids = new Set(look.items.map((i) => i.product.id));
       for (const option of options) {
-        expect(lookPart(option.product)).toBe(part);
+        expect(option.part ?? lookPart(option.product)).toBe(part);
         expect(ids.has(option.product.id)).toBe(false);
         expect(option.product.stock).toBeGreaterThan(0);
         if (option.color) {

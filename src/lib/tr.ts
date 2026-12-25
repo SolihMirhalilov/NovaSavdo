@@ -2,6 +2,338 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Всё в одной панели": [
+"Hammasi bitta panelda",
+"All in one panel"
+],
+"Главная фишка": [
+"Asosiy imkoniyat",
+"The main feature"
+],
+"Для партнёров и инвесторов": [
+"Hamkorlar va investorlar uchun",
+"For partners and investors"
+],
+"Заказ без регистрации и без онлайн-оплаты: менеджер звонит, подтверждает заказ и договаривается о доставке.": [
+"Ro'yxatdan o'tmasdan va onlayn to'lovsiz buyurtma: menejer qo'ng'iroq qiladi, buyurtmani tasdiqlaydi va yetkazib berishni kelishadi.",
+"Order with no sign-up and no online payment: a manager calls, confirms the order and arranges delivery."
+],
+"Заказ в четыре шага": [
+"To'rt qadamda buyurtma",
+"Order in four steps"
+],
+"Карточка готова": [
+"Kartochka tayyor",
+"Card is ready"
+],
+"Каталог пополняется из Telegram": [
+"Katalog Telegram orqali to'ldiriladi",
+"The catalogue grows from Telegram"
+],
+"Когда в образе есть куртка или пальто, скидка считается сама, до {n}%. Это повод взять весь образ, а не одну вещь.": [
+"Obrazda kurtka yoki palto bo'lsa, chegirma o'zi hisoblanadi, {n}% gacha. Bu bitta narsa emas, butun obrazni olishga sabab.",
+"When a look has a jacket or coat, the discount is worked out automatically, up to {n}%. It's a reason to take the whole look, not just one item."
+],
+"Когда в образе есть куртка или пальто, скидка считается сама. Это повод взять весь образ, а не одну вещь.": [
+"Obrazda kurtka yoki palto bo'lsa, chegirma o'zi hisoblanadi. Bu bitta narsa emas, butun obrazni olishga sabab.",
+"When a look has a jacket or coat, the discount is worked out automatically. It's a reason to take the whole look, not just one item."
+],
+"Листайте вниз": [
+"Pastga suring",
+"Scroll down"
+],
+"Не каталог вещей, а": [
+"Shunchaki narsalar katalogi emas, balki",
+"Not a catalogue of items, but"
+],
+"Не нужно заполнять карточки вручную: всё делается в чате с ботом за несколько нажатий.": [
+"Kartochkalarni qo'lda to'ldirish shart emas: hammasi bot bilan chatda bir necha bosishda qilinadi.",
+"No filling in product cards by hand: it all happens in a chat with the bot in a few taps."
+],
+"Образ вместо отдельных вещей": [
+"Alohida narsalar o'rniga obraz",
+"A look instead of separate items"
+],
+"Образ собирается за секунды": [
+"Obraz bir necha soniyada yig'iladi",
+"A look comes together in seconds"
+],
+"Позвоните нам: расскажем, как подключиться, и ответим на вопросы.": [
+"Bizga qo'ng'iroq qiling: qanday qo'shilishni aytib beramiz va savollarga javob beramiz.",
+"Give us a call: we'll explain how to join and answer your questions."
+],
+"Покупатель собирает комплект в конструкторе или берёт готовый лук и добавляет всё в корзину одной кнопкой.": [
+"Xaridor konstruktorda to'plam yig'adi yoki tayyor obrazni oladi va hammasini bitta tugma bilan savatga qo'shadi.",
+"The shopper builds a set in the builder or takes a ready look and adds it all to the cart with one button."
+],
+"Почему Nuqta — больше, чем магазин": [
+"Nima uchun Nuqta — do'kondan ko'proq",
+"Why Nuqta is more than a shop"
+],
+"Продавец отправляет фото и цену в бот, а ИИ сам заполняет карточку и вырезает вещь без фона для конструктора.": [
+"Sotuvchi botga rasm va narxni yuboradi, sun'iy intellekt esa kartochkani o'zi to'ldiradi va konstruktor uchun narsani fonsiz qirqib oladi.",
+"The seller sends photos and a price to the bot, and AI fills in the card and cuts the item out of its background for the builder."
+],
+"Продавцам и партнёрам": [
+"Sotuvchilar va hamkorlarga",
+"For sellers and partners"
+],
+"Просто для покупателя": [
+"Xaridor uchun oson",
+"Easy for shoppers"
+],
+"Скидка за комплект": [
+"To'plam uchun chegirma",
+"A discount for the set"
+],
+"Собрать свой образ": [
+"O'z obrazingizni yig'ing",
+"Build your own look"
+],
+"Так работает конструктор «Образ»: покупатель выбирает вещи, сайт сам раскладывает их в один образ и считает скидку. Ниже настоящий образ из товаров магазина.": [
+"«Obraz» konstruktori shunday ishlaydi: xaridor narsalarni tanlaydi, sayt ularni o'zi bitta obrazga joylaydi va chegirmani hisoblaydi. Pastda do'kon mahsulotlaridan haqiqiy obraz.",
+"This is how the Look builder works: the shopper picks items, and the site lays them out as one look and works out the discount. Below is a real look made from the shop's products."
+],
+"Товар на сайте и в конструкторе образа": [
+"Mahsulot saytda va obraz konstruktorida",
+"The item is on the site and in the look builder"
+],
+"Товар на сайте прямо из Telegram": [
+"Mahsulot to'g'ridan-to'g'ri Telegramdan saytga",
+"Products go on the site straight from Telegram"
+],
+"Три языка": [
+"Uch til",
+"Three languages"
+],
+"Хотите продавать на Nuqta или стать партнёром?": [
+"Nuqtada sotmoqchimisiz yoki hamkor bo'lmoqchimisiz?",
+"Want to sell on Nuqta or become a partner?"
+],
+"Цвета": [
+"Ranglar",
+"Colours"
+],
+"Цена": [
+"Narx",
+"Price"
+],
+"ваш стиль": [
+"sizning uslubingiz",
+"your style"
+],
+"вещей готовы для конструктора образа": [
+"ta narsa obraz konstruktoriga tayyor",
+"items ready for the look builder"
+],
+"готовый образ": [
+"tayyor obraz",
+"a ready look"
+],
+"максимальная скидка за образ": [
+"obraz uchun eng katta chegirma",
+"top look discount"
+],
+"пример": [
+"namuna",
+"example"
+],
+"разделов магазина": [
+"ta do'kon bo'limi",
+"shop sections"
+],
+"скидка за образ с курткой до {n}%": [
+"kurtkali obraz uchun {n}% gacha chegirma",
+"up to {n}% off a look with a jacket"
+],
+"товаров в каталоге": [
+"ta mahsulot katalogda",
+"products in the catalogue"
+],
+"целый комплект": [
+"butun to'plam",
+"a whole set"
+],
+"О Nuqta": [
+"Nuqta haqida",
+"About Nuqta"
+],
+"Для кого Nuqta, что он умеет и как работает для покупателей и продавцов.": [
+"Nuqta kim uchun, nimalar qila oladi va xaridorlar hamda sotuvchilar uchun qanday ishlaydi.",
+"Who Nuqta is for, what it can do and how it works for shoppers and sellers."
+],
+"Магазин, где собирают образ целиком": [
+"Obrazni to'liq yig'ish mumkin bo'lgan do'kon",
+"The store where you build the whole look"
+],
+"Nuqta — интернет-магазин одежды, аксессуаров и товаров для дома в Узбекистане. Здесь можно не только купить вещь, но и собрать из товаров магазина целый образ и получить на него скидку.": [
+"Nuqta — O'zbekistondagi kiyim, aksessuarlar va uy uchun mahsulotlar internet-do'koni. Bu yerda nafaqat narsa sotib olish, balki do'kon mahsulotlaridan to'liq obraz yig'ib, unga chegirma olish ham mumkin.",
+"Nuqta is an online store for clothes, accessories and home goods in Uzbekistan. You can buy a single item here, or build a whole look from the store's products and get a discount on it."
+],
+"Перейти в магазин": [
+"Do'konga o'tish",
+"Go to the store"
+],
+"Для кого Nuqta": [
+"Nuqta kim uchun",
+"Who Nuqta is for"
+],
+"Покупателям": [
+"Xaridorlarga",
+"For shoppers"
+],
+"Тем, кто хочет быстро купить одежду и сразу подобрать к ней остальное: верх, низ, обувь и аксессуары.": [
+"Kiyimni tez sotib olib, unga qolganini ham darhol tanlamoqchi bo'lganlar uchun: ust kiyim, shim, poyabzal va aksessuarlar.",
+"For people who want to buy clothes quickly and pick everything that goes with them: tops, bottoms, shoes and accessories."
+],
+"Продавцам": [
+"Sotuvchilarga",
+"For sellers"
+],
+"Тем, кто продаёт через Nuqta: товар из Telegram попадает на сайт в несколько нажатий, без ручного заполнения карточек.": [
+"Nuqta orqali sotadiganlar uchun: mahsulot Telegramdan saytga bir necha bosishda chiqadi, kartochkani qo'lda to'ldirish shart emas.",
+"For people who sell through Nuqta: a product goes from Telegram to the site in a few taps, with no product pages to fill in by hand."
+],
+"Что умеет Nuqta": [
+"Nuqta nimalar qila oladi",
+"What Nuqta can do"
+],
+"Конструктор «Образ»": [
+"«Obraz» konstruktori",
+"The Look builder"
+],
+"Выберите куртку, брюки, обувь, верх и аксессуары и сразу увидите, как они выглядят вместе. Весь образ добавляется в корзину одной кнопкой.": [
+"Kurtka, shim, poyabzal, ust kiyim va aksessuarlarni tanlang va ular birga qanday ko'rinishini darhol ko'rasiz. Butun obraz savatga bitta tugma bilan qo'shiladi.",
+"Pick a jacket, trousers, shoes, a top and accessories and see right away how they look together. The whole look goes into the cart with one button."
+],
+"Готовые луки": [
+"Tayyor obrazlar",
+"Ready-made looks"
+],
+"Выберите, для кого лук, сезон, повод и бюджет, и сайт сам соберёт варианты из товаров магазина. Любую вещь в нём можно заменить.": [
+"Kim uchunligini, faslni, sababni va byudjetni tanlang — sayt do'kon mahsulotlaridan o'zi variantlar yig'ib beradi. Undagi istalgan narsani almashtirish mumkin.",
+"Choose who it's for, the season, the occasion and the budget, and the site puts together options from the store's products. You can swap any item."
+],
+"Соберите образ с курткой или пальто, и скидка посчитается сама, до {n}%.": [
+"Kurtka yoki paltoli obraz yig'ing — chegirma o'zi hisoblanadi, {n}% gacha.",
+"Build a look with a jacket or coat and the discount is applied automatically, up to {n}%."
+],
+"Соберите образ с курткой или пальто, и скидка посчитается сама.": [
+"Kurtka yoki paltoli obraz yig'ing — chegirma o'zi hisoblanadi.",
+"Build a look with a jacket or coat and the discount is applied automatically."
+],
+"Заказ без регистрации": [
+"Ro'yxatdan o'tmasdan buyurtma",
+"Order without signing up"
+],
+"Нужны только имя и телефон. Онлайн-оплата не нужна: оплата при получении.": [
+"Faqat ism va telefon kerak. Onlayn to'lov shart emas: to'lov yetkazilganda.",
+"Only a name and phone number are needed. No online payment: you pay on delivery."
+],
+"Звонок и доставка": [
+"Qo'ng'iroq va yetkazib berish",
+"A call and delivery"
+],
+"После заказа менеджер позвонит, подтвердит заказ и договорится о доставке.": [
+"Buyurtmadan so'ng menejer qo'ng'iroq qilib, buyurtmani tasdiqlaydi va yetkazib berishni kelishib oladi.",
+"After you order, a manager calls to confirm it and arrange delivery."
+],
+"Избранное и мои заказы": [
+"Saralanganlar va buyurtmalarim",
+"Favorites and my orders"
+],
+"Сохраняйте понравившиеся вещи и смотрите свои заказы в кабинете.": [
+"Yoqqan narsalarni saqlang va buyurtmalaringizni kabinetda ko'ring.",
+"Save items you like and see your orders in your account."
+],
+"Три языка и тёмная тема": [
+"Uch til va tungi rejim",
+"Three languages and a dark theme"
+],
+"Сайт работает на узбекском, русском и английском, есть светлая и тёмная тема.": [
+"Sayt o'zbek, rus va ingliz tillarida ishlaydi, yorug' va tungi rejim bor.",
+"The site works in Uzbek, Russian and English, with a light and a dark theme."
+],
+"Как это работает для покупателей": [
+"Xaridorlar uchun qanday ishlaydi",
+"How it works for shoppers"
+],
+"Выберите товары": [
+"Mahsulotlarni tanlang",
+"Pick products"
+],
+"В каталоге, через поиск или в конструкторе образа.": [
+"Katalogda, qidiruv orqali yoki obraz konstruktorida.",
+"In the catalog, with search or in the look builder."
+],
+"Положите в корзину": [
+"Savatga soling",
+"Add them to the cart"
+],
+"Выберите размер и цвет. Скидка за образ видна сразу.": [
+"O'lcham va rangni tanlang. Obraz uchun chegirma darhol ko'rinadi.",
+"Choose a size and colour. The look discount shows right away."
+],
+"Оформите заказ": [
+"Buyurtma bering",
+"Place the order"
+],
+"Имя, телефон и, если нужно, адрес доставки.": [
+"Ism, telefon va kerak bo'lsa, yetkazib berish manzili.",
+"Your name, phone and, if needed, a delivery address."
+],
+"Дождитесь звонка": [
+"Qo'ng'iroqni kuting",
+"Wait for a call"
+],
+"Менеджер подтвердит заказ и доставку. Оплата при получении.": [
+"Menejer buyurtma va yetkazib berishni tasdiqlaydi. To'lov yetkazilganda.",
+"A manager confirms the order and delivery. You pay on delivery."
+],
+"Как это работает для продавцов": [
+"Sotuvchilar uchun qanday ishlaydi",
+"How it works for sellers"
+],
+"Отправьте фото в Telegram-бот": [
+"Telegram-botga rasm yuboring",
+"Send photos to the Telegram bot"
+],
+"Пришлите фото товара одним альбомом и напишите цену.": [
+"Mahsulot rasmlarini bitta albom qilib yuboring va narxini yozing.",
+"Send the product photos as one album and write the price."
+],
+"Бот заполнит карточку": [
+"Bot kartochkani to'ldiradi",
+"The bot fills in the product"
+],
+"Название, категорию и цвета он берёт из фото, а для конструктора вырезает вещь без фона.": [
+"Nomi, toifasi va ranglarini rasmdan oladi, konstruktor uchun esa narsani fonsiz qirqib beradi.",
+"It takes the name, category and colours from the photos and cuts the item out of its background for the look builder."
+],
+"Проверьте и поправьте": [
+"Tekshiring va tuzating",
+"Check and adjust"
+],
+"Кнопками можно поменять цену, цвета, категорию, фото по цветам, стиль и для кого вещь.": [
+"Tugmalar orqali narx, ranglar, toifa, ranglar bo'yicha rasmlar, uslub va kim uchunligini o'zgartirish mumkin.",
+"Buttons let you change the price, colours, category, photos per colour, style and who it's for."
+],
+"Нажмите «✅ На сайт»": [
+"«✅ На сайт» tugmasini bosing",
+"Tap “✅ На сайт”"
+],
+"Товар появится в каталоге и в конструкторе образа со всеми цветами.": [
+"Mahsulot barcha ranglari bilan katalogda va obraz konstruktorida paydo bo'ladi.",
+"The product appears in the catalog and the look builder in all its colours."
+],
+"Заказы, остатки, скидки за образ и статистика собраны в панели управления магазина.": [
+"Buyurtmalar, qoldiqlar, obraz chegirmalari va statistika do'konni boshqarish panelida jamlangan.",
+"Orders, stock, look discounts and statistics are all in the store's admin panel."
+],
+"Посмотрите, что уже есть в Nuqta": [
+"Nuqtada nimalar borligini ko'ring",
+"See what Nuqta has today"
+],
 "Собери свой образ — получи скидку до {n}%": [
 "O'z obrazingizni yig'ing — {n}% gacha chegirma oling",
 "Build your look — get up to {n}% off"
@@ -10,9 +342,9 @@ const DICT: Record<string, [string, string]> = {
 "O'z obrazingizni yig'ing va chegirma oling",
 "Build your look and get a discount"
 ],
-"Чем полнее образ, тем больше скидка": [
-"Obraz qanchalik to'liq bo'lsa, chegirma shuncha katta",
-"The fuller the look, the bigger the discount"
+"Скидка для образов с курткой или пальто": [
+"Kurtka yoki paltoli obrazlarga chegirma",
+"Discount on looks with a jacket or coat"
 ],
 "Собрать образ": [
 "Obraz yig'ish",
@@ -285,6 +617,10 @@ const DICT: Record<string, [string, string]> = {
 "В каталог": [
 "Katalogga",
 "To catalog"
+],
+"Подобрать стиль": [
+"Uslubingizni tanlang",
+"Find your style"
 ],
 "Ваш заказ": [
 "Buyurtmangiz",

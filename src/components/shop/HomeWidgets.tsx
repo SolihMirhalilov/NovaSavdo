@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Info, Timer, WandSparkles, Zap } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchOutfitMaxDiscount } from "@/lib/db";
 import { discountPercent } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Category, HomeWidget, Product } from "@/lib/types";
 import { CategoryIcon } from "./CategoryIcon";
+import { HeroLookBuilder, heroLook } from "./HeroLookBuilder";
 import { ProductRail } from "./ProductCard";
 import { tr } from "@/lib/tr";
 
@@ -118,6 +119,8 @@ export function OutfitPromo() {
 
 export function WidgetView({ w }: { w: HomeWidget }) {
   const products = useStore((s) => s.products);
+  const allCategories = useStore((s) => s.categories);
+  const look = useMemo(() => (w.type === "hero_banner" ? heroLook(products, allCategories) : null), [w.type, products, allCategories]);
   const categories = useStore((s) => s.categories).filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
 
   switch (w.type) {
@@ -134,9 +137,13 @@ export function WidgetView({ w }: { w: HomeWidget }) {
               <OutfitPromo />
               <Link to="/create-your-look" className="inline-flex items-center gap-2 rounded-xl bg-background px-5 py-3 font-bold text-primary">{tr("Подобрать стиль")} <ArrowRight className="h-4 w-4" /></Link>
             </div>
-            <div className="hidden grid-cols-2 gap-3 md:grid">
-              {products.filter((p) => p.isFeatured).slice(0, 4).map((p) => <img key={p.id} src={p.images[0]} alt={p.name} className="aspect-square rounded-2xl object-cover shadow-lg" />)}
-            </div>
+            {look ? (
+              <div className="hidden md:block"><HeroLookBuilder look={look} /></div>
+            ) : (
+              <div className="hidden grid-cols-2 gap-3 md:grid">
+                {products.filter((p) => p.isFeatured).slice(0, 4).map((p) => <img key={p.id} src={p.images[0]} alt={p.name} className="aspect-square rounded-2xl object-cover shadow-lg" />)}
+              </div>
+            )}
           </div>
         </section>
       );

@@ -618,6 +618,22 @@ const DICT: Record<string, [string, string]> = {
 "Katalogga",
 "To catalog"
 ],
+"Выберите вещи, сайт соберёт их в один образ": [
+"Narsalarni tanlang, sayt ularni bir obrazga jamlaydi",
+"Pick the pieces and the site puts them into one look"
+],
+"Выбрано": [
+"Tanlandi",
+"Selected"
+],
+"Добавить ещё": [
+"Yana qo'shish",
+"Add more"
+],
+"Начать": [
+"Boshlash",
+"Start"
+],
 "Подобрать стиль": [
 "Uslubingizni tanlang",
 "Find your style"

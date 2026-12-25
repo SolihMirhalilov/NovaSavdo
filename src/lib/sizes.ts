@@ -26,8 +26,22 @@ export interface SizeOptions {
 }
 
 export const LETTER_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
-export const KIDS_HEIGHTS = ["92", "98", "104", "110", "116", "122", "128", "134", "140", "146", "152", "158"];
-const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+export const KIDS_HEIGHTS = [
+  "92",
+  "98",
+  "104",
+  "110",
+  "116",
+  "122",
+  "128",
+  "134",
+  "140",
+  "146",
+  "152",
+  "158",
+];
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 export const SHOE_SIZES: Record<LookGender, string[]> = {
   men: range(39, 46),
   women: range(35, 41),
@@ -35,14 +49,19 @@ export const SHOE_SIZES: Record<LookGender, string[]> = {
   kids: range(25, 37),
 };
 /** What "My sizes" offers: adult letters and adult shoes. */
-export const MY_SIZE_CHOICES: Record<SizeKind, string[]> = { top: LETTER_SIZES, bottom: LETTER_SIZES, shoes: range(35, 46) };
+export const MY_SIZE_CHOICES: Record<SizeKind, string[]> = {
+  top: LETTER_SIZES,
+  bottom: LETTER_SIZES,
+  shoes: range(35, 46),
+};
 
 const CLOTHING_ROOTS = new Set(["men", "women", "kids"]);
 
 function rootSlug(categoryId: string, categories: Category[]): string {
   const byId = new Map(categories.map((c) => [c.id, c]));
   let current = byId.get(categoryId);
-  for (let guard = 0; current?.parentId && guard < 10; guard++) current = byId.get(current.parentId) ?? current;
+  for (let guard = 0; current?.parentId && guard < 10; guard++)
+    current = byId.get(current.parentId) ?? current;
   return current?.slug ?? "";
 }
 
@@ -66,19 +85,35 @@ export function sizeOptions(product: Product, categories: Category[]): SizeOptio
   const kind = sizeKind(product, categories);
   if (!kind) {
     // A product with its own sizes always lets the shopper pick one, whatever it is.
-    return own.length > 1 ? { kind: "top", sizes: own, fromShop: true, byHeight: false, gender: "unisex", generic: true } : null;
+    return own.length > 1
+      ? {
+          kind: "top",
+          sizes: own,
+          fromShop: true,
+          byHeight: false,
+          gender: "unisex",
+          generic: true,
+        }
+      : null;
   }
   const gender = productGender(product, categories);
   if (own.length) return { kind, sizes: own, fromShop: true, byHeight: false, gender };
-  if (kind === "shoes") return { kind, sizes: SHOE_SIZES[gender], fromShop: false, byHeight: false, gender };
-  if (gender === "kids") return { kind, sizes: KIDS_HEIGHTS, fromShop: false, byHeight: true, gender };
+  if (kind === "shoes")
+    return { kind, sizes: SHOE_SIZES[gender], fromShop: false, byHeight: false, gender };
+  if (gender === "kids")
+    return { kind, sizes: KIDS_HEIGHTS, fromShop: false, byHeight: true, gender };
   return { kind, sizes: LETTER_SIZES, fromShop: false, byHeight: false, gender };
 }
 
 /** One spelling for the same letter size, so "2XL" from one list finds "XXL" on another. */
 export function sameSize(a: string, b: string): boolean {
   const norm = (v: string) =>
-    v.trim().toUpperCase().replace(/^2XL$/, "XXL").replace(/^XXXL$/, "3XL").replace(/^4XL$/, "XXXXL");
+    v
+      .trim()
+      .toUpperCase()
+      .replace(/^2XL$/, "XXL")
+      .replace(/^XXXL$/, "3XL")
+      .replace(/^4XL$/, "XXXXL");
   return norm(a) === norm(b);
 }
 
@@ -88,7 +123,10 @@ function findSize(list: string[], size: string): string | undefined {
 }
 
 /** The size to start with: the shopper's own size when the product has it, or the only size there is. */
-export function pickSize(options: SizeOptions | null, mine: MySizes | undefined): string | undefined {
+export function pickSize(
+  options: SizeOptions | null,
+  mine: MySizes | undefined,
+): string | undefined {
   if (!options) return undefined;
   const own = options.generic ? undefined : mine?.[options.kind];
   const match = own ? findSize(options.sizes, own) : undefined;
@@ -98,7 +136,11 @@ export function pickSize(options: SizeOptions | null, mine: MySizes | undefined)
 }
 
 /** A chosen size that still fits the product's list, or the starting size. */
-export function resolveSize(options: SizeOptions | null, chosen: string | undefined, mine: MySizes | undefined): string | undefined {
+export function resolveSize(
+  options: SizeOptions | null,
+  chosen: string | undefined,
+  mine: MySizes | undefined,
+): string | undefined {
   if (!options) return chosen;
   if (chosen && options.sizes.includes(chosen)) return chosen;
   return pickSize(options, mine);
@@ -111,17 +153,29 @@ export function sizeMissing(options: SizeOptions | null, size: string | undefine
 
 /** A size worth remembering as "mine": adult sizes from the standard lists only. */
 export function rememberable(options: SizeOptions | null, size: string): boolean {
-  return Boolean(options && !options.generic && !options.byHeight && options.gender !== "kids" && findSize(MY_SIZE_CHOICES[options.kind], size));
+  return Boolean(
+    options &&
+    !options.generic &&
+    !options.byHeight &&
+    options.gender !== "kids" &&
+    findSize(MY_SIZE_CHOICES[options.kind], size),
+  );
 }
 
 /** A size that is on the product's list, or nothing (a size from an older list doesn't count). */
-export function validSize(options: SizeOptions | null, size: string | undefined): string | undefined {
+export function validSize(
+  options: SizeOptions | null,
+  size: string | undefined,
+): string | undefined {
   if (!options) return size;
   return size && options.sizes.includes(size) ? size : undefined;
 }
 
 /** Cart lines for clothes and shoes that still have no size. */
-export function linesWithoutSize<T extends { product: Product; size?: string }>(lines: T[], categories: Category[]): T[] {
+export function linesWithoutSize<T extends { product: Product; size?: string }>(
+  lines: T[],
+  categories: Category[],
+): T[] {
   return lines.filter((l) => {
     const options = sizeOptions(l.product, categories);
     return sizeMissing(options, validSize(options, l.size));

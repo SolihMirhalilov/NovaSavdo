@@ -7,9 +7,6 @@ import {
   currentSeason,
   displayColor,
   generateLooks,
-  LOOK_BUDGETS,
-  LOOK_OCCASIONS,
-  LOOK_SEASONS,
   LOOK_STYLES,
   itemPart,
   REMOVABLE_PARTS,
@@ -25,6 +22,7 @@ import {
 } from "@/lib/lookGenerator";
 import { hasOutfitPng, outfitImage, type OutfitSelection } from "@/lib/outfit";
 import { OutfitCanvas } from "./OutfitCanvas";
+import { LookFilters, type LookFilterStyle } from "./LookFilters";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
@@ -91,6 +89,12 @@ export function LookSuggestions({
     setWithOuterwear(seasonWantsOuterwear(next));
   };
   const [mine, setMine] = useState(preferMine);
+  // Preview only: ?filters=cards|tabs|dropdowns picks a filter design to compare.
+  const [filterStyle, setFilterStyle] = useState<LookFilterStyle>("cards");
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("filters");
+    if (v === "cards" || v === "tabs" || v === "dropdowns") setFilterStyle(v);
+  }, []);
   const [mainIndex, setMainIndex] = useState(0);
   const [edited, setEdited] = useState<GeneratedLook | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -196,53 +200,25 @@ export function LookSuggestions({
         </p>
       </div>
 
-      <div className="mt-3 space-y-2">
-        {selections.length > 0 && (
-          <ChipRow label={tr("Подбор")}>
-            <Chip active={!useMine} onClick={() => setMine(false)}>
-              {tr("Из всего каталога")}
-            </Chip>
-            <Chip active={useMine} onClick={() => setMine(true)}>
-              {trf("К моим вещам ({n})", { n: selections.length })}
-            </Chip>
-          </ChipRow>
-        )}
-        <ChipRow label={tr("Для кого")}>
-          <Chip active={gender === "men"} onClick={() => setGender("men")}>
-            {tr("Мужчинам")}
-          </Chip>
-          <Chip active={gender === "women"} onClick={() => setGender("women")}>
-            {tr("Женщинам")}
-          </Chip>
-        </ChipRow>
-        <ChipRow label={tr("Сезон")}>
-          {LOOK_SEASONS.map((o) => (
-            <Chip key={o.value} active={season === o.value} onClick={() => pickSeason(o.value)}>
-              {o.value === nowSeason
-                ? trf("{label} · сейчас", { label: tr(o.label) })
-                : tr(o.label)}
-            </Chip>
-          ))}
-        </ChipRow>
-        <ChipRow label={tr("Повод")}>
-          {LOOK_OCCASIONS.map((o) => (
-            <Chip key={o.value} active={occasion === o.value} onClick={() => setOccasion(o.value)}>
-              {tr(o.label)}
-            </Chip>
-          ))}
-        </ChipRow>
-        <ChipRow label={tr("Бюджет")}>
-          {LOOK_BUDGETS.map((b) => (
-            <Chip key={b.label} active={budget === b.value} onClick={() => setBudget(b.value)}>
-              {tr(b.label)}
-            </Chip>
-          ))}
-          <Chip active={withOuterwear} onClick={() => setWithOuterwear((v) => !v)}>
-            {withOuterwear ? "✓ " : ""}
-            {tr("С верхней одеждой")}
-          </Chip>
-        </ChipRow>
-      </div>
+      <LookFilters
+        style={filterStyle}
+        gender={gender}
+        setGender={setGender}
+        occasion={occasion}
+        setOccasion={setOccasion}
+        budget={budget}
+        setBudget={setBudget}
+        season={season}
+        pickSeason={pickSeason}
+        nowSeason={nowSeason}
+        withOuterwear={withOuterwear}
+        setWithOuterwear={setWithOuterwear}
+        mine={
+          selections.length > 0
+            ? { on: useMine, count: selections.length, set: setMine }
+            : undefined
+        }
+      />
 
       {result.droppedOuterwear && (
         <p className="mt-3 text-xs text-muted-foreground">
@@ -592,48 +568,5 @@ function EmptyState({
         </button>
       )}
     </div>
-  );
-}
-
-function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      <div
-        className="-mr-4 flex gap-1.5 overflow-x-auto pr-4 scrollbar-none sm:mr-0 sm:flex-wrap sm:pr-0"
-        role="group"
-        aria-label={label}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-        active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "bg-background hover:bg-muted",
-      )}
-    >
-      {children}
-    </button>
   );
 }

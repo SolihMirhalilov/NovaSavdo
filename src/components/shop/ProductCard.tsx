@@ -46,7 +46,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}
         </div>
         <Link to="/product/$slug" params={{ slug: p.slug }} className="line-clamp-2 text-sm leading-snug hover:text-primary">{p.name}</Link>
-        <span className="text-[11px] text-muted-foreground">{tr("Арт.")} {p.sku} · {out ? t("outOfStock") : `${t("inStock")}: ${p.stock}`}</span>
+        <span className="text-[11px] text-muted-foreground">{tr("Арт.")} {p.sku} · {out ? t("outOfStock") : tr("Под заказ")}</span>
         <button
           disabled={out}
           onClick={quickAdd}

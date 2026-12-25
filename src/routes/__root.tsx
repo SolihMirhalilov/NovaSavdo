@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { loadPersisted } from "@/lib/store";
 
 import appCss from "../styles.css?url";
+import { INSTAGRAM_URL, STORE_PHONE, TELEGRAM_BOT_URL, TELEGRAM_CHANNEL_URL } from "@/lib/contacts";
 
 function NotFoundComponent() {
   return (
@@ -104,6 +105,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Store details for search engines and link previews: the real phone and the social pages.
+const STORE_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  name: "Nuqta",
+  telephone: STORE_PHONE.replace(/[^\d+]/g, ""),
+  address: { "@type": "PostalAddress", addressLocality: "Ташкент", addressCountry: "UZ" },
+  sameAs: [TELEGRAM_CHANNEL_URL, TELEGRAM_BOT_URL, INSTAGRAM_URL],
+}).replace(/</g, "\\u003c");
+
 // Applies the saved (or system) theme before first paint to avoid a flash.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("nova-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
@@ -113,6 +124,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STORE_LD }} />
       </head>
       <body>
         {children}

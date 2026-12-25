@@ -2,6 +2,30 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Под заказ": [
+"Buyurtma asosida",
+"Made to order"
+],
+"Только доступные к заказу": [
+"Faqat buyurtma qilsa bo'ladiganlar",
+"Available to order only"
+],
+"Почему дешевле: мы не берём товар через третьи и четвёртые руки, работаем без перекупщиков и посредников и везём его под заказ, без склада.": [
+"Nega arzon: mahsulotni uchinchi-to'rtinchi qo'l orqali olmaymiz, qayta sotuvchilar va vositachilarsiz ishlaymiz va omborsiz, buyurtma asosida olib kelamiz.",
+"Why it costs less: we don't buy through third or fourth hands, we work with no resellers or middlemen, and we bring items to order, with no warehouse."
+],
+"Мы в соцсетях": [
+"Ijtimoiy tarmoqlarda",
+"Follow us"
+],
+"Telegram-канал": [
+"Telegram kanal",
+"Telegram channel"
+],
+"Telegram-бот": [
+"Telegram bot",
+"Telegram bot"
+],
 "Всё в одной панели": [
 "Hammasi bitta panelda",
 "All in one panel"

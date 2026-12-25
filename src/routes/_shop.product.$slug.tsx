@@ -16,6 +16,9 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
 
+/** Why the price is lower than the crossed-out one, under the price on the product page. */
+const DISCOUNT_NOTE = "Почему дешевле: мы не берём товар через третьи и четвёртые руки, работаем без перекупщиков и посредников и везём его под заказ, без склада.";
+
 export const Route = createFileRoute("/_shop/product/$slug")({
   head: ({ params }) => {
     const p = seedProducts.find((x) => x.slug === params.slug);
@@ -94,9 +97,10 @@ function ProductView({ slug }: { slug: string }) {
             <p className="mt-1 text-sm text-muted-foreground">{tr("Бренд:")} <b className="text-foreground">{p.brand}</b> · Арт. {p.sku} · Штрихкод {p.barcode}</p>
           </div>
           <div className="flex items-baseline gap-3"><span className="text-3xl font-extrabold">{formatUZS(p.price)}</span>{p.oldPrice && <span className="text-lg text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}</div>
+          {p.oldPrice && p.oldPrice > p.price && <p className="-mt-3 text-xs leading-snug text-muted-foreground">{tr(DISCOUNT_NOTE)}</p>}
           {p.variants.colors.length > 0 && <Opt title={`${tr("Цвет")}: ${color ?? ""}`} values={p.variants.colors} value={color} onChange={setColor} />}
           {sizing && <SizeChips options={sizing} value={size} onChange={chooseSize} invalid={sizeError} />}
-          <p className={cn("text-sm font-semibold", p.stock > 0 ? "text-teal" : "text-sale")}>{p.stock > 0 ? `${t("inStock")}: ${p.stock} ${tr("шт.")}` : t("outOfStock")}</p>
+          <p className={cn("text-sm font-semibold", p.stock > 0 ? "text-teal" : "text-sale")}>{p.stock > 0 ? tr("Под заказ") : t("outOfStock")}</p>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-xl border">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3" aria-label={tr("Меньше")}><Minus className="h-4 w-4" /></button>

@@ -1,7 +1,7 @@
 name: sizes-preview
 on:
   push:
-    branches: [sizes-preview]
+    branches: [sizes-preview-2]
 permissions:
   contents: write
 jobs:
@@ -17,7 +17,11 @@ jobs:
           set +e
           { echo "== vitest"; bunx vitest run 2>&1 | tail -40; echo "exit ${PIPESTATUS[0]}"; } > preview-shots/checks.txt
           { echo "== tsc"; bunx tsc --noEmit 2>&1 | tail -40; } >> preview-shots/checks.txt
-          { echo "== eslint (changed files)"; bunx eslint src/lib/sizes.ts src/components/shop/SizePicker.tsx src/test/sizes.test.ts 2>&1 | tail -40; } >> preview-shots/checks.txt
+          FILES="src/lib/sizes.ts src/components/shop/SizePicker.tsx src/test/sizes.test.ts src/lib/cart.ts src/lib/services.ts src/lib/outfit.ts src/lib/tr.ts src/lib/types.ts src/lib/store.ts src/lib/seed.ts src/routes/_shop.product.\$slug.tsx src/routes/_shop.cart.tsx src/routes/_shop.checkout.tsx src/routes/_shop.account.tsx src/routes/_shop.create-your-look.tsx src/components/shop/ProductCard.tsx"
+          { echo "== eslint before fix"; bunx eslint $FILES 2>&1 | tail -15; } >> preview-shots/checks.txt
+          bunx eslint --fix $FILES > /dev/null 2>&1
+          git diff > preview-shots/format.patch
+          { echo "== eslint after fix"; bunx eslint $FILES 2>&1 | tail -40; echo "exit $?"; } >> preview-shots/checks.txt
           { echo "== build"; bun run build > build.log 2>&1; echo "exit $?"; tail -15 build.log; } >> preview-shots/checks.txt
           cat preview-shots/checks.txt
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -29,5 +33,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -f preview-shots/*.png preview-shots/*.json preview-shots/checks.txt || true
+          git add -f preview-shots/*.png preview-shots/*.json preview-shots/checks.txt preview-shots/format.patch || true
+          git stash -q -- src || true
           git commit -m "preview screenshots [skip ci]" && git push

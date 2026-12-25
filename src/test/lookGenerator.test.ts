@@ -448,6 +448,57 @@ describe("generateLooks on the real catalogue", () => {
   });
 });
 
+describe("one style per look on the real catalogue", () => {
+  const FORMAL = /klassik|palto|tufli/i;
+  const SPORTY = /jogger|джоггер|krossov|keda|xudi|hoodie|svitshot|sport|ryukzak|kepka/i;
+  const all = (occasion: LookRequest["occasion"]) =>
+    generateLooks({
+      products: liveOutfitProducts,
+      categories: liveCategories,
+      gender: "men",
+      occasion,
+      season: "autumn-winter",
+      budget: null,
+      withOuterwear: true,
+    }).looks;
+
+  it("never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack", () => {
+    for (const occasion of ["everyday", "date", "work", "toy"] as const)
+      for (const look of all(occasion)) {
+        const names = look.items.map((i) => i.product.allNames || i.product.name);
+        if (names.some((n) => FORMAL.test(n) && !SPORTY.test(n)))
+          expect(
+            names.filter((n) => SPORTY.test(n)),
+            occasion,
+          ).toEqual([]);
+      }
+  });
+
+  it("puts coats into everyday looks too", () => {
+    expect(all("everyday").some((l) => l.items.some((i) => /palto/i.test(i.product.name)))).toBe(
+      true,
+    );
+  });
+
+  it("shows many different products in the first looks, not the same few", () => {
+    for (const occasion of ["everyday", "date", "work"] as const) {
+      const first = all(occasion).slice(0, 4);
+      const distinct = new Set(first.flatMap((l) => l.items.map((i) => i.product.id)));
+      expect(distinct.size, occasion).toBeGreaterThanOrEqual(13);
+    }
+  });
+
+  it("keeps most sport wear out of the first everyday looks", () => {
+    const items = all("everyday")
+      .slice(0, 4)
+      .flatMap((l) => l.items);
+    const sporty = items.filter((i) =>
+      /sport|xudi|hoodie|svitshot|jogger|джоггер/i.test(i.product.name),
+    );
+    expect(sporty.length / items.length).toBeLessThanOrEqual(0.4);
+  });
+});
+
 describe("editing a look on the real catalogue", () => {
   const request: LookRequest = {
     products: liveOutfitProducts,

@@ -1,29 +1,29 @@
 import { chromium } from "playwright";
-const base = "http://127.0.0.1:5173/create-your-look?filters=cards";
+const base = "http://127.0.0.1:5173/create-your-look?filters=";
 const browser = await chromium.launch();
-const views = [[{ width: 1280, height: 900 }, "kompyuter", ["Har kuni", "Ish", "Uchrashuv", "Sport"]], [{ width: 390, height: 844 }, "telefon", ["Har kuni", "Ish"]]];
-for (const [viewport, p, occasions] of views) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
-  page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
-  await page.goto(base, { waitUntil: "networkidle", timeout: 120000 });
-  const section = page.locator("section").filter({ has: page.getByRole("button", { name: /Almashtirish|Заменить/ }) }).first();
-  await section.waitFor({ timeout: 90000 });
-  await page.waitForTimeout(4000);
-  const shoot = async (name) => {
-    await section.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8));
-    await page.waitForTimeout(1000);
-    await section.screenshot({ path: `preview-shots/${name}-${p}.png` });
-  };
-  for (const occ of occasions) {
-    await section.getByRole("button", { name: occ, exact: false }).first().click();
-    await page.waitForTimeout(3500);
-    const slug = occ.toLowerCase().replace(/[^a-z]+/g, "-");
-    await shoot(`posle-${slug}`);
-    if (occ === "Har kuni") {
-      const next = section.getByRole("button", { name: /Boshqa obraz|Другой лук/ }).first();
-      if (await next.count()) { await next.click(); await page.waitForTimeout(2500); await shoot(`posle-${slug}-2-sahifa`); }
+const views = [[{ width: 1280, height: 900 }, "kompyuter", 760], [{ width: 390, height: 844 }, "telefon", 900]];
+for (const [viewport, p, maxH] of views) {
+  for (const style of ["cards", "tabs", "dropdowns"]) {
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
+    await page.goto(base + style, { waitUntil: "networkidle", timeout: 120000 });
+    const section = page.locator("section").filter({ has: page.getByRole("button", { name: /Almashtirish|Заменить/ }) }).first();
+    await section.waitFor({ timeout: 90000 });
+    await page.addStyleTag({ content: "header, nav.fixed, [class*='bottom-0'][class*='fixed'] { display: none !important; }" });
+    await page.waitForTimeout(4000);
+    const shoot = async (name) => {
+      await section.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 4));
+      await page.waitForTimeout(800);
+      const box = await section.boundingBox();
+      await page.screenshot({ path: `preview-shots/filtry-${style}-${p}${name}.png`, fullPage: true, clip: { x: box.x, y: box.y + (await page.evaluate(() => window.scrollY)), width: box.width, height: Math.min(box.height, maxH) } });
+    };
+    await shoot("");
+    const more = section.locator("button[aria-expanded]").first();
+    if (style !== "dropdowns" && (await more.count())) {
+      await more.click();
+      await page.waitForTimeout(1500);
+      await shoot("-otkryto");
     }
+    await page.close();
   }
-  await page.close();
 }
 await browser.close();

@@ -88,7 +88,7 @@ export const seedState: StoreState = {
   orders: [],
   widgets: seedWidgets,
   promotions: seedPromotions,
-  settings: { storeName: "Nuqta", phone: "+998 71 200 00 00", address: "Ташкент, Узбекистан", workingHours: "Ежедневно 9:00–21:00", defaultLocale: "ru" },
+  settings: { storeName: "Nuqta", phone: "+998 99 399 96 33", address: "Ташкент, Узбекистан", workingHours: "Ежедневно 9:00–21:00", defaultLocale: "ru" },
   cart: [],
   favorites: [],
   searchHistory: [],

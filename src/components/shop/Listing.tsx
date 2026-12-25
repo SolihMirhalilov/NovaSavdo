@@ -53,7 +53,7 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
           <input type="number" placeholder={tr("до")} defaultValue={search.max} onBlur={(e) => onChange({ ...search, max: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
       </FacetGroup>
-      <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={!!search.stock} onChange={(e) => onChange({ ...search, stock: e.target.checked || undefined })} className="h-4 w-4 accent-primary" />{tr("Только в наличии")}</label>
+      <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={!!search.stock} onChange={(e) => onChange({ ...search, stock: e.target.checked || undefined })} className="h-4 w-4 accent-primary" />{tr("Только доступные к заказу")}</label>
       {facets.cats.length > 1 && <FacetGroup title={tr("Категория")}>{facets.cats.map((c) => <Check key={c.id} label={c.name} checked={!!search.cat?.includes(c.id)} onChange={() => toggle("cat", c.id)} />)}</FacetGroup>}
       <FacetGroup title={tr("Бренд")}>{facets.brands.map((b) => <Check key={b} label={b} checked={!!search.brand?.includes(b)} onChange={() => toggle("brand", b)} />)}</FacetGroup>
       {facets.sizes.length > 0 && <FacetGroup title={tr("Размер")}><div className="flex flex-wrap gap-1.5">{facets.sizes.map((s) => <Chip key={s} label={s} active={!!search.size?.includes(s)} onClick={() => toggle("size", s)} />)}</div></FacetGroup>}

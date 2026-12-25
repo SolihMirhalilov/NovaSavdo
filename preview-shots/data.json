@@ -1,0 +1,200 @@
+{
+  "products": 197,
+  "withSizes": [
+    {
+      "sku": "SNK-M-001",
+      "name": "Erkaklar kundalik keda / krossovkasi, yumshoq eko-charmdan, oq taglikda",
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ]
+    },
+    {
+      "sku": "BWC-002",
+      "name": "Zamokli yoqali zich trikotaj sviter (Half-Zip), kundalik va ofis uchun qulay model",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "BC-002",
+      "name": "O‘qish, ish va kundalik foydalanish uchun suv o‘tkazmaydigan sig‘imli ryukzak",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "BWCS-002",
+      "name": "Uniseks yarim zamokli svitshot, tik yoqali (Half-Zip Stand Collar Sweatshirt)",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "BC-003",
+      "name": "Zamonaviy va ixcham ayollar yelkaga osiladigan sumkasi, kundalik va klassik uslub uchun",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "COL-WSS-001",
+      "name": "Erkaklar futbol mashg‘ulot sport kostyumi (2-in-1): zamokli sviter va sport shim",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "COL-BC-001",
+      "name": "Ayollar sovg‘alik hamyonlar to‘plami (3 tasi 1 da): klatch, hamyon va vizitnitsa qutida",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "WSCS-001",
+      "name": "Oq rangli minimal printli futbolka, yurakchalar tasviri bilan (Minimal Print T-Shirt)",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "SC-001",
+      "name": "Ayollar uchun bijuteriya to‘plami sovg‘abop qutisi bilan (kumush rang)",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "COL-BC-002",
+      "name": "Ayollar sumkalar to‘plami (6-in-1): katta shoper, o‘rtacha sumka, yelka sumkasi, klatch, hamyon va kalitdon",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "BT-001",
+      "name": "Power Bank 22,5 Vt super tez quvvatlash va raqamli displeyli tashqi akkumulyator (H09)",
+      "sizes": [
+        "10000 mAh",
+        "20000 mAh"
+      ]
+    },
+    {
+      "sku": "BS-001",
+      "name": "Sport sakragichi (skakalka), po‘lat trosli va sirpanmaydigan yumshoq tutqichli",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "COL-BRC-001",
+      "name": "Ixcham futlyardagi manikyur to‘plami, zanglamaydigan po‘latdan",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "BT-002",
+      "name": "Портативная прозрачная LED-панель для чтения книг в темноте (ночник-закладка)",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "BT-003",
+      "name": "Zaryadlanuvchi LED fonar, ixcham va yorqin (qora)",
+      "sizes": [
+        "Universal"
+      ]
+    },
+    {
+      "sku": "BWCU-001",
+      "name": "Qishki issiq kurtka (uniseks), kundalik uslub uchun (qora / sutrang oq)",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "BWCU-002",
+      "name": "Qalin issiq jogger shim, Sherpa fleece ichki qatlamli va «C» logotipli",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "sku": "WSS-001",
+      "name": "Erkaklar nafas oluvchi sport va kundalik krossovkasi",
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ]
+    },
+    {
+      "sku": "BWC-003",
+      "name": "Issiq qishki trikotaj shapka, yagona o‘lcham (Oversize)",
+      "sizes": [
+        "Oversize"
+      ]
+    },
+    {
+      "sku": "GWCS-001",
+      "name": "Uniseks bazaviy oversize xudi, kapishonli (Basic Oversize Hoodie)",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    }
+  ],
+  "categories": [
+    "men",
+    "women",
+    "home",
+    "kids",
+    "tech-accessories",
+    "men-accessories",
+    "entertainment",
+    "men-shirts",
+    "men-shoes",
+    "women-dresses",
+    "women-bags",
+    "kitchen",
+    "chargers",
+    "audio"
+  ]
+}

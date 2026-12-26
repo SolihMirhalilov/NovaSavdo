@@ -22,7 +22,7 @@ import {
 } from "@/lib/lookGenerator";
 import { hasOutfitPng, outfitImage, type OutfitSelection } from "@/lib/outfit";
 import { OutfitCanvas } from "./OutfitCanvas";
-import { LookFilters, type LookFilterStyle } from "./LookFilters";
+import { LookFilters } from "./LookFilters";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
@@ -89,12 +89,6 @@ export function LookSuggestions({
     setWithOuterwear(seasonWantsOuterwear(next));
   };
   const [mine, setMine] = useState(preferMine);
-  // Preview only: ?filters=cards|tabs|dropdowns picks a filter design to compare.
-  const [filterStyle, setFilterStyle] = useState<LookFilterStyle>("cards");
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("filters");
-    if (v === "cards" || v === "tabs" || v === "dropdowns") setFilterStyle(v);
-  }, []);
   const [mainIndex, setMainIndex] = useState(0);
   const [edited, setEdited] = useState<GeneratedLook | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -201,7 +195,6 @@ export function LookSuggestions({
       </div>
 
       <LookFilters
-        style={filterStyle}
         gender={gender}
         setGender={setGender}
         occasion={occasion}

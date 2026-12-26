@@ -314,6 +314,9 @@ export function productStyles(product: Product): LookStyle[] {
 const NOT_CLASSIC =
   /sport|спорт|football|futbol\b|trening|training|krossov|кроссов|keda|\bкед|sneaker|jogger|джоггер|xudi|hudi|худи|hoodie|svitshot|свитшот|sweatshirt|futbolka|футболк|t-?shirt|kepka|beysbolka|кепк|ryukzak|рюкзак|backpack|sling|balaklava|балаклав|bomber|бомбер|puxovik|пухов|vetrovka|ветровк|\bflis|флис/;
 
+/** Knitwear and vests stay out of sport looks even when they count as outerwear. */
+const KNIT_LAYER = /kardigan|кардиган|jiletka|жилет|trikotaj|трикотаж|to.?qilgan|vest\b/;
+
 /**
  * Whether a product may go into a look of this style. Strict, so that a look reads as one style:
  * a classic look takes nothing sporty, an everyday look takes nothing made mainly for sport.
@@ -321,9 +324,21 @@ const NOT_CLASSIC =
  */
 export function fitsStyle(product: Product, style: LookStyle): boolean {
   const styles = productStyles(product);
-  if (!styles.includes(style)) return false;
   const raw = product.specs?.[LOOK_STYLE_KEY];
-  if (parseStyles(typeof raw === "string" ? raw : undefined).length) return true;
+  const adminSet = parseStyles(typeof raw === "string" ? raw : undefined).length > 0;
+  // A warm everyday jacket (a puffer, a fleece, a bomber) goes over a tracksuit too,
+  // so a sport look isn't stuck with the one sport windbreaker in the catalogue.
+  if (
+    style === "sport" &&
+    !adminSet &&
+    lookPart(product) === "outer" &&
+    styles.includes("casual") &&
+    !FORMAL.test(normalize(product.allNames || product.name)) &&
+    !KNIT_LAYER.test(normalize(product.allNames || product.name))
+  )
+    return true;
+  if (!styles.includes(style)) return false;
+  if (adminSet) return true;
   if (style === "classic") return !NOT_CLASSIC.test(normalize(product.allNames || product.name));
   if (style === "casual") return styles[0] !== "sport";
   return true;
@@ -915,6 +930,31 @@ function build(
  * Picks varied looks: a product already shown in an earlier look pulls the next look down, so the
  * first looks a shopper sees bring as many different products as they can.
  */
+/**
+ * The label shown on a look, from what is actually in it: a casual look with classic trousers
+ * and a coat reads «Smart casual», one with hoodies and sneakers reads «Sport casual».
+ */
+export function lookStyleLabel(look: Pick<GeneratedLook, "items" | "style">): string {
+  if (look.style === "sport") return "Спорт";
+  let formal = 0,
+    sporty = 0;
+  for (const item of look.items) {
+    const text = normalize(item.product.allNames || item.product.name);
+    const isSporty = SPORT_WEAR.test(text) || productStyles(item.product)[0] === "sport";
+    const leaning = SPORT_LEANING.test(text);
+    if (isSporty) sporty += 1;
+    else if (leaning) sporty += 0.5;
+    else if (FORMAL.test(text)) formal += 1;
+  }
+  if (look.style === "classic") return formal >= 3 ? "Классика" : "Смарт-классика";
+  if (formal >= 3) return "Смарт-кэжуал";
+  if (sporty >= 2) return "Спорт-кэжуал";
+  if (formal >= 1) return "Смарт-кэжуал";
+  return "Кэжуал";
+}
+
+const OUTER_REUSE_PENALTY = 0.9;
+
 function diverse(
   looks: GeneratedLook[],
   limit: number,
@@ -929,8 +969,15 @@ function diverse(
       bestValue = -Infinity;
     for (let i = 0; i < remaining.length; i++) {
       const look = remaining[i]!;
-      const penalty =
-        look.items.reduce((sum, item) => sum + (used.get(item.product.id) ?? 0), 0) * reusePenalty;
+      // The jacket or coat is the piece a shopper notices first, so the same one again
+      // counts far more than the same trousers again.
+      const penalty = look.items.reduce(
+        (sum, item) =>
+          sum +
+          (used.get(item.product.id) ?? 0) *
+            (lookPart(item.product) === "outer" ? OUTER_REUSE_PENALTY : reusePenalty),
+        0,
+      );
       const fresh = look.items.filter((item) => !used.has(item.product.id)).length;
       const value = look.score - penalty + (picked.length ? fresh * newBonus : 0);
       if (value > bestValue) {

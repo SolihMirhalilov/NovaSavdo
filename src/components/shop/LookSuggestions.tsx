@@ -7,7 +7,7 @@ import {
   currentSeason,
   displayColor,
   generateLooks,
-  LOOK_STYLES,
+  lookStyleLabel,
   itemPart,
   REMOVABLE_PARTS,
   removeLookItem,
@@ -227,7 +227,7 @@ export function LookSuggestions({
             <div className="relative">
               <LookCollage items={look.items} />
               <span className="absolute left-3 top-3 z-10 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm">
-                {tr(LOOK_STYLES.find((s) => s.value === look.style)?.label ?? look.style)}
+                {tr(lookStyleLabel(look))}
               </span>
               {count > 1 && (
                 <button

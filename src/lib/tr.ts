@@ -1226,6 +1226,22 @@ const DICT: Record<string, [string, string]> = {
 "Bu vaziyat uchun obraz hozircha yig'ilmaydi. Pastda obrazni o'zingiz yig'ishingiz mumkin.",
 "No look can be built for this occasion yet. You can build a look yourself below."
 ],
+"Смарт-классика": [
+"Smart klassika",
+"Smart classic"
+],
+"Смарт-кэжуал": [
+"Smart casual",
+"Smart casual"
+],
+"Спорт-кэжуал": [
+"Sport casual",
+"Sport casual"
+],
+"Кэжуал": [
+"Casual",
+"Casual"
+],
 "Классика": [
 "Klassika",
 "Classic"

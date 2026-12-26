@@ -13,6 +13,7 @@ import {
   fitsStyle,
   itemPart,
   lookPart,
+  lookStyleLabel,
   LOOK_OCCASIONS,
   parseSeasons,
   parseStyles,
@@ -496,6 +497,30 @@ describe("one style per look on the real catalogue", () => {
       /sport|xudi|hoodie|svitshot|jogger|джоггер/i.test(i.product.name),
     );
     expect(sporty.length / items.length).toBeLessThanOrEqual(0.4);
+  });
+
+  it("changes the jacket or coat from look to look in the first looks", () => {
+    for (const occasion of ["everyday", "date", "sport"] as const) {
+      const outers = all(occasion)
+        .slice(0, 12)
+        .flatMap((l) => l.items.filter((i) => lookPart(i.product) === "outer"))
+        .map((i) => i.product.id);
+      expect(new Set(outers).size, occasion).toBeGreaterThanOrEqual(Math.min(6, outers.length));
+    }
+  });
+
+  it("gives a tracksuit look a warm jacket, never a knit cardigan or a vest", () => {
+    const outers = all("sport").flatMap((l) =>
+      l.items.filter((i) => lookPart(i.product) === "outer").map((i) => i.product.name),
+    );
+    expect(new Set(outers).size).toBeGreaterThan(3);
+    expect(outers.filter((n) => /kardigan|jiletka|palto/i.test(n))).toEqual([]);
+  });
+
+  it("labels each look by what is in it, not only by the tab", () => {
+    const labels = new Set(all("everyday").map((l) => lookStyleLabel(l)));
+    expect(labels.size).toBeGreaterThan(1);
+    expect(all("sport").every((l) => lookStyleLabel(l) === "Спорт")).toBe(true);
   });
 });
 

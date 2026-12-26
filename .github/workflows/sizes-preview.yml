@@ -1,7 +1,8 @@
 name: sizes-preview
 on:
+  workflow_dispatch:
   push:
-    branches: [sizes-preview-2]
+    branches: [sizes-preview-3]
 permissions:
   contents: write
 jobs:

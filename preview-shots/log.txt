@@ -1,0 +1,31 @@
+products 40 Erkaklar uchun zamonaviy bomber kurtka Erkaklar komplekti — Xudi + Jogger shim Erkaklar uchun baland qishki botinkalar
+cancel_my_order 11111111-1111-4111-8111-111111111111
+desktop-uz cancel buttons left: 0
+cancel_my_order 11111111-1111-4111-8111-111111111111
+desktop-ru cancel buttons left: 0
+cancel_my_order 11111111-1111-4111-8111-111111111111
+desktop-en cancel buttons left: 0
+cancel_my_order 11111111-1111-4111-8111-111111111111
+phone-uz cancel buttons left: 0
+cancel_my_order 11111111-1111-4111-8111-111111111111
+phone-ru cancel buttons left: 0
+cancel_my_order 11111111-1111-4111-8111-111111111111
+phone-en cancel buttons left: 0
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:13:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+dialog: Buyurtma #1042 bekor qilinsinmi? Mahsulotlar omborga qaytadi.
+admin PATCH 1042 {"status":"cancelled"}
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:13:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+dialog: Buyurtma #1042 bekor qilinsinmi? Mahsulotlar omborga qaytadi.
+admin PATCH 1042 {"status":"cancelled"}

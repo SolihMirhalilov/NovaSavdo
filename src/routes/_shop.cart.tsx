@@ -9,7 +9,8 @@ import { rememberable, sizeMissing, sizeOptions, validSize } from "@/lib/sizes";
 import { SizeSelect } from "@/components/shop/SizePicker";
 import { useStore } from "@/lib/store";
 import { Empty } from "./_shop.favorites";
-import { tr } from "@/lib/tr";
+import { tr, trf } from "@/lib/tr";
+import { applyQuantityDiscount } from "@/lib/quantityDiscount";
 
 export const Route = createFileRoute("/_shop/cart")({
   head: () => meta("Корзина", "Товары в вашей корзине Nuqta."),
@@ -20,7 +21,9 @@ function Cart() {
   const cart = useStore((s) => s.cart);
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
-  const lines = cartLines(cart, products).map((l) => {
+  const tiers = useStore((s) => s.quantityTiers) ?? [];
+  const priced = applyQuantityDiscount(cartLines(cart, products), tiers);
+  const lines = priced.lines.map((l) => {
     const sizing = sizeOptions(l.product, categories);
     return { ...l, sizing, chosenSize: validSize(sizing, l.size) };
   });
@@ -48,7 +51,9 @@ function Cart() {
                     }}
                   />
                 )}
-                {!!l.outfitDiscountPercent && <p className="text-xs font-semibold text-sale">Скидка образа −{l.outfitDiscountPercent}% · <span className="line-through opacity-70">{formatUZS(l.originalUnitPrice ?? l.product.price)}</span></p>}
+                {l.quantityDiscountPercent ? (
+                  <p className="text-xs font-semibold text-sale">{trf("Скидка за количество −{p}%", { p: l.quantityDiscountPercent })} · <span className="line-through opacity-70">{formatUZS(l.product.price)}</span></p>
+                ) : !!l.outfitDiscountPercent && <p className="text-xs font-semibold text-sale">{trf("Скидка образа −{p}%", { p: l.outfitDiscountPercent })} · <span className="line-through opacity-70">{formatUZS(l.originalUnitPrice ?? l.product.price)}</span></p>}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center rounded-lg border">
                     <button onClick={() => cartService.setQty(l, l.quantity - 1)} className="p-2" aria-label={tr("Меньше")}><Minus className="h-3.5 w-3.5" /></button>
@@ -62,7 +67,7 @@ function Cart() {
             </li>
           ))}
         </ul>
-        <OrderSummary lines={lines}>
+        <OrderSummary lines={lines} quantity={priced.summary}>
           {missing.length ? (
             <>
               <p className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{tr("Выберите размер у отмеченных товаров, чтобы оформить заказ.")}</p>

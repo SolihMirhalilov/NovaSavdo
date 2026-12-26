@@ -10,6 +10,7 @@ import { orderService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
 import { linesWithoutSize } from "@/lib/sizes";
+import { applyQuantityDiscount } from "@/lib/quantityDiscount";
 
 export const Route = createFileRoute("/_shop/checkout")({
   head: () => meta("Оформление заказа", "Оформите заказ в Nuqta: только имя и телефон, оплата при получении."),
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/_shop/checkout")({
 
 function Checkout() {
   const navigate = useNavigate();
-  const lines = cartLines(useStore((s) => s.cart), useStore((s) => s.products));
+  const priced = applyQuantityDiscount(cartLines(useStore((s) => s.cart), useStore((s) => s.products)), useStore((s) => s.quantityTiers) ?? []);
+  const lines = priced.lines;
   const profile = useStore((s) => s.profile);
   const categories = useStore((s) => s.categories);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -61,7 +63,7 @@ function Checkout() {
           <label className="block space-y-1.5"><span className="text-sm font-semibold">{tr("Комментарий")}</span><textarea name="comment" rows={3} maxLength={500} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary" /></label>
           <p className="rounded-xl bg-primary/5 p-3 text-sm text-muted-foreground">{tr("Онлайн-оплата не нужна. После оформления менеджер позвонит вам, чтобы подтвердить заказ и доставку.")}</p>
         </div>
-        <OrderSummary lines={lines}><button type="submit" disabled={busy} className="w-full disabled:opacity-60 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">{tr("Подтвердить заказ")}</button></OrderSummary>
+        <OrderSummary lines={lines} quantity={priced.summary}><button type="submit" disabled={busy} className="w-full disabled:opacity-60 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">{tr("Подтвердить заказ")}</button></OrderSummary>
       </form>
     </div>
   );

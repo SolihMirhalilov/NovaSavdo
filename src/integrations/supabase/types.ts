@@ -349,6 +349,7 @@ export type Database = {
           outfit_discount_percent: number
           outfit_rule_id: string | null
           price: number
+          quantity_discount_percent: number
           product_id: string | null
           quantity: number
           size: string | null
@@ -365,6 +366,7 @@ export type Database = {
           outfit_discount_percent?: number
           outfit_rule_id?: string | null
           price: number
+          quantity_discount_percent?: number
           product_id?: string | null
           quantity: number
           size?: string | null
@@ -380,6 +382,7 @@ export type Database = {
           outfit_discount_percent?: number
           outfit_rule_id?: string | null
           price?: number
+          quantity_discount_percent?: number
           product_id?: string | null
           quantity?: number
           size?: string | null
@@ -476,6 +479,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      quantity_discount_tiers: {
+        Row: {
+          created_at: string
+          discount_percentage: number
+          ends_at: string
+          id: string
+          is_active: boolean
+          minimum_quantity: number
+          starts_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discount_percentage: number
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity: number
+          starts_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          discount_percentage?: number
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity?: number
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       outfit_discount_rules: {
         Row: {
@@ -989,6 +1026,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      quantity_discount_for: { Args: { _count: number }; Returns: number }
       cancel_my_order: { Args: { _order: string; _phone: string }; Returns: string }
       log_search: { Args: { _q: string }; Returns: undefined }
       my_order_statuses: {

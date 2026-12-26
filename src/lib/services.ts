@@ -1,4 +1,5 @@
-import { addToCart, changeSize, setQuantity } from "./cart";
+import { addToCart, cartLines, changeSize, setQuantity } from "./cart";
+import { applyQuantityDiscount } from "./quantityDiscount";
 import type { MySizes, SizeKind } from "./sizes";
 import { uid } from "./format";
 import { getState, refreshCatalog, setState } from "./store";
@@ -64,14 +65,13 @@ export const searchService = {
 export const orderService = {
   async create(input: { customerName: string; phone: string; address?: string; comment?: string }): Promise<Order> {
     const s = getState();
-    const items = s.cart.flatMap((c) => {
-      const p = s.products.find((x) => x.id === c.productId);
-      return p ? [{
-        productId: p.id, name: p.name, price: c.unitPrice ?? p.price, originalPrice: c.originalUnitPrice ?? p.price,
-        quantity: c.quantity, size: c.size, color: c.color, outfitGroupId: c.outfitGroupId,
-        outfitRuleId: c.outfitRuleId, outfitDiscountPercent: c.outfitDiscountPercent,
-      }] : [];
-    });
+    // Same prices the cart showed, quantity discount included; the server's total is the one kept.
+    const { lines } = applyQuantityDiscount(cartLines(s.cart, s.products), s.quantityTiers ?? []);
+    const items = lines.map((l) => ({
+      productId: l.product.id, name: l.product.name, price: l.unitPrice ?? l.product.price, originalPrice: l.originalUnitPrice ?? l.product.price,
+      quantity: l.quantity, size: l.size, color: l.color, outfitGroupId: l.outfitGroupId,
+      outfitRuleId: l.outfitRuleId, outfitDiscountPercent: l.outfitDiscountPercent, quantityDiscountPercent: l.quantityDiscountPercent,
+    }));
     const res = await placeOrder({ ...input, items });
     const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), status: "new", createdAt: new Date().toISOString() };
     setState((st) => ({

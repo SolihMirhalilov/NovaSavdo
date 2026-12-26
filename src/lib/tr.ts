@@ -2,6 +2,30 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Скидка за {n} {items} (−{p}%)": [
+"{n} {items} uchun chegirma (−{p}%)",
+"Discount for {n} {items} (−{p}%)"
+],
+"Добавьте ещё {n} {items}, и скидка на весь заказ будет {p}%": [
+"Yana {n} {items} qo'shing, butun buyurtmaga {p}% chegirma bo'ladi",
+"Add {n} more {items} to get {p}% off the whole order"
+],
+"У вас самая большая скидка за количество: {p}%": [
+"Sizda miqdor uchun eng katta chegirma: {p}%",
+"You have the biggest quantity discount: {p}%"
+],
+"Чем больше вещей в заказе, тем больше скидка": [
+"Buyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta",
+"The more items in your order, the bigger the discount"
+],
+"Скидка за количество −{p}%": [
+"Miqdor uchun chegirma −{p}%",
+"Quantity discount −{p}%"
+],
+"Скидка образа −{p}%": [
+"Obraz chegirmasi −{p}%",
+"Look discount −{p}%"
+],
 "Под заказ": [
 "Buyurtma asosida",
 "Made to order"

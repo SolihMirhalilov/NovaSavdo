@@ -74,6 +74,7 @@ export interface OrderItem {
   originalPrice?: number;
   outfitRuleId?: string;
   outfitDiscountPercent?: number;
+  quantityDiscountPercent?: number;
 }
 
 export interface Order {
@@ -157,4 +158,6 @@ export interface StoreState {
   locale: Locale;
   /** The shopper's own sizes (top, trousers, shoes), see lib/sizes.ts. */
   mySizes?: Partial<Record<"top" | "bottom" | "shoes", string>>;
+  /** Active "more items, bigger discount" tiers from the database (not saved in the browser). */
+  quantityTiers?: { minimumQuantity: number; percent: number }[];
 }

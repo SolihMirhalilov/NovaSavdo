@@ -59,6 +59,7 @@ function Page() {
             <div className="flex justify-end"><Btn variant="outline" className="text-destructive" onClick={() => void setStatus(open, "cancelled")}><Ban className="h-4 w-4" />Buyurtmani bekor qilish</Btn></div>
           )}
           <OrderTracking order={open} onChange={() => void load()} />
+          <QuantityDiscountLine items={open.order_items} />
           <p className="text-right text-base font-bold">Jami: {formatUZS(Number(open.total))}</p>
           <form onSubmit={(e) => { e.preventDefault(); void saveNote(open, String(new FormData(e.currentTarget).get("note") ?? "")); }} className="space-y-2">
             <Area label="Ichki izoh" name="note" defaultValue={open.internal_note ?? ""} /><div className="flex justify-end"><Btn type="submit">Saqlash</Btn></div>
@@ -78,4 +79,13 @@ function stockError(message: string) {
 function cancelledLine(o: O) {
   const who = o.cancelled_by === "customer" ? "Mijoz saytda bekor qildi" : "Bekor qilindi";
   return o.cancelled_at ? `${who} · ${new Date(o.cancelled_at).toLocaleString()}` : who;
+}
+
+/** Shows the "more items, bigger discount" the order got, and how much it saved, next to the total. */
+function QuantityDiscountLine({ items }: { items: O["order_items"] }) {
+  const percent = Math.max(0, ...items.map((i) => i.quantity_discount_percent ?? 0));
+  if (!percent) return null;
+  const count = items.reduce((s, i) => s + i.quantity, 0);
+  const saved = items.reduce((s, i) => s + (i.quantity_discount_percent ? (Number(i.original_price ?? i.price) - Number(i.price)) * i.quantity : 0), 0);
+  return <p className="text-right text-sale">Скидка за количество ({count} шт.): −{percent}% · −{formatUZS(saved)}</p>;
 }

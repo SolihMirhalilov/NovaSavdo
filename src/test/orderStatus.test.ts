@@ -1,17 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { ORDER_STATUS, canCustomerCancel, cancelErrorKind, mergeOrderStatuses } from "@/lib/orderStatus";
+import {
+  ORDER_STATUS,
+  canCustomerCancel,
+  cancelErrorKind,
+  mergeOrderStatuses,
+} from "@/lib/orderStatus";
 import type { Order } from "@/lib/types";
 
-const order = (id: string, status: Order["status"]): Order => ({ id, number: 1, customerName: "A", phone: "+998901112233", items: [], total: 0, status, createdAt: "" });
+const order = (id: string, status: Order["status"]): Order => ({
+  id,
+  number: 1,
+  customerName: "A",
+  phone: "+998901112233",
+  items: [],
+  total: 0,
+  status,
+  createdAt: "",
+});
 
 describe("order cancellation", () => {
   it("lets the buyer cancel only before the shop starts preparing", () => {
-    expect(["new", "pending", "confirmed"].every((s) => canCustomerCancel(s as Order["status"]))).toBe(true);
-    expect(["processing", "ready", "shipped", "delivered", "cancelled"].some((s) => canCustomerCancel(s as Order["status"]))).toBe(false);
+    expect(
+      ["new", "pending", "confirmed"].every((s) => canCustomerCancel(s as Order["status"])),
+    ).toBe(true);
+    expect(
+      ["processing", "ready", "shipped", "delivered", "cancelled"].some((s) =>
+        canCustomerCancel(s as Order["status"]),
+      ),
+    ).toBe(false);
   });
 
   it("has a label for every status the database knows", () => {
-    for (const s of ["new", "pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"]) expect(ORDER_STATUS[s as Order["status"]]).toBeTruthy();
+    for (const s of [
+      "new",
+      "pending",
+      "confirmed",
+      "processing",
+      "ready",
+      "shipped",
+      "delivered",
+      "cancelled",
+    ])
+      expect(ORDER_STATUS[s as Order["status"]]).toBeTruthy();
   });
 
   it("takes the server's status and who cancelled", () => {
@@ -23,7 +53,7 @@ describe("order cancellation", () => {
       { id: "c", status: "bogus" },
     ]);
     expect(next.map((o) => o.status)).toEqual(["cancelled", "new", "confirmed"]);
-    expect(next[0].cancelledBy).toBe("admin");
+    expect(next[0]?.cancelledBy).toBe("admin");
     expect(next[1]).toBe(list[1]);
   });
 

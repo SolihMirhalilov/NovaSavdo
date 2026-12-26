@@ -1,0 +1,43 @@
+products 60 Ayollar uchun qisqa palto Erkaklar komplekti — Xudi + Jogger shim Erkaklar uchun baland qishki botinkalar Erkaklar uchun qalin to'qilgan sviter
+desktop-uz-1-cart-5-items | row: 5 ta narsa uchun chegirma (−8%)−83 760 so'm | hint: Yana 3 ta narsa qo'shing, butun buyurtmaga 12% chegirma bo'ladiBuyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta: 3+ dona −5% · 5+ dona −8% · 8+ dona −12%
+desktop-uz-2-checkout | row: 5 ta narsa uchun chegirma (−8%)−83 760 so'm | hint: Yana 3 ta narsa qo'shing, butun buyurtmaga 12% chegirma bo'ladiBuyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta: 3+ dona −5% · 5+ dona −8% · 8+ dona −12%
+desktop-ru-1-cart-5-items | row: Скидка за 5 вещей (−8%)−83 760 сум | hint: Добавьте ещё 3 вещи, и скидка на весь заказ будет 12%Чем больше вещей в заказе, тем больше скидка: 3+ шт. −5% · 5+ шт. −8% · 8+ шт. −12%
+desktop-ru-2-checkout | row: Скидка за 5 вещей (−8%)−83 760 сум | hint: Добавьте ещё 3 вещи, и скидка на весь заказ будет 12%Чем больше вещей в заказе, тем больше скидка: 3+ шт. −5% · 5+ шт. −8% · 8+ шт. −12%
+desktop-en-1-cart-5-items | row: Discount for 5 items (−8%)−83 760 UZS | hint: Add 3 more items to get 12% off the whole orderThe more items in your order, the bigger the discount: 3+ pcs −5% · 5+ pcs −8% · 8+ pcs −12%
+desktop-en-2-checkout | row: Discount for 5 items (−8%)−83 760 UZS | hint: Add 3 more items to get 12% off the whole orderThe more items in your order, the bigger the discount: 3+ pcs −5% · 5+ pcs −8% · 8+ pcs −12%
+desktop-ru-3-cart-2-items | row:  | hint: Добавьте ещё 1 вещь, и скидка на весь заказ будет 5%Чем больше вещей в заказе, тем больше скидка: 3+ шт. −5% · 5+ шт. −8% · 8+ шт. −12%
+phone-uz-1-cart-5-items | row: 5 ta narsa uchun chegirma (−8%)−83 760 so'm | hint: Yana 3 ta narsa qo'shing, butun buyurtmaga 12% chegirma bo'ladiBuyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta: 3+ dona −5% · 5+ dona −8% · 8+ dona −12%
+phone-uz-2-checkout | row: 5 ta narsa uchun chegirma (−8%)−83 760 so'm | hint: Yana 3 ta narsa qo'shing, butun buyurtmaga 12% chegirma bo'ladiBuyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta: 3+ dona −5% · 5+ dona −8% · 8+ dona −12%
+phone-ru-1-cart-5-items | row: Скидка за 5 вещей (−8%)−83 760 сум | hint: Добавьте ещё 3 вещи, и скидка на весь заказ будет 12%Чем больше вещей в заказе, тем больше скидка: 3+ шт. −5% · 5+ шт. −8% · 8+ шт. −12%
+phone-en-1-cart-5-items | row: Discount for 5 items (−8%)−83 760 UZS | hint: Add 3 more items to get 12% off the whole orderThe more items in your order, the bigger the discount: 3+ pcs −5% · 5+ pcs −8% · 8+ pcs −12%
+phone-ru-3-cart-2-items | row:  | hint: Добавьте ещё 1 вещь, и скидка на весь заказ будет 5%Чем больше вещей в заказе, тем больше скидка: 3+ шт. −5% · 5+ шт. −8% · 8+ шт. −12%
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+desktop admin order line: Скидка за количество (5 шт.): −8% · −83 760 so'm
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Failed to load resource: the server responded with a status of 401 ()
+admin console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+phone admin order line: Скидка за количество (5 шт.): −8% · −83 760 so'm

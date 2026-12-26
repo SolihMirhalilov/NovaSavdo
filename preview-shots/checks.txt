@@ -1,0 +1,56 @@
+== vitest
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/runner/work/NovaSavdo/NovaSavdo[39m
+
+ [32m✓[39m src/test/sizes.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/test/outfit.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/test/quantityDiscount.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/test/homeSections.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/badges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/outfitPngImport.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/orderStatus.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/adminAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 245[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 5911[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1308[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 1166[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1359[2mms[22m[39m
+     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 368[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 399[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m131 passed[39m[22m[90m (131)[39m
+[2m   Start at [22m 17:02:28
+[2m   Duration [22m 7.18s[2m (transform 1.20s, setup 1.72s, import 2.96s, tests 6.29s, environment 5.82s)[22m
+
+exit 0
+== tsc
+src/lib/zip.ts(14,10): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(14,18): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,11): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,19): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,37): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,56): error TS2532: Object is possibly 'undefined'.
+exit 2
+== eslint
+exit 0
+== build
+exit 0
+.output/server/_libs/supabase__realtime-js+unenv.mjs        83.62 kB │ gzip:  21.55 kB
+.output/server/_libs/tailwind-merge.mjs                     88.13 kB │ gzip:  15.66 kB
+.output/server/_libs/zod.mjs                                99.96 kB │ gzip:  17.28 kB
+.output/server/_libs/supabase__postgrest-js.mjs            112.05 kB │ gzip:  23.70 kB
+.output/server/_libs/@supabase/storage-js+[...].mjs        127.77 kB │ gzip:  24.14 kB
+.output/server/_libs/supabase__auth-js+tslib.mjs           322.66 kB │ gzip:  65.71 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs      754.46 kB │ gzip: 159.84 kB
+
+[32m✓ built in 521ms[39m
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`

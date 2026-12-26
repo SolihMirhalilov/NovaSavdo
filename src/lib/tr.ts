@@ -26,6 +26,18 @@ const DICT: Record<string, [string, string]> = {
 "Telegram bot",
 "Telegram bot"
 ],
+"Настроить": [
+"Sozlash",
+"Adjust"
+],
+"Готово": [
+"Tayyor",
+"Done"
+],
+"Без верхней одежды": [
+"Ustki kiyimsiz",
+"Without outerwear"
+],
 "Всё в одной панели": [
 "Hammasi bitta panelda",
 "All in one panel"

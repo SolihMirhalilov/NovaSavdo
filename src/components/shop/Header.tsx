@@ -10,6 +10,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CategoryIcon } from "./CategoryIcon";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
+import { SocialIconLinks } from "./SocialLinks";
+import { telHref } from "@/lib/contacts";
 import { tr } from "@/lib/tr";
 
 export function Header() {
@@ -28,7 +30,8 @@ export function Header() {
           <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{settings.address}</span>
           <div className="flex items-center gap-4">
             <Link to="/about" className="font-semibold hover:underline">{tr("О Nuqta")}</Link>
-            <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>
+            <a href={telHref(settings.phone)} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>
+            <SocialIconLinks />
             <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent font-semibold [&>option]:bg-background [&>option]:text-foreground" aria-label={tr("Язык")}>
               <option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option>
             </select>

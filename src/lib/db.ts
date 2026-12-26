@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { storePhone } from "./contacts";
 import type { OutfitCountTier } from "./outfit";
 import type { Category, HomeWidget, Product, ProductOutfitSettings, StoreSettings, Locale } from "./types";
 
@@ -43,7 +44,7 @@ export async function fetchCatalog(locale: Locale) {
       limit: w.item_limit, isEnabled: w.is_enabled, sortOrder: w.sort_order,
     }));
   const s = settings.data;
-  const storeSettings: StoreSettings | null = s ? { storeName: s.store_name, phone: s.phone, address: s.address, workingHours: s.working_hours, defaultLocale: s.default_locale as Locale } : null;
+  const storeSettings: StoreSettings | null = s ? { storeName: s.store_name, phone: storePhone(s.phone), address: s.address, workingHours: s.working_hours, defaultLocale: s.default_locale as Locale } : null;
   return { categories, products, widgets: homeWidgets, settings: storeSettings };
 }
 

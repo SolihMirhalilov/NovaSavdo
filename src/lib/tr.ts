@@ -2,6 +2,30 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Под заказ": [
+"Buyurtma asosida",
+"Made to order"
+],
+"Только доступные к заказу": [
+"Faqat buyurtma qilsa bo'ladiganlar",
+"Available to order only"
+],
+"Почему дешевле: мы не берём товар через третьи и четвёртые руки, работаем без перекупщиков и посредников и везём его под заказ, без склада.": [
+"Nega arzon: mahsulotni uchinchi-to'rtinchi qo'l orqali olmaymiz, qayta sotuvchilar va vositachilarsiz ishlaymiz va omborsiz, buyurtma asosida olib kelamiz.",
+"Why it costs less: we don't buy through third or fourth hands, we work with no resellers or middlemen, and we bring items to order, with no warehouse."
+],
+"Мы в соцсетях": [
+"Ijtimoiy tarmoqlarda",
+"Follow us"
+],
+"Telegram-канал": [
+"Telegram kanal",
+"Telegram channel"
+],
+"Telegram-бот": [
+"Telegram bot",
+"Telegram bot"
+],
 "Настроить": [
 "Sozlash",
 "Adjust"
@@ -630,6 +654,22 @@ const DICT: Record<string, [string, string]> = {
 "Katalogga",
 "To catalog"
 ],
+"Выберите вещи, сайт соберёт их в один образ": [
+"Narsalarni tanlang, sayt ularni bir obrazga jamlaydi",
+"Pick the pieces and the site puts them into one look"
+],
+"Выбрано": [
+"Tanlandi",
+"Selected"
+],
+"Добавить ещё": [
+"Yana qo'shish",
+"Add more"
+],
+"Начать": [
+"Boshlash",
+"Start"
+],
 "Подобрать стиль": [
 "Uslubingizni tanlang",
 "Find your style"
@@ -1162,6 +1202,22 @@ const DICT: Record<string, [string, string]> = {
 "Bu vaziyat uchun obraz hozircha yig'ilmaydi. Pastda obrazni o'zingiz yig'ishingiz mumkin.",
 "No look can be built for this occasion yet. You can build a look yourself below."
 ],
+"Смарт-классика": [
+"Smart klassika",
+"Smart classic"
+],
+"Смарт-кэжуал": [
+"Smart casual",
+"Smart casual"
+],
+"Спорт-кэжуал": [
+"Sport casual",
+"Sport casual"
+],
+"Кэжуал": [
+"Casual",
+"Casual"
+],
 "Классика": [
 "Klassika",
 "Classic"
@@ -1209,6 +1265,22 @@ const DICT: Record<string, [string, string]> = {
 "Осень–зима": [
 "Kuz–qish",
 "Autumn–winter"
+],
+"Новинка": [
+"Yangi",
+"New"
+],
+"Хит": [
+"Xit",
+"Bestseller"
+],
+"Premium": [
+"Premium",
+"Premium"
+],
+"Sale": [
+"Chegirma",
+"Sale"
 ]
 };
 

@@ -62,7 +62,7 @@ export interface CartItem {
   originalUnitPrice?: number;
 }
 
-export type OrderStatus = "new" | "confirmed" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus = "new" | "pending" | "confirmed" | "processing" | "ready" | "shipped" | "delivered" | "cancelled";
 
 export interface OrderItem {
   productId: ID;
@@ -86,6 +86,8 @@ export interface Order {
   items: OrderItem[];
   total: number;
   status: OrderStatus;
+  /** Who cancelled it, when the server says it is cancelled. */
+  cancelledBy?: "customer" | "admin";
   createdAt: string;
 }
 

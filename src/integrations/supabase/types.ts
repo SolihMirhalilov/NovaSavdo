@@ -411,6 +411,8 @@ export type Database = {
       orders: {
         Row: {
           address: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           comment: string | null
           created_at: string
           customer_contacted: boolean
@@ -429,6 +431,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           comment?: string | null
           created_at?: string
           customer_contacted?: boolean
@@ -446,6 +450,8 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           comment?: string | null
           created_at?: string
           customer_contacted?: boolean
@@ -983,7 +989,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      cancel_my_order: { Args: { _order: string; _phone: string }; Returns: string }
       log_search: { Args: { _q: string }; Returns: undefined }
+      my_order_statuses: {
+        Args: { _ids: string[]; _phone: string }
+        Returns: {
+          cancelled_by: string | null
+          id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }[]
+      }
       outfit_category_matches: {
         Args: { _actual: string; _required: string }
         Returns: boolean

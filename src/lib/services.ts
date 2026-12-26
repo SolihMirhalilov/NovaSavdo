@@ -2,7 +2,8 @@ import { addToCart, changeSize, setQuantity } from "./cart";
 import type { MySizes, SizeKind } from "./sizes";
 import { uid } from "./format";
 import { getState, refreshCatalog, setState } from "./store";
-import { logSearch, placeOrder } from "./db";
+import { cancelMyOrder, fetchMyOrderStatuses, logSearch, placeOrder } from "./db";
+import { mergeOrderStatuses } from "./orderStatus";
 import type { CartItem, Category, HomeWidget, Order, Product, Promotion, StoreSettings, CustomerProfile, Locale } from "./types";
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -79,6 +80,29 @@ export const orderService = {
     }));
     void refreshCatalog();
     return order;
+  },
+  /** Cancels one of this device's orders on the server, then marks it cancelled here. */
+  async cancel(orderId: string) {
+    const order = getState().orders.find((o) => o.id === orderId);
+    if (!order) throw new Error("order_not_found");
+    await cancelMyOrder(order.id, order.phone);
+    setState((st) => ({ orders: st.orders.map((o) => (o.id === orderId ? { ...o, status: "cancelled", cancelledBy: "customer" } : o)) }));
+    void refreshCatalog();
+  },
+  /** Brings this device's saved orders up to date with the shop's statuses. Quietly does nothing on failure. */
+  async refreshStatuses() {
+    const byPhone = new Map<string, string[]>();
+    for (const o of getState().orders) byPhone.set(o.phone, [...(byPhone.get(o.phone) ?? []), o.id]);
+    for (const [phone, ids] of byPhone) {
+      try {
+        const fresh = await fetchMyOrderStatuses(ids, phone);
+        const current = getState().orders;
+        const orders = mergeOrderStatuses(current, fresh);
+        if (orders !== current) setState(() => ({ orders }));
+      } catch {
+        /* status refresh is optional */
+      }
+    }
   },
 };
 

@@ -1305,6 +1305,66 @@ const DICT: Record<string, [string, string]> = {
 "Вернуться в корзину": [
 "Savatga qaytish",
 "Back to cart"
+],
+"Ждёт подтверждения": [
+"Tasdiqlash kutilmoqda",
+"Awaiting confirmation"
+],
+"Готовится": [
+"Tayyorlanmoqda",
+"Being prepared"
+],
+"Готов к отправке": [
+"Yetkazishga tayyor",
+"Ready to ship"
+],
+"Отменить заказ": [
+"Buyurtmani bekor qilish",
+"Cancel order"
+],
+"Отменить заказ №{n}?": [
+"№{n} buyurtma bekor qilinsinmi?",
+"Cancel order No. {n}?"
+],
+"Мы не будем его собирать и звонить по нему. Это действие нельзя отменить.": [
+"Biz uni yig'maymiz va u bo'yicha qo'ng'iroq qilmaymiz. Buni ortga qaytarib bo'lmaydi.",
+"We won't pack it or call you about it. This can't be undone."
+],
+"Да, отменить": [
+"Ha, bekor qilish",
+"Yes, cancel"
+],
+"Нет, оставить": [
+"Yo'q, qolsin",
+"No, keep it"
+],
+"Отменяем…": [
+"Bekor qilinmoqda…",
+"Cancelling…"
+],
+"Заказ №{n} отменён": [
+"№{n} buyurtma bekor qilindi",
+"Order No. {n} is cancelled"
+],
+"Заказ уже готовится, отменить его можно по телефону {phone}": [
+"Buyurtma tayyorlanmoqda, uni {phone} raqami orqali bekor qilish mumkin",
+"Your order is already being prepared. To cancel it, call {phone}"
+],
+"Не удалось отменить заказ. Позвоните нам: {phone}": [
+"Buyurtmani bekor qilib bo'lmadi. Bizga qo'ng'iroq qiling: {phone}",
+"We couldn't cancel the order. Please call us: {phone}"
+],
+"Вы отменили этот заказ.": [
+"Siz bu buyurtmani bekor qildingiz.",
+"You cancelled this order."
+],
+"Магазин отменил этот заказ.": [
+"Do'kon bu buyurtmani bekor qildi.",
+"The shop cancelled this order."
+],
+"Заказ уже в работе. Чтобы отменить его, позвоните: {phone}": [
+"Buyurtma ustida ish boshlangan. Uni bekor qilish uchun qo'ng'iroq qiling: {phone}",
+"We're already working on this order. To cancel it, call {phone}"
 ]
 };
 

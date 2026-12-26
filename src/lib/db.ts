@@ -129,6 +129,19 @@ export async function placeOrder(input: { customerName: string; phone: string; a
   return data as { id: string; number: number; total: number };
 }
 
+/** Buyer cancels their own order; the server checks the phone and that it is not yet being prepared. */
+export async function cancelMyOrder(orderId: string, phone: string) {
+  const { error } = await supabase.rpc("cancel_my_order", { _order: orderId, _phone: phone });
+  if (error) throw new Error(error.message);
+}
+
+/** Current status of orders saved on this device. */
+export async function fetchMyOrderStatuses(ids: string[], phone: string) {
+  const { data, error } = await supabase.rpc("my_order_statuses", { _ids: ids, _phone: phone });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 export function logSearch(q: string) {
   void supabase.rpc("log_search", { _q: q });
 }

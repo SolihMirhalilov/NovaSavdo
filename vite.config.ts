@@ -36,7 +36,7 @@ export default defineConfig(({ command }) => ({
       ? [
           nitro({
             preset: process.env["NITRO_PRESET"] || "cloudflare-module",
-            cloudflare: { nodeCompat: true, deployConfig: true, wrangler: { name: "novasavdo" } },
+            cloudflare: { nodeCompat: true, deployConfig: true, wrangler: { name: "novasavdo", ai: { binding: "AI" } } },
           }),
         ]
       : []),

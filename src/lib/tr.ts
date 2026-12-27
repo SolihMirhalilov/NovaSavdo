@@ -2,6 +2,74 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Примерить на себе": [
+"O'zingizda kiyib ko'ring",
+"Try it on yourself"
+],
+"Загрузите своё фото, и ИИ покажет на вас вещи из образа. Лицо остаётся вашим.": [
+"Rasmingizni yuklang, sun'iy intellekt obrazdagi kiyimlarni sizda ko'rsatadi. Yuzingiz o'zgarmaydi.",
+"Upload your photo and AI will show the look's clothes on you. Your face stays your own."
+],
+"Примерка сейчас недоступна.": [
+"Hozir kiyib ko'rish mavjud emas.",
+"Try-on isn't available right now."
+],
+"Вы в этом образе": [
+"Siz shu obrazda",
+"You in this look"
+],
+"Это картинка от ИИ: посадка и оттенки могут немного отличаться от настоящих вещей.": [
+"Bu sun'iy intellekt rasmi: o'lcham va ranglar haqiqiy kiyimlardan biroz farq qilishi mumkin.",
+"This is an AI picture: fit and shades may differ a little from the real clothes."
+],
+"Другое фото": [
+"Boshqa rasm",
+"Another photo"
+],
+"Фото в полный рост, лицом к камере": [
+"To'liq bo'y rasm, kameraga qarab",
+"A full-length photo, facing the camera"
+],
+"Хороший свет, вы одни в кадре": [
+"Yaxshi yorug'lik, kadrda faqat siz",
+"Good light, only you in the frame"
+],
+"Облегающая одежда на фото даёт лучший результат": [
+"Rasmda tor kiyim bo'lsa, natija yaxshiroq chiqadi",
+"Close-fitting clothes in the photo give the best result"
+],
+"Выбрать фото": [
+"Rasm tanlash",
+"Choose a photo"
+],
+"Не войдут в примерку: {list}": [
+"Kiyib ko'rishga kirmaydi: {list}",
+"Not included in the try-on: {list}"
+],
+"Я согласен, что фото отправится в ИИ-сервис только для этой примерки. Мы его не сохраняем.": [
+"Rasm faqat shu kiyib ko'rish uchun sun'iy intellekt xizmatiga yuborilishiga roziman. Biz uni saqlamaymiz.",
+"I agree that the photo goes to an AI service only for this try-on. We don't keep it."
+],
+"Примеряем, это займёт до минуты…": [
+"Kiyib ko'ryapmiz, bir daqiqagacha vaqt oladi…",
+"Trying it on, this takes up to a minute…"
+],
+"Примерить": [
+"Kiyib ko'rish",
+"Try on"
+],
+"Слишком много примерок подряд. Попробуйте через 10 минут.": [
+"Ketma-ket juda ko'p urinish. 10 daqiqadan keyin qayta urinib ko'ring.",
+"Too many try-ons in a row. Please try again in 10 minutes."
+],
+"Фото слишком большое. Попробуйте другое.": [
+"Rasm juda katta. Boshqasini sinab ko'ring.",
+"The photo is too large. Please try another."
+],
+"Не получилось примерить. Попробуйте другое фото или ещё раз.": [
+"Kiyib ko'rib bo'lmadi. Boshqa rasm bilan yoki qaytadan urinib ko'ring.",
+"The try-on didn't work. Try another photo or try again."
+],
 "Скидка за {n} {items} (−{p}%)": [
 "{n} {items} uchun chegirma (−{p}%)",
 "Discount for {n} {items} (−{p}%)"

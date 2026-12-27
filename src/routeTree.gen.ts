@@ -35,6 +35,7 @@ import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
 import { Route as AdminQuantityDiscountsRouteImport } from './routes/admin.quantity-discounts'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as ApiTryOnRouteImport } from './routes/api.try-on'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
 
@@ -167,6 +168,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiTryOnRoute = ApiTryOnRouteImport.update({
+  id: '/api/try-on',
+  path: '/api/try-on',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopCategorySlugRoute = ShopCategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -203,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/try-on': typeof ApiTryOnRoute
   '/admin/': typeof AdminIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
   '/product/$slug': typeof ShopProductSlugRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/try-on': typeof ApiTryOnRoute
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/try-on': typeof ApiTryOnRoute
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_shop/category/$slug': typeof ShopCategorySlugRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/settings'
+    | '/api/try-on'
     | '/admin/'
     | '/category/$slug'
     | '/product/$slug'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/settings'
+    | '/api/try-on'
     | '/'
     | '/admin'
     | '/category/$slug'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/settings'
+    | '/api/try-on'
     | '/_shop/'
     | '/admin/'
     | '/_shop/category/$slug'
@@ -359,6 +371,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   ShopRoute: typeof ShopRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  ApiTryOnRoute: typeof ApiTryOnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -545,6 +558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/try-on': {
+      id: '/api/try-on'
+      path: '/api/try-on'
+      fullPath: '/api/try-on'
+      preLoaderRoute: typeof ApiTryOnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_shop/category/$slug': {
       id: '/_shop/category/$slug'
       path: '/category/$slug'
@@ -633,6 +653,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  ApiTryOnRoute: ApiTryOnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

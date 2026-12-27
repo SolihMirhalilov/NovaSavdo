@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { Check, ChevronLeft, ChevronRight, Plus, Shirt, ShoppingCart, Trash2, WandSparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus, Shirt, ShoppingCart, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { meta } from "@/lib/meta";
 import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, nextTier, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { LookSuggestions } from "@/components/shop/LookSuggestions";
 import { OutfitCanvas } from "@/components/shop/OutfitCanvas";
+import { TryOnDialog } from "@/components/shop/TryOnDialog";
 import type { GeneratedLook } from "@/lib/lookGenerator";
 import { cartService, sizeService } from "@/lib/services";
 import { rememberable, resolveSize, sizeOptions, type SizeKind } from "@/lib/sizes";
@@ -46,6 +47,7 @@ function OutfitBuilder() {
   const [tiers, setTiers] = useState<OutfitCountTier[]>([]);
   const mySizes = useStore((state) => state.mySizes) ?? {};
   const [showMissingSizes, setShowMissingSizes] = useState(false);
+  const [tryOnOpen, setTryOnOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -202,6 +204,12 @@ function OutfitBuilder() {
               </div>
             )}
           </div>
+          {selected.length > 0 && (
+            <button type="button" onClick={() => setTryOnOpen(true)} className="mx-auto flex w-full max-w-[340px] items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10">
+              <Sparkles className="h-4 w-4" />{tr("Примерить на себе")}
+            </button>
+          )}
+          <TryOnDialog open={tryOnOpen} onOpenChange={setTryOnOpen} pieces={selected.map(({ selection, product }) => ({ product, color: selection.color }))} />
           <div className="rounded-2xl border p-3">
             <div className="mb-3"><MySizesPanel value={mySizes} onChange={setMySize} /></div>
             <div className="mb-2 flex items-center justify-between gap-3">

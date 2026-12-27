@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { flatSlot, isLayer, outfitImage } from "@/lib/outfit";
 import { pickItems, type TryOnConfig, type TryOnItem, type TryOnKind } from "@/lib/tryOn";
-import { garmentToDataUrl, keepOwnFace, photoToDataUrl } from "@/lib/tryOnBrowser";
+import { garmentToDataUrl, keepOwnFace, photoToDataUrl, preloadFaceDetector } from "@/lib/tryOnBrowser";
 import { tr, trf } from "@/lib/tr";
 import type { Product } from "@/lib/types";
 
@@ -45,10 +45,14 @@ export function TryOnDialog({ open, onOpenChange, pieces }: { open: boolean; onO
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const [faceKept, setFaceKept] = useState(true);
+  const [step, setStep] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) void loadConfig().then(setConfig);
+    if (!open) return;
+    void loadConfig().then(setConfig);
+    preloadFaceDetector();
   }, [open]);
 
   const wearable = pieces.flatMap((piece) => {
@@ -70,19 +74,31 @@ export function TryOnDialog({ open, onOpenChange, pieces }: { open: boolean; onO
     setBusy(true);
     setError(null);
     try {
-      const person = await photoToDataUrl(file, config.maxSide);
+      setStep(tr("Готовим фото…"));
+      // A small copy goes to the AI; a sharper one stays in the browser for putting the face back.
+      const [person, sharp] = await Promise.all([photoToDataUrl(file, config.maxSide), photoToDataUrl(file, 1600)]);
+      const shape = await new Promise<number>((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth / Math.max(1, img.naturalHeight));
+        img.onerror = () => resolve(0.75);
+        img.src = person;
+      });
       const items: TryOnItem[] = await Promise.all(
         used.map(async (piece) => ({ kind: piece.kind, name: piece.product.name, image: await garmentToDataUrl(outfitImage(piece.product, piece.color), config.maxSide) })),
       );
-      const response = await fetch("/api/try-on", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ person, items }) });
+      setStep(tr("ИИ одевает вас в образ…"));
+      const response = await fetch("/api/try-on", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ person, items, aspect: shape }) });
       const data = (await response.json().catch(() => ({}))) as { image?: string; error?: string };
       if (!response.ok || !data.image) throw new Error(data.error || "ai_failed");
-      const { image } = await keepOwnFace(person, data.image);
+      setStep(tr("Возвращаем ваше лицо…"));
+      const { image, kept } = await keepOwnFace(sharp, data.image);
+      setFaceKept(kept);
       setResult(image);
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
       setError(tr(ERRORS[code] ?? "Не получилось примерить. Попробуйте другое фото или ещё раз."));
     } finally {
+      setStep("");
       setBusy(false);
     }
   };
@@ -100,6 +116,9 @@ export function TryOnDialog({ open, onOpenChange, pieces }: { open: boolean; onO
         ) : result ? (
           <div className="space-y-3">
             <img src={result} alt={tr("Вы в этом образе")} className="w-full rounded-2xl border" />
+            {!faceKept && (
+              <p className="rounded-xl bg-muted p-2 text-xs">{tr("Не получилось найти лицо на фото, поэтому ИИ мог его изменить. Попробуйте фото, где лицо видно чётче и крупнее.")}</p>
+            )}
             <p className="text-xs text-muted-foreground">{tr("Это картинка от ИИ: посадка и оттенки могут немного отличаться от настоящих вещей.")}</p>
             <div className="flex gap-2">
               <Button asChild variant="outline" className="flex-1"><a href={result} download="nuqta-obraz.jpg"><Download className="mr-2 h-4 w-4" />{tr("Сохранить")}</a></Button>
@@ -126,7 +145,7 @@ export function TryOnDialog({ open, onOpenChange, pieces }: { open: boolean; onO
             </label>
             {error && <p className="rounded-xl bg-destructive/10 p-2 text-xs text-destructive">{error}</p>}
             <Button className="w-full" onClick={() => void run()} disabled={!config?.enabled || !file || !agreed || busy || !used.length}>
-              {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{tr("Примеряем, это займёт до минуты…")}</> : <><Sparkles className="mr-2 h-4 w-4" />{tr("Примерить")}</>}
+              {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{step || tr("Примеряем…")}</> : <><Sparkles className="mr-2 h-4 w-4" />{tr("Примерить")}</>}
             </Button>
           </div>
         )}

@@ -17,6 +17,8 @@ export interface TryOnRequest {
   /** The shopper's photo as a JPEG data: URL. */
   person: string;
   items: TryOnItem[];
+  /** Width divided by height of the shopper's photo, so the AI picture keeps the same framing. */
+  aspect?: number;
 }
 
 export type TryOnProvider = "gemini" | "workers-ai";
@@ -94,7 +96,19 @@ export function validateRequest(body: unknown, maxItems: number): { ok: true; va
   for (const item of items) {
     if (!item || !KINDS.has(item.kind) || typeof item.name !== "string" || !parseDataUrl(item.image)) return { ok: false, error: "bad_item" };
   }
-  return { ok: true, value: { person: person!, items } };
+  const aspect = (body as Partial<TryOnRequest>).aspect;
+  const cleanAspect = typeof aspect === "number" && Number.isFinite(aspect) && aspect > 0 ? aspect : undefined;
+  return { ok: true, value: { person: person!, items, aspect: cleanAspect } };
+}
+
+/**
+ * The AI picture's size for a photo of this shape: the long side 1024, both sides multiples of 16 and at
+ * least 512, so the person stays where they were and the face lines up for pasting back.
+ */
+export function outputSize(aspect: number | undefined): { width: number; height: number } {
+  const a = Math.min(2, Math.max(0.5, aspect && Number.isFinite(aspect) ? aspect : 0.75));
+  const snap = (n: number) => Math.max(512, Math.min(1024, Math.round(n / 16) * 16));
+  return a <= 1 ? { width: snap(1024 * a), height: 1024 } : { width: 1024, height: snap(1024 / a) };
 }
 
 export interface Box {

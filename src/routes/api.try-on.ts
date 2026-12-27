@@ -4,6 +4,7 @@ import {
   PROVIDER_LIMITS,
   buildPrompt,
   parseDataUrl,
+  outputSize,
   validateRequest,
   type TryOnConfig,
   type TryOnProvider,
@@ -107,8 +108,9 @@ async function runWorkersAi(req: TryOnRequest): Promise<string> {
   form.append("prompt", buildPrompt(req.items, 0));
   form.append("input_image_0", toBlob(req.person));
   req.items.forEach((item, i) => form.append(`input_image_${i + 1}`, toBlob(item.image)));
-  form.append("width", "768");
-  form.append("height", "1024");
+  const size = outputSize(req.aspect);
+  form.append("width", String(size.width));
+  form.append("height", String(size.height));
   // FormData has to go through a Request to get its multipart body and boundary.
   const formRequest = new Request("http://form.local", { method: "POST", body: form });
   const result = (await ai.run(model, {

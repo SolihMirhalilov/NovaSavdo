@@ -50,9 +50,13 @@ const DICT: Record<string, [string, string]> = {
 "Rasm faqat shu kiyib ko'rish uchun sun'iy intellekt xizmatiga yuborilishiga roziman. Biz uni saqlamaymiz.",
 "I agree that the photo goes to an AI service only for this try-on. We don't keep it."
 ],
-"Примеряем, это займёт до минуты…": [
-"Kiyib ko'ryapmiz, bir daqiqagacha vaqt oladi…",
-"Trying it on, this takes up to a minute…"
+"Примеряем…": ["Kiyib ko'ryapmiz…", "Trying it on…"],
+"Готовим фото…": ["Rasmni tayyorlayapmiz…", "Preparing your photo…"],
+"ИИ одевает вас в образ…": ["Sun'iy intellekt sizga obrazni kiydiryapti…", "The AI is dressing you in the look…"],
+"Возвращаем ваше лицо…": ["Yuzingizni qaytaryapmiz…", "Putting your face back…"],
+"Не получилось найти лицо на фото, поэтому ИИ мог его изменить. Попробуйте фото, где лицо видно чётче и крупнее.": [
+"Rasmda yuz topilmadi, shuning uchun sun'iy intellekt uni o'zgartirgan bo'lishi mumkin. Yuz aniqroq va kattaroq ko'rinadigan rasmni sinab ko'ring.",
+"We couldn't find the face in the photo, so the AI may have changed it. Try a photo where your face is clearer and bigger."
 ],
 "Примерить": [
 "Kiyib ko'rish",

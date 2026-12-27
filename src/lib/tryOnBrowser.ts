@@ -77,13 +77,87 @@ function faceDetector(): Promise<Detector | null> {
   return detectorPromise;
 }
 
-function biggestFace(detector: Detector, image: HTMLImageElement): Box | null {
+/** Starts loading the face finder early (when the try-on window opens), so it's ready when the AI answers. */
+export function preloadFaceDetector(): void {
+  void faceDetector();
+}
+
+type Source = HTMLImageElement | HTMLCanvasElement;
+const sizeOf = (img: Source) => (img instanceof HTMLImageElement ? { w: img.naturalWidth, h: img.naturalHeight } : { w: img.width, h: img.height });
+
+function biggestIn(detector: Detector, image: Source): Box | null {
   const faces = detector.detect(image).detections
     .map((d) => d.boundingBox)
     .filter((b): b is NonNullable<typeof b> => Boolean(b && b.width > 0));
   if (!faces.length) return null;
   const box = faces.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
   return { x: box.originX, y: box.originY, width: box.width, height: box.height };
+}
+
+/**
+ * The face in a photo. The browser's face finder is made for selfies and misses the small face in a
+ * full-length photo, so when the whole picture finds nothing it looks again in enlarged pieces of the
+ * upper part, where a standing person's head is.
+ */
+function findFace(detector: Detector, image: Source): Box | null {
+  const whole = biggestIn(detector, image);
+  if (whole) return whole;
+  const { w, h } = sizeOf(image);
+  const pieces = [
+    { x: 0, y: 0, w, h: h * 0.5 },
+    { x: w * 0.2, y: 0, w: w * 0.6, h: h * 0.35 },
+    { x: 0, y: 0, w, h: h * 0.3 },
+    { x: w * 0.25, y: h * 0.1, w: w * 0.5, h: h * 0.3 },
+  ];
+  for (const piece of pieces) {
+    const scale = 640 / Math.max(piece.w, piece.h);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(piece.w * scale));
+    canvas.height = Math.max(1, Math.round(piece.h * scale));
+    canvas.getContext("2d")!.drawImage(image, piece.x, piece.y, piece.w, piece.h, 0, 0, canvas.width, canvas.height);
+    const found = biggestIn(detector, canvas);
+    if (found) return { x: piece.x + found.x / scale, y: piece.y + found.y / scale, width: found.width / scale, height: found.height / scale };
+  }
+  return null;
+}
+
+/** Shifts the patch's colours so its light and skin tone match the AI picture around the face. */
+function matchColours(patch: CanvasRenderingContext2D, target: CanvasRenderingContext2D, box: Box): void {
+  const w = patch.canvas.width;
+  const h = patch.canvas.height;
+  const from = patch.getImageData(0, 0, w, h);
+  const to = target.getImageData(Math.round(box.x), Math.round(box.y), w, h);
+  const stats = (data: Uint8ClampedArray) => {
+    const sum = [0, 0, 0];
+    const sq = [0, 0, 0];
+    let n = 0;
+    for (let y = Math.round(h * 0.25); y < h * 0.75; y++) {
+      for (let x = Math.round(w * 0.25); x < w * 0.75; x++) {
+        const i = (y * w + x) * 4;
+        if (data[i + 3] === 0) continue;
+        for (let c = 0; c < 3; c++) {
+          sum[c] = sum[c]! + data[i + c]!;
+          sq[c] = sq[c]! + data[i + c]! ** 2;
+        }
+        n++;
+      }
+    }
+    return [0, 1, 2].map((c) => {
+      const mean = sum[c]! / Math.max(1, n);
+      return { mean, sd: Math.sqrt(Math.max(1, sq[c]! / Math.max(1, n) - mean * mean)) };
+    });
+  };
+  const a = stats(from.data);
+  const b = stats(to.data);
+  for (let i = 0; i < from.data.length; i += 4) {
+    for (let c = 0; c < 3; c++) {
+      // Half way between their own colours and the AI picture's, so the face stays theirs.
+      const ratio = 1 + (Math.min(1.5, Math.max(0.67, b[c]!.sd / a[c]!.sd)) - 1) * 0.5;
+      const shifted = (from.data[i + c]! - a[c]!.mean) * ratio + a[c]!.mean + (b[c]!.mean - a[c]!.mean) * 0.5;
+      from.data[i + c] = shifted;
+    }
+  }
+  patch.putImageData(from, 0, 0);
 }
 
 /**
@@ -95,8 +169,8 @@ export async function keepOwnFace(personUrl: string, resultUrl: string): Promise
   const detector = await faceDetector();
   if (!detector) return { image: resultUrl, kept: false };
   const [person, result] = await Promise.all([loadImage(personUrl), loadImage(resultUrl)]);
-  const source = biggestFace(detector, person);
-  const target = biggestFace(detector, result);
+  const source = findFace(detector, person);
+  const target = findFace(detector, result);
   const boxes = source && target ? faceSwapBoxes(source, target) : null;
   if (!boxes) return { image: resultUrl, kept: false };
 
@@ -112,6 +186,11 @@ export async function keepOwnFace(personUrl: string, resultUrl: string): Promise
   patch.height = Math.max(1, Math.round(boxes.to.height));
   const p = patch.getContext("2d")!;
   p.drawImage(person, boxes.from.x, boxes.from.y, boxes.from.width, boxes.from.height, 0, 0, patch.width, patch.height);
+  try {
+    matchColours(p, ctx, boxes.to);
+  } catch {
+    // colour matching is a nicety; the face still goes back without it
+  }
   p.globalCompositeOperation = "destination-in";
   const cx = patch.width / 2;
   const cy = patch.height / 2;

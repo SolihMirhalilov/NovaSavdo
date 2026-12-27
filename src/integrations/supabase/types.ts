@@ -349,6 +349,7 @@ export type Database = {
           outfit_discount_percent: number
           outfit_rule_id: string | null
           price: number
+          quantity_discount_percent: number
           product_id: string | null
           quantity: number
           size: string | null
@@ -365,6 +366,7 @@ export type Database = {
           outfit_discount_percent?: number
           outfit_rule_id?: string | null
           price: number
+          quantity_discount_percent?: number
           product_id?: string | null
           quantity: number
           size?: string | null
@@ -380,6 +382,7 @@ export type Database = {
           outfit_discount_percent?: number
           outfit_rule_id?: string | null
           price?: number
+          quantity_discount_percent?: number
           product_id?: string | null
           quantity?: number
           size?: string | null
@@ -411,6 +414,8 @@ export type Database = {
       orders: {
         Row: {
           address: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           comment: string | null
           created_at: string
           customer_contacted: boolean
@@ -429,6 +434,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           comment?: string | null
           created_at?: string
           customer_contacted?: boolean
@@ -446,6 +453,8 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           comment?: string | null
           created_at?: string
           customer_contacted?: boolean
@@ -470,6 +479,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      quantity_discount_tiers: {
+        Row: {
+          created_at: string
+          discount_percentage: number
+          ends_at: string
+          id: string
+          is_active: boolean
+          minimum_quantity: number
+          starts_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discount_percentage: number
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity: number
+          starts_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          discount_percentage?: number
+          ends_at?: string
+          id?: string
+          is_active?: boolean
+          minimum_quantity?: number
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       outfit_discount_rules: {
         Row: {
@@ -983,7 +1026,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      quantity_discount_for: { Args: { _count: number }; Returns: number }
+      cancel_my_order: { Args: { _order: string; _phone: string }; Returns: string }
       log_search: { Args: { _q: string }; Returns: undefined }
+      my_order_statuses: {
+        Args: { _ids: string[]; _phone: string }
+        Returns: {
+          cancelled_by: string | null
+          id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }[]
+      }
       outfit_category_matches: {
         Args: { _actual: string; _required: string }
         Returns: boolean

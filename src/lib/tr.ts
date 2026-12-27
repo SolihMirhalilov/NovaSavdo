@@ -2,6 +2,30 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Скидка за {n} {items} (−{p}%)": [
+"{n} {items} uchun chegirma (−{p}%)",
+"Discount for {n} {items} (−{p}%)"
+],
+"Добавьте ещё {n} {items}, и скидка на весь заказ будет {p}%": [
+"Yana {n} {items} qo'shing, butun buyurtmaga {p}% chegirma bo'ladi",
+"Add {n} more {items} to get {p}% off the whole order"
+],
+"У вас самая большая скидка за количество: {p}%": [
+"Sizda miqdor uchun eng katta chegirma: {p}%",
+"You have the biggest quantity discount: {p}%"
+],
+"Чем больше вещей в заказе, тем больше скидка": [
+"Buyurtmada narsa qancha ko'p bo'lsa, chegirma shuncha katta",
+"The more items in your order, the bigger the discount"
+],
+"Скидка за количество −{p}%": [
+"Miqdor uchun chegirma −{p}%",
+"Quantity discount −{p}%"
+],
+"Скидка образа −{p}%": [
+"Obraz chegirmasi −{p}%",
+"Look discount −{p}%"
+],
 "Под заказ": [
 "Buyurtma asosida",
 "Made to order"
@@ -1281,6 +1305,106 @@ const DICT: Record<string, [string, string]> = {
 "Sale": [
 "Chegirma",
 "Sale"
+],
+"Выберите размер": [
+"O'lchamni tanlang",
+"Choose a size"
+],
+"Рост, см": [
+"Bo'y, sm",
+"Height, cm"
+],
+"Выбрать": [
+"Tanlash",
+"Choose"
+],
+"Выберите свой обычный размер. Менеджер уточнит его, когда позвонит.": [
+"Odatdagi o'lchamingizni tanlang. Menejer qo'ng'iroq qilganda uni aniqlashtiradi.",
+"Choose your usual size. The manager will check it when they call."
+],
+"Мои размеры": [
+"Mening o'lchamlarim",
+"My sizes"
+],
+"Укажите их один раз, и они подставятся во все вещи образа.": [
+"Bir marta belgilang, obrazdagi barcha narsalarga o'zi qo'yiladi.",
+"Set them once and they fill in for every item in the look."
+],
+"Укажите размер для всех вещей образа": [
+"Obrazdagi barcha narsalar uchun o'lchamni tanlang",
+"Choose a size for every item in the look"
+],
+"Выберите размер у отмеченных товаров, чтобы оформить заказ.": [
+"Buyurtma berish uchun belgilangan mahsulotlarning o'lchamini tanlang.",
+"Choose a size for the marked items to place your order."
+],
+"Не у всех товаров выбран размер": [
+"Hamma mahsulotlarda o'lcham tanlanmagan",
+"Some items have no size yet"
+],
+"Вернуться в корзину": [
+"Savatga qaytish",
+"Back to cart"
+],
+"Ждёт подтверждения": [
+"Tasdiqlash kutilmoqda",
+"Awaiting confirmation"
+],
+"Готовится": [
+"Tayyorlanmoqda",
+"Being prepared"
+],
+"Готов к отправке": [
+"Yetkazishga tayyor",
+"Ready to ship"
+],
+"Отменить заказ": [
+"Buyurtmani bekor qilish",
+"Cancel order"
+],
+"Отменить заказ №{n}?": [
+"№{n} buyurtma bekor qilinsinmi?",
+"Cancel order No. {n}?"
+],
+"Мы не будем его собирать и звонить по нему. Это действие нельзя отменить.": [
+"Biz uni yig'maymiz va u bo'yicha qo'ng'iroq qilmaymiz. Buni ortga qaytarib bo'lmaydi.",
+"We won't pack it or call you about it. This can't be undone."
+],
+"Да, отменить": [
+"Ha, bekor qilish",
+"Yes, cancel"
+],
+"Нет, оставить": [
+"Yo'q, qolsin",
+"No, keep it"
+],
+"Отменяем…": [
+"Bekor qilinmoqda…",
+"Cancelling…"
+],
+"Заказ №{n} отменён": [
+"№{n} buyurtma bekor qilindi",
+"Order No. {n} is cancelled"
+],
+"Заказ уже готовится, отменить его можно по телефону {phone}": [
+"Buyurtma tayyorlanmoqda, uni {phone} raqami orqali bekor qilish mumkin",
+"Your order is already being prepared. To cancel it, call {phone}"
+],
+"Не удалось отменить заказ. Позвоните нам: {phone}": [
+"Buyurtmani bekor qilib bo'lmadi. Bizga qo'ng'iroq qiling: {phone}",
+"We couldn't cancel the order. Please call us: {phone}"
+],
+"Вы отменили этот заказ.": [
+"Siz bu buyurtmani bekor qildingiz.",
+"You cancelled this order."
+],
+"Магазин отменил этот заказ.": [
+"Do'kon bu buyurtmani bekor qildi.",
+"The shop cancelled this order."
+],
+"Заказ уже в работе. Чтобы отменить его, позвоните: {phone}": [
+"Buyurtma ustida ish boshlangan. Uni bekor qilish uchun qo'ng'iroq qiling: {phone}",
+"We're already working on this order. To cancel it, call {phone}"
 ]
 };
 

@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { storePhone } from "./contacts";
 import type { OutfitCountTier } from "./outfit";
+import { normalizeTiers, type QuantityTier } from "./quantityDiscount";
 import type { Category, HomeWidget, Product, ProductOutfitSettings, StoreSettings, Locale } from "./types";
 
 /** Loads the public catalog from the database and maps rows to the app's types. */
@@ -121,12 +122,41 @@ export function maxOutfitPercent(values: (number | null | undefined)[]): number 
   return best;
 }
 
+/**
+ * Active "more items, bigger discount" tiers for the whole order. A hint for the cart only;
+ * place_order counts the items and applies the tier on the server. [] when the table is not there yet.
+ */
+export async function fetchQuantityTiers(): Promise<QuantityTier[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("quantity_discount_tiers")
+    .select("minimum_quantity, discount_percentage")
+    .eq("is_active", true)
+    .lte("starts_at", today)
+    .gte("ends_at", today);
+  if (error) return [];
+  return normalizeTiers((data ?? []).map((r) => ({ minimumQuantity: r.minimum_quantity, percent: r.discount_percentage })));
+}
+
 export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
   const { data, error } = await supabase.rpc("place_order", {
     _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,
   });
   if (error) throw new Error(error.message);
-  return data as { id: string; number: number; total: number };
+  return data as { id: string; number: number; total: number; quantityDiscountPercent?: number; itemCount?: number };
+}
+
+/** Buyer cancels their own order; the server checks the phone and that it is not yet being prepared. */
+export async function cancelMyOrder(orderId: string, phone: string) {
+  const { error } = await supabase.rpc("cancel_my_order", { _order: orderId, _phone: phone });
+  if (error) throw new Error(error.message);
+}
+
+/** Current status of orders saved on this device. */
+export async function fetchMyOrderStatuses(ids: string[], phone: string) {
+  const { data, error } = await supabase.rpc("my_order_statuses", { _ids: ids, _phone: phone });
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
 export function logSearch(q: string) {

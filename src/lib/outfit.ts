@@ -316,9 +316,14 @@ export function toggleOutfitProduct(
     {
       productId: product.id,
       color: product.variants.colors[0],
-      size: product.variants.sizes[0],
+      size: onlySize(product),
     },
   ];
+}
+
+/** A size is filled in by itself only when the product comes in one size; otherwise the shopper picks it. */
+function onlySize(product: Product): string | undefined {
+  return product.variants.sizes.length === 1 ? product.variants.sizes[0] : undefined;
 }
 
 /** How many items of one kind a look may hold: two pieces on top (say a coat and a sweater), one of everything else. */
@@ -345,7 +350,7 @@ export function addToOutfit(
   const next: OutfitSelection = {
     productId: product.id,
     color: color ?? product.variants.colors[0],
-    size: product.variants.sizes[0],
+    size: onlySize(product),
   };
   if (selections.some((item) => item.productId === product.id)) {
     return { selections: selections.map((item) => (item.productId === product.id ? { ...item, color: next.color } : item)), replaced: [] };

@@ -1,7 +1,10 @@
-import { addToCart, setQuantity } from "./cart";
+import { addToCart, cartLines, changeSize, setQuantity } from "./cart";
+import { applyQuantityDiscount } from "./quantityDiscount";
+import type { MySizes, SizeKind } from "./sizes";
 import { uid } from "./format";
 import { getState, refreshCatalog, setState } from "./store";
-import { logSearch, placeOrder } from "./db";
+import { cancelMyOrder, fetchMyOrderStatuses, logSearch, placeOrder } from "./db";
+import { mergeOrderStatuses } from "./orderStatus";
 import type { CartItem, Category, HomeWidget, Order, Product, Promotion, StoreSettings, CustomerProfile, Locale } from "./types";
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -25,7 +28,22 @@ export const cartService = {
     const p = getState().products.find((x) => x.id === item.productId);
     setState((s) => ({ cart: setQuantity(s.cart, item, q, p?.stock ?? 0) }));
   },
+  setSize(item: CartItem, size: string | undefined) {
+    const p = getState().products.find((x) => x.id === item.productId);
+    setState((s) => ({ cart: changeSize(s.cart, item, size, p?.stock ?? 0) }));
+  },
   clear() { setState(() => ({ cart: [] })); },
+};
+
+export const sizeService = {
+  setMine(kind: SizeKind, size: string | undefined) {
+    setState((s) => {
+      const next: MySizes = { ...s.mySizes };
+      if (size) next[kind] = size;
+      else delete next[kind];
+      return { mySizes: next };
+    });
+  },
 };
 
 export const favoritesService = {
@@ -47,14 +65,13 @@ export const searchService = {
 export const orderService = {
   async create(input: { customerName: string; phone: string; address?: string; comment?: string }): Promise<Order> {
     const s = getState();
-    const items = s.cart.flatMap((c) => {
-      const p = s.products.find((x) => x.id === c.productId);
-      return p ? [{
-        productId: p.id, name: p.name, price: c.unitPrice ?? p.price, originalPrice: c.originalUnitPrice ?? p.price,
-        quantity: c.quantity, size: c.size, color: c.color, outfitGroupId: c.outfitGroupId,
-        outfitRuleId: c.outfitRuleId, outfitDiscountPercent: c.outfitDiscountPercent,
-      }] : [];
-    });
+    // Same prices the cart showed, quantity discount included; the server's total is the one kept.
+    const { lines } = applyQuantityDiscount(cartLines(s.cart, s.products), s.quantityTiers ?? []);
+    const items = lines.map((l) => ({
+      productId: l.product.id, name: l.product.name, price: l.unitPrice ?? l.product.price, originalPrice: l.originalUnitPrice ?? l.product.price,
+      quantity: l.quantity, size: l.size, color: l.color, outfitGroupId: l.outfitGroupId,
+      outfitRuleId: l.outfitRuleId, outfitDiscountPercent: l.outfitDiscountPercent, quantityDiscountPercent: l.quantityDiscountPercent,
+    }));
     const res = await placeOrder({ ...input, items });
     const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), status: "new", createdAt: new Date().toISOString() };
     setState((st) => ({
@@ -63,6 +80,29 @@ export const orderService = {
     }));
     void refreshCatalog();
     return order;
+  },
+  /** Cancels one of this device's orders on the server, then marks it cancelled here. */
+  async cancel(orderId: string) {
+    const order = getState().orders.find((o) => o.id === orderId);
+    if (!order) throw new Error("order_not_found");
+    await cancelMyOrder(order.id, order.phone);
+    setState((st) => ({ orders: st.orders.map((o) => (o.id === orderId ? { ...o, status: "cancelled", cancelledBy: "customer" } : o)) }));
+    void refreshCatalog();
+  },
+  /** Brings this device's saved orders up to date with the shop's statuses. Quietly does nothing on failure. */
+  async refreshStatuses() {
+    const byPhone = new Map<string, string[]>();
+    for (const o of getState().orders) byPhone.set(o.phone, [...(byPhone.get(o.phone) ?? []), o.id]);
+    for (const [phone, ids] of byPhone) {
+      try {
+        const fresh = await fetchMyOrderStatuses(ids, phone);
+        const current = getState().orders;
+        const orders = mergeOrderStatuses(current, fresh);
+        if (orders !== current) setState(() => ({ orders }));
+      } catch {
+        /* status refresh is optional */
+      }
+    }
   },
 };
 

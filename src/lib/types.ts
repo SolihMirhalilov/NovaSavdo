@@ -62,7 +62,7 @@ export interface CartItem {
   originalUnitPrice?: number;
 }
 
-export type OrderStatus = "new" | "confirmed" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus = "new" | "pending" | "confirmed" | "processing" | "ready" | "shipped" | "delivered" | "cancelled";
 
 export interface OrderItem {
   productId: ID;
@@ -74,6 +74,7 @@ export interface OrderItem {
   originalPrice?: number;
   outfitRuleId?: string;
   outfitDiscountPercent?: number;
+  quantityDiscountPercent?: number;
 }
 
 export interface Order {
@@ -86,6 +87,8 @@ export interface Order {
   items: OrderItem[];
   total: number;
   status: OrderStatus;
+  /** Who cancelled it, when the server says it is cancelled. */
+  cancelledBy?: "customer" | "admin";
   createdAt: string;
 }
 
@@ -153,4 +156,8 @@ export interface StoreState {
   searchHistory: string[];
   profile: CustomerProfile;
   locale: Locale;
+  /** The shopper's own sizes (top, trousers, shoes), see lib/sizes.ts. */
+  mySizes?: Partial<Record<"top" | "bottom" | "shoes", string>>;
+  /** Active "more items, bigger discount" tiers from the database (not saved in the browser). */
+  quantityTiers?: { minimumQuantity: number; percent: number }[];
 }

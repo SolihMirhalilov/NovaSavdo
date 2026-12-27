@@ -93,5 +93,6 @@ export const seedState: StoreState = {
   favorites: [],
   searchHistory: [],
   profile: { name: "", phone: "", address: "" },
+  mySizes: {},
   locale: "ru",
 };

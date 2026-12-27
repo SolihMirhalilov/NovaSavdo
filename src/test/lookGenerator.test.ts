@@ -824,3 +824,62 @@ describe("a second top worn as outerwear", () => {
     expect(seen.size).toBeGreaterThan(0);
   });
 });
+
+describe("hats, classic items set by the admin, and colours", () => {
+  const classic = { specs: { look_style: "classic" } };
+  const catalogue = () => [
+    product("Erkaklar sviteri", "tops", 100000, ["Qora"]),
+    product("Брюки на резинке со стрелками", "bottoms", 129000, ["Kulrang"], classic),
+    product("Erkaklar jogger shim", "bottoms", 89000, ["Kulrang"]),
+    product("Erkaklar botinkasi", "shoes", 200000, ["Qora"]),
+    product("Erkaklar krossovkasi", "shoes", 109000, ["Qora"]),
+    product("Shapka", "hats", 28000, ["Qora"]),
+    product("Erkaklar barsetkasi", "bags", 94000, ["Qora"]),
+  ];
+
+  it("never puts a hat into a look by itself", () => {
+    const looks = generateLooks(request(catalogue(), { occasion: "everyday" })).looks;
+    expect(looks.length).toBeGreaterThan(0);
+    for (const look of looks)
+      expect(look.items.some((i) => /shapka/i.test(i.product.name))).toBe(false);
+  });
+
+  it("still offers a hat when the shopper adds an accessory", () => {
+    const products = catalogue();
+    const look = generateLooks(request(products, { occasion: "everyday" })).looks[0]!;
+    const withoutExtra = look.items.filter((i) => itemPart(i) !== "extra");
+    const options = swapOptions({
+      products,
+      categories,
+      gender: "men",
+      occasion: "everyday",
+      budget: null,
+      look: { ...look, items: withoutExtra },
+      index: null,
+      part: "extra",
+    });
+    expect(options.some((o) => /shapka/i.test(o.product.name))).toBe(true);
+  });
+
+  it("puts trousers the admin marked classic into everyday looks, never with sneakers", () => {
+    const looks = generateLooks(request(catalogue(), { occasion: "everyday" })).looks;
+    const withClassic = looks.filter((l) => l.items.some((i) => /стрелками/.test(i.product.name)));
+    expect(withClassic.length).toBeGreaterThan(0);
+    for (const look of withClassic)
+      expect(look.items.some((i) => /krossov/i.test(i.product.name))).toBe(false);
+    for (const look of withClassic) expect(lookStyleLabel(look)).toBe("Смарт-кэжуал");
+  });
+
+  it("does not build a look from more than three colours besides black, white and grey", () => {
+    const products = [
+      product("Erkaklar sviteri", "tops", 100000, ["Bej"]),
+      product("Erkaklar shimi", "bottoms", 100000, ["To'q ko'k"]),
+      product("Erkaklar botinkasi", "shoes", 100000, ["Jigarrang"]),
+      product("Erkaklar kurtkasi", "outerwear", 100000, ["Xaki"]),
+    ];
+    const looks = generateLooks(
+      request(products, { occasion: "everyday", withOuterwear: true }),
+    ).looks;
+    expect(looks.filter((l) => l.items.length === 4)).toEqual([]);
+  });
+});

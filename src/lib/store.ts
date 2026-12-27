@@ -27,14 +27,15 @@ export function loadPersisted() {
 }
 
 /** Catalog data always comes from the database; only shopper-owned data lives in the browser. */
-const PERSISTED = ["cart", "favorites", "searchHistory", "profile", "locale", "orders"] as const;
+const PERSISTED = ["cart", "favorites", "searchHistory", "profile", "locale", "orders", "mySizes"] as const;
 export let catalogStatus: "loading" | "ready" | "error" = "loading";
 export async function refreshCatalog() {
-  const { fetchCatalog } = await import("./db");
+  const { fetchCatalog, fetchQuantityTiers } = await import("./db");
   try {
     const c = await fetchCatalog(state.locale);
     catalogStatus = "ready";
     setState((s) => ({ categories: c.categories, products: c.products, widgets: c.widgets, settings: c.settings ?? s.settings }));
+    void fetchQuantityTiers().then((quantityTiers) => setState(() => ({ quantityTiers }))).catch(() => undefined);
   } catch (e) {
     console.error(e);
     catalogStatus = "error";

@@ -314,6 +314,23 @@ export function productStyles(product: Product): LookStyle[] {
 const NOT_CLASSIC =
   /sport|спорт|football|futbol\b|trening|training|krossov|кроссов|keda|\bкед|sneaker|jogger|джоггер|xudi|hudi|худи|hoodie|svitshot|свитшот|sweatshirt|futbolka|футболк|t-?shirt|kepka|beysbolka|кепк|ryukzak|рюкзак|backpack|sling|balaklava|балаклав|bomber|бомбер|puxovik|пухов|vetrovka|ветровк|\bflis|флис/;
 
+/** Hats and caps: never put into a look by the site, only when the shopper adds one. */
+const HEADWEAR =
+  /shapka|шапк|kepka|кепк|beysbolka|бейсболк|panama|панам|bosh kiyim|beanie|\bcap\b|балаклав|balaklava/;
+
+/** A hat or cap, which the site leaves out of the looks it builds. */
+export function isHeadwear(product: Product): boolean {
+  return (
+    lookPart(product) === "extra" && HEADWEAR.test(normalize(product.allNames || product.name))
+  );
+}
+
+/** Made only for classic looks (the admin set just «classic», or the name says «klassik»). */
+function onlyClassic(product: Product): boolean {
+  const styles = productStyles(product);
+  return styles.length === 1 && styles[0] === "classic";
+}
+
 /** Knitwear and vests stay out of sport looks even when they count as outerwear. */
 const KNIT_LAYER = /kardigan|кардиган|jiletka|жилет|trikotaj|трикотаж|to.?qilgan|vest\b/;
 
@@ -337,6 +354,9 @@ export function fitsStyle(product: Product, style: LookStyle): boolean {
     !KNIT_LAYER.test(normalize(product.allNames || product.name))
   )
     return true;
+  // Classic trousers, shoes, shirts and coats go into everyday looks too (smart casual); the
+  // rule in scoreLook keeps them away from hoodies, joggers and sneakers. Suits stay classic.
+  if (style === "casual" && styles.includes("classic") && lookPart(product) !== "set") return true;
   if (!styles.includes(style)) return false;
   if (adminSet) return true;
   if (style === "classic") return !NOT_CLASSIC.test(normalize(product.allNames || product.name));
@@ -595,7 +615,7 @@ function makeVariant(
   const sportLeaning = SPORT_LEANING.test(text);
   return {
     // "Klassik" in a sneaker's name ("classic sneakers") doesn't make it formal.
-    formal: FORMAL.test(text) && !sporty && !sportLeaning,
+    formal: (FORMAL.test(text) || onlyClassic(product)) && !sporty && !sportLeaning,
     sporty,
     sportLeaning,
     id,
@@ -638,6 +658,12 @@ function scoreLook(variants: Variant[], style: LookStyle, occasion: LookOccasion
   }
   const brights = new Set(variants.flatMap((v) => v.families.filter((f) => BRIGHT.includes(f))));
   if (brights.size > 1) return null;
+  const colours = new Set(
+    variants.flatMap((v) =>
+      v.families.filter((f) => f !== "black" && f !== "white" && f !== "gray"),
+    ),
+  );
+  if (colours.size > 3) return null;
   const n = variants.length;
   const share = (test: (v: Variant) => boolean) => variants.filter(test).length / n;
   let score =
@@ -645,6 +671,7 @@ function scoreLook(variants: Variant[], style: LookStyle, occasion: LookOccasion
     0.1 * share((v) => v.families.length > 0) +
     (0.3 * variants.reduce((sum, v) => sum + v.png, 0)) / n +
     0.3 * share((v) => v.styles[0] === style);
+  score -= 0.15 * Math.max(0, colours.size - 2);
   if (occasion === "sport") score += 0.4 * share((v) => v.sporty);
   else {
     score -= 0.6 * share((v) => v.sporty);
@@ -803,7 +830,8 @@ function build(
     if (!shoes.length) missing.add("shoes");
     if (wantOuter && !outers.length) missing.add("outer");
     if (!bases.length || !shoes.length || (wantOuter && !outers.length)) continue;
-    const extras = partVariants("extra");
+    // The site never adds a hat by itself; one the shopper picked stays.
+    const extras = partVariants("extra").filter((v) => v.anchored || !isHeadwear(v.product));
     const extraAnchored = anchored.extra.length > 0;
 
     const within = (total: number) => budget === null || total <= budget;
@@ -944,7 +972,7 @@ export function lookStyleLabel(look: Pick<GeneratedLook, "items" | "style">): st
     const leaning = SPORT_LEANING.test(text);
     if (isSporty) sporty += 1;
     else if (leaning) sporty += 0.5;
-    else if (FORMAL.test(text)) formal += 1;
+    else if (FORMAL.test(text) || onlyClassic(item.product)) formal += 1;
   }
   if (look.style === "classic") return formal >= 3 ? "Классика" : "Смарт-классика";
   if (formal >= 3) return "Смарт-кэжуал";
@@ -1074,6 +1102,7 @@ function coverable(request: LookRequest, withOuterwear: boolean): Product[] {
     if (!p.isActive || !p.outfit?.enabled || p.stock <= 0) return false;
     if (!fitsSeason(p, request.season)) return false;
     if (!withOuterwear && lookPart(p) === "outer") return false;
+    if (isHeadwear(p)) return false;
     if (request.budget !== null && p.price > request.budget) return false;
     const g = productGender(p, request.categories);
     if (g !== "unisex" && g !== request.gender) return false;

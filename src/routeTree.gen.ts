@@ -33,6 +33,7 @@ import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminOutfitDiscountsRouteImport } from './routes/admin.outfit-discounts'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
+import { Route as AdminQuantityDiscountsRouteImport } from './routes/admin.quantity-discounts'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
@@ -156,6 +157,11 @@ const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
   path: '/promotions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminQuantityDiscountsRoute = AdminQuantityDiscountsRouteImport.update({
+  id: '/quantity-discounts',
+  path: '/quantity-discounts',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/admin/outfit-discounts': typeof AdminOutfitDiscountsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/admin/outfit-discounts': typeof AdminOutfitDiscountsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/admin/outfit-discounts': typeof AdminOutfitDiscountsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/promotions': typeof AdminPromotionsRoute
+  '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/admin/outfit-discounts'
     | '/admin/products'
     | '/admin/promotions'
+    | '/admin/quantity-discounts'
     | '/admin/settings'
     | '/admin/'
     | '/category/$slug'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/admin/outfit-discounts'
     | '/admin/products'
     | '/admin/promotions'
+    | '/admin/quantity-discounts'
     | '/admin/settings'
     | '/'
     | '/admin'
@@ -337,6 +348,7 @@ export interface FileRouteTypes {
     | '/admin/outfit-discounts'
     | '/admin/products'
     | '/admin/promotions'
+    | '/admin/quantity-discounts'
     | '/admin/settings'
     | '/_shop/'
     | '/admin/'
@@ -519,6 +531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPromotionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/quantity-discounts': {
+      id: '/admin/quantity-discounts'
+      path: '/quantity-discounts'
+      fullPath: '/admin/quantity-discounts'
+      preLoaderRoute: typeof AdminQuantityDiscountsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -587,6 +606,7 @@ interface AdminRouteChildren {
   AdminOutfitDiscountsRoute: typeof AdminOutfitDiscountsRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminPromotionsRoute: typeof AdminPromotionsRoute
+  AdminQuantityDiscountsRoute: typeof AdminQuantityDiscountsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -603,6 +623,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminOutfitDiscountsRoute: AdminOutfitDiscountsRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminPromotionsRoute: AdminPromotionsRoute,
+  AdminQuantityDiscountsRoute: AdminQuantityDiscountsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }

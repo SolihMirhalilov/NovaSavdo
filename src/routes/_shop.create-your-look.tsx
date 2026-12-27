@@ -12,7 +12,9 @@ import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, next
 import { LookSuggestions } from "@/components/shop/LookSuggestions";
 import { OutfitCanvas } from "@/components/shop/OutfitCanvas";
 import type { GeneratedLook } from "@/lib/lookGenerator";
-import { cartService } from "@/lib/services";
+import { cartService, sizeService } from "@/lib/services";
+import { rememberable, resolveSize, sizeOptions, type SizeKind } from "@/lib/sizes";
+import { MySizesPanel, SizeSelect } from "@/components/shop/SizePicker";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -42,6 +44,8 @@ function OutfitBuilder() {
   const [quote, setQuote] = useState<OutfitQuote | null>(null);
   const [quoteError, setQuoteError] = useState(false);
   const [tiers, setTiers] = useState<OutfitCountTier[]>([]);
+  const mySizes = useStore((state) => state.mySizes) ?? {};
+  const [showMissingSizes, setShowMissingSizes] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,10 +64,15 @@ function OutfitBuilder() {
     });
   }, [initialProduct, initialColor, initialSize, products]);
 
+  // Each item's size: the one picked for it, or the shopper's own size from "My sizes" when the item has it.
   const selected = selections.flatMap((selection) => {
     const product = products.find((item) => item.id === selection.productId);
-    return product ? [{ selection, product }] : [];
+    if (!product) return [];
+    const sizing = sizeOptions(product, categories);
+    return [{ selection: { ...selection, size: resolveSize(sizing, selection.size, mySizes) }, product, sizing }];
   });
+  const missingSizes = selected.filter(({ selection, sizing }) => sizing && !selection.size);
+  const sizeKey = selected.map(({ selection }) => `${selection.productId}:${selection.color ?? ""}:${selection.size ?? ""}`).join("|");
   const sections = groupOutfitProducts(products.filter((product) => product.outfit?.enabled));
 
   const naiveTotal = outfitTotal(selections, products);
@@ -76,7 +85,7 @@ function OutfitBuilder() {
       .catch(() => { if (!cancelled) { setQuote(null); setQuoteError(true); } });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(selections)]);
+  }, [sizeKey]);
 
   const total = quote?.total ?? naiveTotal;
   const savings = quote?.savings ?? 0;
@@ -108,8 +117,28 @@ function OutfitBuilder() {
     announceReplaced(result.replaced, product);
   };
 
+  const setItemSize = (productId: string, size: string) => {
+    setSelections((current) => current.map((item) => (item.productId === productId ? { ...item, size } : item)));
+    const sizing = selected.find((item) => item.product.id === productId)?.sizing ?? null;
+    if (sizing && rememberable(sizing, size)) sizeService.setMine(sizing.kind, size);
+  };
+  const setMySize = (kind: SizeKind, size: string | undefined) => {
+    sizeService.setMine(kind, size);
+    // A new "my size" replaces sizes picked by hand for that kind, so the whole look follows it.
+    if (size) setSelections((current) => current.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      const sizing = product ? sizeOptions(product, categories) : null;
+      return sizing?.kind === kind && !sizing.generic && sizing.sizes.includes(size) ? { ...item, size } : item;
+    }));
+  };
+
   const addToCart = () => {
     if (!selected.length) return;
+    if (missingSizes.length) {
+      setShowMissingSizes(true);
+      toast.error(tr("Укажите размер для всех вещей образа"), { description: missingSizes.map(({ product }) => product.name).join(", ") });
+      return;
+    }
     const groupId = uid();
     const priced = new Map(quote?.items.map((i) => [`${i.productId}:${i.color ?? ""}:${i.size ?? ""}`, i]));
     cartService.addOutfit(selected.map(({ selection, product }) => {
@@ -139,8 +168,8 @@ function OutfitBuilder() {
   const applyLook = (look: GeneratedLook) => {
     setSelections((current) => look.items.map(({ product, color }) => {
       const previous = current.find((item) => item.productId === product.id);
-      const size = previous?.size && product.variants.sizes.includes(previous.size) ? previous.size : product.variants.sizes[0];
-      return { productId: product.id, color, size };
+      // Sizes come from "My sizes" (or the one picked before) when the look is shown.
+      return { productId: product.id, color, size: previous?.size };
     }));
     toast.success(tr("Лук перенесён в конструктор"), { description: tr("Можно заменить любую вещь или сразу добавить образ в корзину.") });
     canvasRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -174,16 +203,25 @@ function OutfitBuilder() {
             )}
           </div>
           <div className="rounded-2xl border p-3">
+            <div className="mb-3"><MySizesPanel value={mySizes} onChange={setMySize} /></div>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold">{tr("Выбранные товары")}</h2>
               <span className="text-xs text-muted-foreground">{trf("{n} шт.", { n: selected.length })}</span>
             </div>
             {selected.length ? (
               <ul className="mb-3 divide-y">
-                {selected.map(({ selection, product }) => (
+                {selected.map(({ selection, product, sizing }) => (
                   <li key={product.id} className="flex items-center gap-2 py-2">
                     <img src={outfitImage(product, selection.color)} alt="" className="h-10 w-10 rounded-lg bg-muted object-contain" />
-                    <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{product.name}</p><p className="text-[11px] text-muted-foreground">{[selection.color, selection.size].filter(Boolean).join(" · ") || tr("Без варианта")}</p></div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium">{product.name}</p>
+                      {sizing ? (
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {selection.color && <span className="text-[11px] text-muted-foreground">{selection.color}</span>}
+                          <SizeSelect options={sizing} value={selection.size} onChange={(size) => setItemSize(product.id, size)} invalid={showMissingSizes && !selection.size} />
+                        </div>
+                      ) : <p className="text-[11px] text-muted-foreground">{[selection.color, selection.size].filter(Boolean).join(" · ") || tr("Без варианта")}</p>}
+                    </div>
                     <span className="whitespace-nowrap text-xs font-semibold">{formatUZS(product.price)}</span>
                     <button onClick={() => setSelections((current) => current.filter((item) => item.productId !== product.id))} className="p-1.5 text-muted-foreground hover:text-destructive" aria-label={trf("Убрать {name}", { name: product.name })}><Trash2 className="h-4 w-4" /></button>
                   </li>

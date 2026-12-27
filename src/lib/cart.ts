@@ -24,6 +24,16 @@ export function addToCart(cart: CartItem[], item: CartItem, maxStock: number): C
   }
   return [...cart, { ...item, quantity: Math.min(maxStock, item.quantity) }];
 }
+/** Gives one cart line another size; if a line with that size is already there, the two join. */
+export function changeSize(cart: CartItem[], item: CartItem, size: string | undefined, maxStock: number): CartItem[] {
+  const index = cart.findIndex((c) => sameLine(c, item));
+  if (index < 0) return cart;
+  const line = cart[index]!;
+  const moved = { ...line, size };
+  const target = cart.findIndex((c, i) => i !== index && sameLine(c, moved));
+  if (target < 0) return cart.map((c, i) => (i === index ? moved : c));
+  return cart.flatMap((c, i) => (i === index ? [] : i === target ? [{ ...c, quantity: Math.min(maxStock, c.quantity + line.quantity) }] : [c]));
+}
 export function setQuantity(cart: CartItem[], item: CartItem, quantity: number, maxStock: number): CartItem[] {
   if (quantity <= 0) return cart.filter((c) => !sameLine(c, item));
   return cart.map((c) => (sameLine(c, item) ? { ...c, quantity: Math.min(maxStock, quantity) } : c));

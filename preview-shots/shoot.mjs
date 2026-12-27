@@ -24,8 +24,8 @@ for (const [viewport, p, maxH] of views) {
     await next.click(); await shoot("har-kuni-3");
     await tab("Ish"); await page.waitForTimeout(1500); await shoot("ish-1");
     await next.click(); await shoot("ish-2");
-    await tab("Sport"); await page.waitForTimeout(1500); await shoot("sport-1");
-    await next.click(); await shoot("sport-2");
+    await tab("Uchrashuv"); await page.waitForTimeout(1500); await shoot("uchrashuv-1");
+    await next.click(); await shoot("uchrashuv-2");
   }
   await page.close();
 }

@@ -1,0 +1,6 @@
+desktop google button iframes: 1
+desktop google window host: accounts.google.com | text: Вход через аккаунт Google Вход Переход в приложение "solihmirhalilov8.workers.dev" Телефон или электронный адрес Забыли адрес электронной почты? Прежде чем начать работу с приложением "solihmirhalilov8.workers.dev", вы можете ознакомиться с его политикой конфиденциальности и условиями использования. Далее Создать аккаунт беларуская български кыргызча қазақ тілі македонски монгол Русский српски (ћирилица) Українська Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English 
+desktop mentions supabase: false | mentions site: false
+phone google button iframes: 1
+phone google window host: accounts.google.com | text: Вход через аккаунт Google Вход Переход в приложение "solihmirhalilov8.workers.dev" Телефон или электронный адрес Забыли адрес электронной почты? Прежде чем начать работу с приложением "solihmirhalilov8.workers.dev", вы можете ознакомиться с его политикой конфиденциальности и условиями использования. Далее Создать аккаунт беларуская български кыргызча қазақ тілі македонски монгол Русский српски (ћирилица) Українська Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English 
+phone mentions supabase: false | mentions site: false

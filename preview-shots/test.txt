@@ -1,41 +1,28 @@
-     [32m✓[39m matches a page for / instead of falling back to not found[32m 9[2mms[22m[39m
-     [32m✓[39m matches the Outfit Builder page[32m 2[2mms[22m[39m
-[31m     [31m×[31m matches the sign-in and privacy pages[39m[32m 7[2mms[22m[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/runner/work/NovaSavdo/NovaSavdo[39m
+
+ [32m✓[39m src/test/sizes.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/outfit.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/test/quantityDiscount.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/customerAuth.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/test/tryOn.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/homeSections.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/badges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/outfitPngImport.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/orderStatus.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/adminAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 108[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
  [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 6428[2mms[22m[39m
-     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1275[2mms[22m[39m
-     [33m[2m✓[22m[39m always gives looks or a reason [33m 1174[2mms[22m[39m
-     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1284[2mms[22m[39m
-     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 354[2mms[22m[39m
-     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 310[2mms[22m[39m
-     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 354[2mms[22m[39m
-     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 348[2mms[22m[39m
-     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 577[2mms[22m[39m
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 4585[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 996[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 787[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 861[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 384[2mms[22m[39m
 
-[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m152 passed[39m[22m[90m (152)[39m
+[2m   Start at [22m 12:44:13
+[2m   Duration [22m 5.54s[2m (transform 1.12s, setup 1.05s, import 2.33s, tests 4.78s, environment 3.61s)[22m
 
-[41m[1m FAIL [22m[49m src/test/app-routing.test.tsx[2m > [22mApp routing[2m > [22mmatches the sign-in and privacy pages
-[31m[1mAssertionError[22m: expected '__root__' to be '/_shop/login' // Object.is equality[39m
-
-Expected: [32m"/_shop/login"[39m
-Received: [31m"__root__"[39m
-
-[36m [2m❯[22m src/test/app-routing.test.tsx:[2m29:58[22m[39m
-    [90m 27|[39m     const router = createRouter({ routeTree, context: { queryClient: n…
-    [90m 28|[39m
-    [90m 29|[39m     expect(router.matchRoutes("/login").at(-1)?.routeId).toBe("/_shop/…
-    [90m   |[39m                                                          [31m^[39m
-    [90m 30|[39m     expect(router.matchRoutes("/privacy").at(-1)?.routeId).toBe("/_sho…
-    [90m 31|[39m   })[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
-
-
-[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (14)[39m
-[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m151 passed[39m[22m[90m (152)[39m
-[2m   Start at [22m 12:40:35
-[2m   Duration [22m 7.63s[2m (transform 1.28s, setup 1.46s, import 2.92s, tests 7.01s, environment 4.92s)[22m
-
-
-::error file=/home/runner/work/NovaSavdo/NovaSavdo/src/test/app-routing.test.tsx,title=src/test/app-routing.test.tsx > App routing > matches the sign-in and privacy pages,line=29,column=58::AssertionError: expected '__root__' to be '/_shop/login' // Object.is equality%0A%0AExpected: "/_shop/login"%0AReceived: "__root__"%0A%0A ❯ src/test/app-routing.test.tsx:29:58%0A%0A
 vitest exit 0

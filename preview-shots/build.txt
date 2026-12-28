@@ -6,7 +6,7 @@
 .output/server/_libs/supabase__auth-js.mjs                   321.60 kB │ gzip:  65.34 kB
 .output/server/_libs/@tanstack/react-router+[...].mjs        748.89 kB │ gzip: 158.36 kB
 
-[32m✓ built in 445ms[39m
+[32m✓ built in 326ms[39m
 [info] Generated [36m.output/server/wrangler.json[39m
 [info] Generated [36m.wrangler/deploy/config.json[39m
 [info] Generated [36m.output/public/_headers[39m

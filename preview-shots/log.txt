@@ -44,3 +44,49 @@ ru pageerror: Error: Hydration failed because the server rendered text didn't ma
 - A serve
 shot account-guest-desktop-ru
 shot footer-desktop-ru
+shot login-uz
+shot account-guest-uz
+shot privacy-uz
+authorize: provider=google redirect_to=http://127.0.0.1:5173/cart prompt=select_account
+after click url: https://zwwoyvmlyburlpgnicvx.supabase.co/auth/v1/authorize?provider=google&redirect_to=http%3A%2F%2F127.0.0.1%3A5173%2Fcart&prompt=select_account
+shot login-error-uz
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot login-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot account-guest-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+shot account-signed-in-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+signed-in /login goes to: http://127.0.0.1:5173/account
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot account-guest-desktop-ru
+shot footer-desktop-ru

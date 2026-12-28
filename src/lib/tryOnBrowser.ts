@@ -1,4 +1,4 @@
-import { faceSwapBoxes, type Box } from "./tryOn";
+import { alignResult, headOval, type Box } from "./tryOn";
 
 /** Browser-only helpers for the AI try-on: shrinking images and putting the shopper's own face back. */
 
@@ -192,50 +192,6 @@ function findFace(detector: Detector, image: Source): Box | null {
   return null;
 }
 
-/** Shifts the patch's colours so its light and skin tone match the AI picture around the face. */
-function matchColours(
-  patch: CanvasRenderingContext2D,
-  target: CanvasRenderingContext2D,
-  box: Box,
-): void {
-  const w = patch.canvas.width;
-  const h = patch.canvas.height;
-  const from = patch.getImageData(0, 0, w, h);
-  const to = target.getImageData(Math.round(box.x), Math.round(box.y), w, h);
-  const stats = (data: Uint8ClampedArray) => {
-    const sum = [0, 0, 0];
-    const sq = [0, 0, 0];
-    let n = 0;
-    for (let y = Math.round(h * 0.25); y < h * 0.75; y++) {
-      for (let x = Math.round(w * 0.25); x < w * 0.75; x++) {
-        const i = (y * w + x) * 4;
-        if (data[i + 3] === 0) continue;
-        for (let c = 0; c < 3; c++) {
-          sum[c] = sum[c]! + data[i + c]!;
-          sq[c] = sq[c]! + data[i + c]! ** 2;
-        }
-        n++;
-      }
-    }
-    return [0, 1, 2].map((c) => {
-      const mean = sum[c]! / Math.max(1, n);
-      return { mean, sd: Math.sqrt(Math.max(1, sq[c]! / Math.max(1, n) - mean * mean)) };
-    });
-  };
-  const a = stats(from.data);
-  const b = stats(to.data);
-  for (let i = 0; i < from.data.length; i += 4) {
-    for (let c = 0; c < 3; c++) {
-      // Half way between their own colours and the AI picture's, so the face stays theirs.
-      const ratio = 1 + (Math.min(1.5, Math.max(0.67, b[c]!.sd / a[c]!.sd)) - 1) * 0.5;
-      const shifted =
-        (from.data[i + c]! - a[c]!.mean) * ratio + a[c]!.mean + (b[c]!.mean - a[c]!.mean) * 0.5;
-      from.data[i + c] = shifted;
-    }
-  }
-  patch.putImageData(from, 0, 0);
-}
-
 /**
  * Puts the shopper's real face from their photo back onto the AI picture, blended at the edges, so the
  * model can't change it. When either face can't be found, or they don't line up, the AI picture comes
@@ -251,72 +207,54 @@ export async function keepOwnFace(
   const source = findFace(detector, person);
   if (!source) return { image: resultUrl, kept: false };
   const target = findFace(detector, result);
-  // The AI picture keeps the photo's shape and the person's place, so if the AI's face can't be found
-  // (or came out a strange shape), the face goes back where it was in the photo.
-  const sameSpot: Box = {
-    x: (source.x / person.naturalWidth) * result.naturalWidth,
-    y: (source.y / person.naturalHeight) * result.naturalHeight,
-    width: (source.width / person.naturalWidth) * result.naturalWidth,
-    height: (source.height / person.naturalHeight) * result.naturalHeight,
-  };
-  const found = (target && faceSwapBoxes(source, target)) || faceSwapBoxes(source, sameSpot);
-  if (!found) return { image: resultUrl, kept: false };
 
-  // Work at up to twice the AI picture's size, so the shopper's real face stays sharp instead of being
-  // squeezed down to the AI's resolution.
-  const scale = Math.max(1, Math.min(2, person.naturalHeight / result.naturalHeight));
-  const up = (b: Box): Box => ({
-    x: b.x * scale,
-    y: b.y * scale,
-    width: b.width * scale,
-    height: b.height * scale,
+  // The finished picture is built on the shopper's own photo: the AI's clothes are laid under the
+  // shopper's real head, and the head itself is never redrawn. Very large photos are worked at 2048px.
+  const k = Math.min(1, 2048 / Math.max(person.naturalWidth, person.naturalHeight));
+  const photo = { width: person.naturalWidth * k, height: person.naturalHeight * k };
+  const face: Box = {
+    x: source.x * k,
+    y: source.y * k,
+    width: source.width * k,
+    height: source.height * k,
+  };
+  const place = alignResult(face, target, photo, {
+    width: result.naturalWidth,
+    height: result.naturalHeight,
   });
-  const boxes = { from: found.from, to: up(found.to) };
 
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(result.naturalWidth * scale);
-  canvas.height = Math.round(result.naturalHeight * scale);
+  canvas.width = Math.round(photo.width);
+  canvas.height = Math.round(photo.height);
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
+  // Stretched first so no edge is left empty, then placed under the real head.
   ctx.drawImage(result, 0, 0, canvas.width, canvas.height);
-
-  // The face patch, cut out with a soft oval edge.
-  const patch = document.createElement("canvas");
-  patch.width = Math.max(1, Math.round(boxes.to.width));
-  patch.height = Math.max(1, Math.round(boxes.to.height));
-  const p = patch.getContext("2d")!;
-  p.imageSmoothingQuality = "high";
-  p.drawImage(
-    person,
-    boxes.from.x,
-    boxes.from.y,
-    boxes.from.width,
-    boxes.from.height,
-    0,
-    0,
-    patch.width,
-    patch.height,
+  ctx.drawImage(
+    result,
+    place.x,
+    place.y,
+    result.naturalWidth * place.scale,
+    result.naturalHeight * place.scale,
   );
-  try {
-    matchColours(p, ctx, boxes.to);
-  } catch {
-    // colour matching is a nicety; the face still goes back without it
-  }
-  p.globalCompositeOperation = "destination-in";
-  const cx = patch.width / 2;
-  const cy = patch.height / 2;
-  const r = Math.max(cx, cy);
-  const mask = p.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+
+  // The shopper's head, straight from their photo, with a soft edge so it meets the new collar smoothly.
+  const head = headOval(face);
+  const layer = document.createElement("canvas");
+  layer.width = canvas.width;
+  layer.height = canvas.height;
+  const l = layer.getContext("2d")!;
+  l.drawImage(person, 0, 0, canvas.width, canvas.height);
+  l.globalCompositeOperation = "destination-in";
+  const mask = l.createRadialGradient(0, 0, 0.72, 0, 0, 1);
   mask.addColorStop(0, "rgba(0,0,0,1)");
   mask.addColorStop(1, "rgba(0,0,0,0)");
-  p.save();
-  p.translate(cx, cy);
-  p.scale(cx / r, cy / r);
-  p.translate(-cx, -cy);
-  p.fillStyle = mask;
-  p.fillRect(-r * 4, -r * 4, r * 8, r * 8);
-  p.restore();
-
-  ctx.drawImage(patch, boxes.to.x, boxes.to.y);
+  l.save();
+  l.translate(head.cx, head.cy);
+  l.scale(head.rx, head.ry);
+  l.fillStyle = mask;
+  l.fillRect(-1, -1, 2, 2);
+  l.restore();
+  ctx.drawImage(layer, 0, 0);
   return { image: canvas.toDataURL("image/jpeg", 0.92), kept: true };
 }

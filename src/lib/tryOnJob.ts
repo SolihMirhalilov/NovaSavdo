@@ -113,7 +113,11 @@ export async function startTryOn(
     });
     const data = (await response.json().catch(() => ({}))) as { image?: string; error?: string };
     if (!response.ok || !data.image) throw new Error(data.error || "ai_failed");
-    const { image, kept } = await keepOwnFace(sharp, data.image);
+    // If putting the real head back fails in this browser, still show the picture, with the warning.
+    const { image, kept } = await keepOwnFace(sharp, data.image).catch(() => ({
+      image: data.image!,
+      kept: false,
+    }));
     if (id !== runId) return;
     set({ status: "done", aspect, image, faceKept: kept, seen: false });
   } catch (e) {

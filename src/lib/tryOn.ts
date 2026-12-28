@@ -130,10 +130,45 @@ export function buildPrompt(
     `Image ${n(0)} is a photo of a real person. The other images are clothing items from an online shop, shown on their own:`,
     ...lines,
     "Dress the person from the first image in exactly these clothing items, replacing what they wear in those places. Keep each item's exact colour, fabric, pattern, print, logo and cut.",
-    "Do not change the person: keep the same face, facial features, expression, skin tone, hair, body shape, height and pose.",
+    "Do not touch the head: leave the face, facial features, expression, skin, hair and head position exactly as in the first image, pixel for pixel. Only the clothes change. Keep the same body shape, height and pose.",
     "Keep the same background, lighting, camera angle and framing as the first image, with the person the same size and in the same place.",
     "Output one photorealistic photo. No text, no extra people, no collage.",
   ].join("\n");
+}
+
+/**
+ * Where to draw the AI picture over the shopper's own photo so that the AI body sits under the shopper's
+ * real head. Returns a scale and offset in photo pixels. When the AI's face can't be found, or sits in a
+ * very different place or size, the AI picture is simply stretched over the photo, since it keeps the
+ * photo's shape.
+ */
+export function alignResult(
+  source: Box,
+  target: Box | null,
+  photo: { width: number; height: number },
+  result: { width: number; height: number },
+): { scale: number; x: number; y: number } {
+  const stretch = photo.width / result.width;
+  const plain = { scale: stretch, x: 0, y: (photo.height - result.height * stretch) / 2 };
+  if (!target || target.width <= 0) return plain;
+  const scale = source.width / target.width;
+  if (scale < stretch * 0.8 || scale > stretch * 1.25) return plain;
+  const x = source.x + source.width / 2 - (target.x + target.width / 2) * scale;
+  const y = source.y + source.height / 2 - (target.y + target.height / 2) * scale;
+  if (Math.abs(x) > photo.width * 0.15 || Math.abs(y) > photo.height * 0.15) return plain;
+  return { scale, x, y };
+}
+
+/** The shopper's head (hair, face, chin) as an oval in photo pixels, from the face box. */
+export function headOval(face: Box): { cx: number; cy: number; rx: number; ry: number } {
+  const top = face.y - face.height * 0.75;
+  const bottom = face.y + face.height * 1.12;
+  return {
+    cx: face.x + face.width / 2,
+    cy: (top + bottom) / 2,
+    rx: face.width * 0.95,
+    ry: (bottom - top) / 2,
+  };
 }
 
 const DATA_URL = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/;

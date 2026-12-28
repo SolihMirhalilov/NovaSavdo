@@ -161,3 +161,27 @@ export function mergeOrders(local: Order[], server: Order[]): Order[] {
   }
   return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+export type InAppBrowser = "telegram" | "instagram" | "facebook" | "tiktok" | "other";
+
+/**
+ * Google refuses sign-in inside apps' built-in browsers (error "disallowed_useragent"),
+ * so the button offers to open the site in Chrome or Safari there. Normal browsers on
+ * phones, tablets and computers get null.
+ */
+export function inAppBrowser(ua: string, w?: { TelegramWebview?: unknown; TelegramWebviewProxy?: unknown }): InAppBrowser | null {
+  if (w?.TelegramWebview !== undefined || w?.TelegramWebviewProxy !== undefined || /Telegram/i.test(ua)) return "telegram";
+  if (/Instagram/i.test(ua)) return "instagram";
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)) return "facebook";
+  if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return "tiktok";
+  if (/\bLine\/|MicroMessenger|; wv\)/i.test(ua)) return "other";
+  return null;
+}
+
+/** A link that asks the phone to open this page in its real browser, or null where none works. */
+export function openInBrowserHref(href: string, ua: string): string | null {
+  const url = new URL(href);
+  if (/Android/i.test(ua)) return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url.href)};end`;
+  if (/iPhone|iPad|iPod/i.test(ua)) return `x-safari-${url.href}`;
+  return null;
+}

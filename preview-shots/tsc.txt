@@ -1,0 +1,6 @@
+src/lib/zip.ts(14,10): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(14,18): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,11): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,19): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,37): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,56): error TS2532: Object is possibly 'undefined'.

@@ -1,0 +1,19 @@
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/components/shop/Footer.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/components/shop/GoogleSignIn.tsx
+   9:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components                                                                                                                                                                                                                                                                                                                                                                react-refresh/only-export-components
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/customerAuth.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.account.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.login.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.privacy.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/customerAuth.test.ts
+
+✖ 141 problems (140 errors, 1 warning)
+  140 errors and 0 warnings potentially fixable with the `--fix` option.
+

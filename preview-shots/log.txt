@@ -1,0 +1,9 @@
+girih console: Failed to load resource: the server responded with a status of 400 ()
+girih face finder file: vision_wasm_internal.js 200
+girih face finder file: vision_wasm_internal.wasm 200
+girih face finder file: blaze_face_short_range.tflite 200
+sent to AI 1 outer null 
+sent to AI 2 top null 
+sent to AI 3 bottom ["bottom","shoes"] column
+girih card box {"x":50,"y":233.671875,"width":340,"height":537.5}
+girih console: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.

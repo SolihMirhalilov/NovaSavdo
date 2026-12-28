@@ -58,7 +58,7 @@ async function audit(name, path, vname, viewport, locale, admin, shoot) {
   const page = await context.newPage();
   const f = { page: name, path, view: vname, locale, console: [], failed: [] };
   page.on("console", (m) => { if (m.type() === "error") f.console.push(m.text().slice(0, 4000)); });
-  page.on("pageerror", (e) => f.console.push("PAGEERROR " + String(e).slice(0, 240)));
+  page.on("pageerror", (e) => f.console.push("PAGEERROR " + String(e.stack || e).slice(0, 6000)));
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("/api/try-on")) f.failed.push(`${r.status()} ${r.url().slice(0, 160)}`); });
   page.on("requestfailed", (r) => { const u = r.url(); if (!u.startsWith("data:")) f.failed.push(`FAIL ${r.failure()?.errorText} ${u.slice(0, 160)}`); });
   try {

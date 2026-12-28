@@ -1,8 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AUTH_TEXT, type AuthTextKey } from "@/lib/authText";
-import { inAppBrowser, openInBrowserHref, signInWithGoogle } from "@/lib/customerAuth";
+import {
+  GOOGLE_CLIENT_ID,
+  gisLocale,
+  inAppBrowser,
+  loadGoogleIdentity,
+  makeNonce,
+  openInBrowserHref,
+  safeNext,
+  signInWithGoogle,
+  signInWithGoogleIdToken,
+} from "@/lib/customerAuth";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -22,14 +32,85 @@ function GoogleLogo() {
   );
 }
 
-/** White Google button. One button signs in, and creates the account the first time. */
+/**
+ * Google's own button. It opens Google's window on this site's address, so Google names the site
+ * and not the Supabase project. If Google's script can't load, the older redirect button shows instead.
+ * One button signs in, and creates the account the first time.
+ */
 export function GoogleSignInButton({ next, className }: { next?: string; className?: string }) {
   const t = useAuthText();
+  const locale = useStore((s) => s.locale);
+  const slot = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<"loading" | "google" | "fallback">("loading");
   const [busy, setBusy] = useState(false);
   // Read after mount: the server can't know the browser, and the first render must match it.
   const [inApp, setInApp] = useState(false);
   useEffect(() => { setInApp(inAppBrowser(navigator.userAgent, window as never) !== null); }, []);
+
+  useEffect(() => {
+    if (inApp) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const [api, nonce] = await Promise.all([loadGoogleIdentity(), makeNonce()]);
+        if (!alive || !slot.current) return;
+        api.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: nonce.hashed,
+          ux_mode: "popup",
+          auto_select: false,
+          itp_support: true,
+          callback: async ({ credential }: { credential?: string }) => {
+            if (!credential) return;
+            setBusy(true);
+            try {
+              await signInWithGoogleIdToken(credential, nonce.raw);
+              window.location.assign(safeNext(next));
+            } catch {
+              toast.error(t("failed"));
+              setBusy(false);
+            }
+          },
+        });
+        slot.current.innerHTML = "";
+        api.renderButton(slot.current, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          shape: "rectangular",
+          text: "continue_with",
+          logo_alignment: "center",
+          width: Math.max(200, Math.min(400, slot.current.clientWidth || 320)),
+          locale: gisLocale(locale),
+        });
+        setMode("google");
+      } catch {
+        if (alive) setMode("fallback");
+      }
+    })();
+    return () => { alive = false; };
+  }, [inApp, locale, next]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (inApp) return <InAppBrowserHint className={className} />;
+  return (
+    <div className={cn("space-y-2", className)}>
+      <div
+        ref={slot}
+        data-testid="google-button"
+        aria-busy={mode === "loading" || busy}
+        className={cn("flex min-h-11 w-full justify-center", mode !== "google" && "hidden", busy && "pointer-events-none opacity-60")}
+      />
+      {mode === "loading" && <div className="min-h-12 w-full animate-pulse rounded-xl border border-[#dadce0] bg-muted" aria-hidden="true" />}
+      {mode === "fallback" && <RedirectButton next={next} />}
+      {busy && <p className="text-center text-sm text-muted-foreground">{t("signingIn")}</p>}
+    </div>
+  );
+}
+
+/** The older button: goes to Google through Supabase. Used only when Google's script can't load. */
+function RedirectButton({ next }: { next?: string }) {
+  const t = useAuthText();
+  const [busy, setBusy] = useState(false);
   const start = async () => {
     setBusy(true);
     try {
@@ -45,10 +126,7 @@ export function GoogleSignInButton({ next, className }: { next?: string; classNa
       type="button"
       onClick={() => void start()}
       disabled={busy}
-      className={cn(
-        "flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#dadce0] bg-white px-5 py-3 text-base font-semibold text-[#1f1f1f] shadow-sm transition hover:bg-[#f8f9fa] disabled:opacity-60",
-        className,
-      )}
+      className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#dadce0] bg-white px-5 py-3 text-base font-semibold text-[#1f1f1f] shadow-sm transition hover:bg-[#f8f9fa] disabled:opacity-60"
     >
       <GoogleLogo />
       <span>{busy ? t("opening") : t("google")}</span>

@@ -4,6 +4,7 @@ import type { Locale } from "./types";
 export const AUTH_TEXT = {
   google: { uz: "Google orqali kirish", ru: "Войти через Google", en: "Sign in with Google" },
   opening: { uz: "Google ochilmoqda…", ru: "Открываем Google…", en: "Opening Google…" },
+  signingIn: { uz: "Kirilmoqda…", ru: "Входим…", en: "Signing in…" },
   failed: { uz: "Google orqali kirib bo'lmadi. Keyinroq urinib ko'ring.", ru: "Не удалось войти через Google. Попробуйте позже.", en: "Couldn't sign in with Google. Please try again later." },
   weGet: {
     uz: "Google bizga faqat ismingiz, pochtangiz va profil rasmingizni beradi.",

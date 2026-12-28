@@ -19,7 +19,9 @@ import { Route as ShopCatalogRouteImport } from './routes/_shop.catalog'
 import { Route as ShopCheckoutRouteImport } from './routes/_shop.checkout'
 import { Route as ShopCreateYourLookRouteImport } from './routes/_shop.create-your-look'
 import { Route as ShopFavoritesRouteImport } from './routes/_shop.favorites'
+import { Route as ShopLoginRouteImport } from './routes/_shop.login'
 import { Route as ShopOrderSuccessRouteImport } from './routes/_shop.order-success'
+import { Route as ShopPrivacyRouteImport } from './routes/_shop.privacy'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -88,9 +90,19 @@ const ShopFavoritesRoute = ShopFavoritesRouteImport.update({
   path: '/favorites',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopLoginRoute = ShopLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => ShopRoute,
+} as any)
 const ShopOrderSuccessRoute = ShopOrderSuccessRouteImport.update({
   id: '/order-success',
   path: '/order-success',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopPrivacyRoute = ShopPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => ShopRoute,
 } as any)
 const ShopSearchRoute = ShopSearchRouteImport.update({
@@ -194,7 +206,9 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof ShopCheckoutRoute
   '/create-your-look': typeof ShopCreateYourLookRoute
   '/favorites': typeof ShopFavoritesRoute
+  '/login': typeof ShopLoginRoute
   '/order-success': typeof ShopOrderSuccessRoute
+  '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -222,7 +236,9 @@ export interface FileRoutesByTo {
   '/checkout': typeof ShopCheckoutRoute
   '/create-your-look': typeof ShopCreateYourLookRoute
   '/favorites': typeof ShopFavoritesRoute
+  '/login': typeof ShopLoginRoute
   '/order-success': typeof ShopOrderSuccessRoute
+  '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -254,7 +270,9 @@ export interface FileRoutesById {
   '/_shop/checkout': typeof ShopCheckoutRoute
   '/_shop/create-your-look': typeof ShopCreateYourLookRoute
   '/_shop/favorites': typeof ShopFavoritesRoute
+  '/_shop/login': typeof ShopLoginRoute
   '/_shop/order-success': typeof ShopOrderSuccessRoute
+  '/_shop/privacy': typeof ShopPrivacyRoute
   '/_shop/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -287,7 +305,9 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/create-your-look'
     | '/favorites'
+    | '/login'
     | '/order-success'
+    | '/privacy'
     | '/search'
     | '/admin/analytics'
     | '/admin/categories'
@@ -315,7 +335,9 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/create-your-look'
     | '/favorites'
+    | '/login'
     | '/order-success'
+    | '/privacy'
     | '/search'
     | '/admin/analytics'
     | '/admin/categories'
@@ -346,7 +368,9 @@ export interface FileRouteTypes {
     | '/_shop/checkout'
     | '/_shop/create-your-look'
     | '/_shop/favorites'
+    | '/_shop/login'
     | '/_shop/order-success'
+    | '/_shop/privacy'
     | '/_shop/search'
     | '/admin/analytics'
     | '/admin/categories'
@@ -446,11 +470,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopFavoritesRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/_shop/login': {
+      id: '/_shop/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof ShopLoginRouteImport
+      parentRoute: typeof ShopRoute
+    }
     '/_shop/order-success': {
       id: '/_shop/order-success'
       path: '/order-success'
       fullPath: '/order-success'
       preLoaderRoute: typeof ShopOrderSuccessRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/privacy': {
+      id: '/_shop/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof ShopPrivacyRouteImport
       parentRoute: typeof ShopRoute
     }
     '/_shop/search': {
@@ -590,7 +628,9 @@ interface ShopRouteChildren {
   ShopCheckoutRoute: typeof ShopCheckoutRoute
   ShopCreateYourLookRoute: typeof ShopCreateYourLookRoute
   ShopFavoritesRoute: typeof ShopFavoritesRoute
+  ShopLoginRoute: typeof ShopLoginRoute
   ShopOrderSuccessRoute: typeof ShopOrderSuccessRoute
+  ShopPrivacyRoute: typeof ShopPrivacyRoute
   ShopSearchRoute: typeof ShopSearchRoute
   ShopIndexRoute: typeof ShopIndexRoute
   ShopCategorySlugRoute: typeof ShopCategorySlugRoute
@@ -605,7 +645,9 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopCheckoutRoute: ShopCheckoutRoute,
   ShopCreateYourLookRoute: ShopCreateYourLookRoute,
   ShopFavoritesRoute: ShopFavoritesRoute,
+  ShopLoginRoute: ShopLoginRoute,
   ShopOrderSuccessRoute: ShopOrderSuccessRoute,
+  ShopPrivacyRoute: ShopPrivacyRoute,
   ShopSearchRoute: ShopSearchRoute,
   ShopIndexRoute: ShopIndexRoute,
   ShopCategorySlugRoute: ShopCategorySlugRoute,

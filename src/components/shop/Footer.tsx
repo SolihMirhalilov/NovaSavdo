@@ -4,6 +4,7 @@ import { Logo } from "./Logo";
 import { tr } from "@/lib/tr";
 import { telHref } from "@/lib/contacts";
 import { SocialList } from "./SocialLinks";
+import { useAuthText } from "./GoogleSignIn";
 
 export function Footer() {
   const s = useStore((x) => x.settings);
@@ -16,7 +17,11 @@ export function Footer() {
         <div><h3 className="mb-3 font-bold">{tr("Контакты")}</h3><ul className="space-y-1.5 text-sm text-muted-foreground"><li><a href={telHref(s.phone)} className="hover:text-primary">{s.phone}</a></li><li>{s.address}</li><li>{s.workingHours}</li></ul></div>
         <div><h3 className="mb-3 font-bold">{tr("Мы в соцсетях")}</h3><SocialList /></div>
       </div>
-      <div className="border-t py-4 text-center text-xs text-muted-foreground">© 2026 {s.storeName}</div>
+      <div className="border-t py-4 text-center text-xs text-muted-foreground">© 2026 {s.storeName} · <Link to="/privacy" className="hover:text-primary hover:underline"><PrivacyLabel /></Link></div>
     </footer>
   );
+}
+
+function PrivacyLabel() {
+  return <>{useAuthText()("privacy")}</>;
 }

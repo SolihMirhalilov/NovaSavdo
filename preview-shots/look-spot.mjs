@@ -7,7 +7,7 @@ const UA = "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML,
 const SITES = [["live", "https://novasavdo.solihmirhalilov8.workers.dev"], ["branch", "http://127.0.0.1:5173"]];
 const browser = await chromium.launch();
 const report = {};
-for (const [tag, base] of SITES) for (const width of [360, 320]) {
+for (const [tag, base] of SITES) for (const width of [360]) {
   const ctx = await browser.newContext({ viewport: { width, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA });
   const page = await ctx.newPage();
   const errors = [];
@@ -27,8 +27,9 @@ for (const [tag, base] of SITES) for (const width of [360, 320]) {
   });
   report[`${tag}-${width}`] = { ...m, errors };
   const canvas = page.locator('section[aria-label] .relative.mx-auto').first();
-  try { await canvas.scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -90)); } catch {}
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(5000);
+  await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /kiyib ko'ring|Примерить/.test(x.textContent)); if (b) { const y = b.getBoundingClientRect().top + window.scrollY; window.scrollTo(0, y - 360); } });
+  await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/spot-${tag}-${width}.png` });
   await ctx.close();
 }

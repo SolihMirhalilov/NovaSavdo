@@ -56,7 +56,7 @@ function TabFilters(p: LookFilterProps) {
                 aria-pressed={active}
                 onClick={() => p.setOccasion(o.value)}
                 className={cn(
-                  "shrink-0 whitespace-nowrap border-b-2 pb-2 text-sm font-semibold transition-colors",
+                  "shrink-0 whitespace-nowrap border-b-2 pb-2.5 pt-1.5 text-sm font-semibold transition-colors",
                   active
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -71,7 +71,7 @@ function TabFilters(p: LookFilterProps) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="mb-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs font-semibold hover:bg-muted"
+          className="mb-1.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 text-xs font-semibold hover:bg-muted"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           {tr("Фильтры")}
@@ -109,7 +109,7 @@ function GenderSwitch(p: LookFilterProps) {
           aria-pressed={p.gender === g}
           onClick={() => p.setGender(g)}
           className={cn(
-            "rounded-full px-3 py-1 transition-colors",
+            "rounded-full px-3 py-1.5 transition-colors",
             p.gender === g ? "bg-primary text-primary-foreground" : "hover:bg-muted",
           )}
         >
@@ -188,7 +188,7 @@ function Pill({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+        "whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold transition-colors",
         active
           ? "border-primary bg-primary text-primary-foreground"
           : "bg-background hover:bg-muted",

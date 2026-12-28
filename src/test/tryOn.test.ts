@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPrompt, faceSwapBoxes, parseDataUrl, pickItems, validateRequest } from "@/lib/tryOn";
+import { buildPrompt, faceSwapBoxes, outputSize, parseDataUrl, pickItems, validateRequest } from "@/lib/tryOn";
 
 const png = "data:image/png;base64,iVBORw0KGgo=";
 const jpg = "data:image/jpeg;base64,/9j/4AAQ";
@@ -44,5 +44,15 @@ describe("try-on helpers", () => {
 
   it("skips the face patch when the faces have very different shapes", () => {
     expect(faceSwapBoxes({ x: 0, y: 0, width: 100, height: 100 }, { x: 0, y: 0, width: 200, height: 60 })).toBeNull();
+  });
+});
+
+describe("outputSize", () => {
+  it("keeps the photo's shape with the long side 1024", () => {
+    expect(outputSize(0.75)).toEqual({ width: 768, height: 1024 });
+    expect(outputSize(9 / 16)).toEqual({ width: 576, height: 1024 });
+    expect(outputSize(4 / 3)).toEqual({ width: 1024, height: 768 });
+    expect(outputSize(undefined)).toEqual({ width: 768, height: 1024 });
+    expect(outputSize(0.2)).toEqual({ width: 512, height: 1024 });
   });
 });

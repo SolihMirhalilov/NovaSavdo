@@ -61,9 +61,16 @@ const DICT: Record<string, [string, string]> = {
 "Rasm faqat shu kiyib ko'rish uchun sun'iy intellekt xizmatiga yuborilishiga roziman. Biz uni saqlamaymiz.",
 "I agree that the photo goes to an AI service only for this try-on. We don't keep it."
 ],
-"Примеряем, это займёт до минуты…": [
-"Kiyib ko'ryapmiz, bir daqiqagacha vaqt oladi…",
-"Trying it on, this takes up to a minute…"
+"Ваша примерка": ["Sizning kiyib ko'rishingiz", "Your try-on"],
+"Создаём вашу примерку…": ["Kiyib ko'rishingizni tayyorlayapmiz…", "Creating your try-on…"],
+"Попробовать ещё раз": ["Yana urinib ko'rish", "Try again"],
+"Примерка готовится…": ["Kiyib ko'rish tayyorlanmoqda…", "Try-on in progress…"],
+"Примерка готова": ["Kiyib ko'rish tayyor", "Try-on is ready"],
+"Прошлая примерка ещё готовится. Новая заменит её.": ["Oldingi kiyib ko'rish hali tayyorlanmoqda. Yangisi uning o'rnini egallaydi.", "Your last try-on is still being made. A new one will replace it."],
+"Ждать не нужно: картинка появится под образом, а вы пока можете смотреть товары.": ["Kutish shart emas: rasm obraz ostida paydo bo'ladi, siz esa bu orada mahsulotlarni ko'rishingiz mumkin.", "No need to wait: the picture will appear under the look, and you can keep browsing meanwhile."],
+"Не получилось найти лицо на фото, поэтому ИИ мог его изменить. Попробуйте фото, где лицо видно чётче и крупнее.": [
+"Rasmda yuz topilmadi, shuning uchun sun'iy intellekt uni o'zgartirgan bo'lishi mumkin. Yuz aniqroq va kattaroq ko'rinadigan rasmni sinab ko'ring.",
+"We couldn't find the face in the photo, so the AI may have changed it. Try a photo where your face is clearer and bigger."
 ],
 "Примерить": [
 "Kiyib ko'rish",

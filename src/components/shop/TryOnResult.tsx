@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Download, RefreshCw, Sparkles, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TryOnShimmer } from "@/components/shop/TryOnShimmer";
 import { TRYON_ERRORS, clearTryOn, markTryOnSeen, useTryOnJob } from "@/lib/tryOnJob";
 import { tr } from "@/lib/tr";
@@ -10,6 +10,20 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
   const job = useTryOnJob();
   const ref = useRef<HTMLDivElement>(null);
 
+  // When the picture arrives, the dots stay on top for a moment and dissolve into it.
+  const [dissolving, setDissolving] = useState(false);
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (job.status === "running") wasRunning.current = true;
+    if (job.status === "done" && wasRunning.current) {
+      wasRunning.current = false;
+      setDissolving(true);
+      const timer = setTimeout(() => setDissolving(false), 1000);
+      return () => clearTimeout(timer);
+    }
+    if (job.status !== "done") wasRunning.current = job.status === "running";
+    return undefined;
+  }, [job.status]);
   useEffect(() => {
     if (job.status === "done" && !job.seen) markTryOnSeen();
   }, [job]);
@@ -28,6 +42,7 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
       <div className="relative w-full overflow-hidden rounded-3xl border bg-muted" style={{ aspectRatio: String(ratio) }}>
         {job.status === "running" && <TryOnShimmer className="absolute inset-0" label={tr("Создаём вашу примерку…")} />}
         {job.status === "done" && <img src={job.image} alt={tr("Вы в этом образе")} className="tryon-reveal absolute inset-0 h-full w-full object-cover" />}
+        {job.status === "done" && dissolving && <TryOnShimmer className="tryon-dissolve absolute inset-0" />}
         {job.status === "error" && (
           <div className="absolute inset-0 grid place-items-center p-5 text-center text-sm">
             <div className="space-y-3">

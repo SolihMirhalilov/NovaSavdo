@@ -4,7 +4,7 @@
  */
 export function TryOnShimmer({ className = "", label }: { className?: string; label?: string }) {
   return (
-    <div className={`relative overflow-hidden ${className}`} role="status" aria-live="polite">
+    <div className={`overflow-hidden ${className.includes("absolute") ? "" : "relative "}${className}`} role="status" aria-live="polite">
       <div className="tryon-shimmer absolute inset-0" />
       {label && (
         <p className="absolute inset-x-0 bottom-3 text-center text-xs font-medium text-muted-foreground motion-safe:animate-pulse">{label}</p>

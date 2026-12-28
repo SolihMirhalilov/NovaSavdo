@@ -1,0 +1,6 @@
+console: Failed to load resource: the server responded with a status of 400 ()
+console: Access to script at 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.js' from origin 'http://127.0.0.1:5173' has been blocked by CORS policy: No 'Access-Control-Al
+console: Failed to load resource: net::ERR_FAILED
+badge visible: true
+console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+mobile look page width: 390 390 ARTICLE.w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[16 | A.block bg-muted | IMG.aspect-square w-full object-cover | DIV.space-y-1.5 p-2 | A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary

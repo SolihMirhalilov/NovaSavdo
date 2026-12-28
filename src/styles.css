@@ -169,6 +169,9 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     -webkit-tap-highlight-color: transparent;
+    /* Safety net: a too-wide element never makes the whole page scroll sideways on a phone.
+       clip (not hidden) keeps sticky headers and bars working. */
+    overflow-x: clip;
   }
 }
 

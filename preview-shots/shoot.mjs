@@ -16,7 +16,7 @@ async function run(pattern, withBadge) {
   writeFileSync(SRC, readFileSync(SRC, "utf8").replace(/const PATTERN: ShimmerPattern = "[a-z]+";/, `const PATTERN: ShimmerPattern = "${pattern}";`));
   await new Promise((r) => setTimeout(r, 4000));
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
   });
   await context.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("nova-store-v1", JSON.stringify({ locale: "ru", cart: [], mySizes: {} })); sessionStorage.setItem("seeded", "1"); } });
   const page = await context.newPage();
@@ -54,11 +54,16 @@ async function run(pattern, withBadge) {
   await page.evaluate(() => window.scrollBy(0, 120));
   await page.waitForTimeout(800);
   const card = page.locator("#try-on");
-  await card.screenshot({ path: `preview-shots/${pattern}.png` });
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(400);
+  const b = await card.boundingBox();
+  const clip = { x: Math.max(0, b.x - 8), y: Math.max(0, b.y - 8), width: Math.min(390, b.width + 16), height: b.height + 16 };
+  log(`${pattern} card box ${JSON.stringify(b)}`);
+  await page.screenshot({ path: `preview-shots/${pattern}.png`, clip });
   // About 3 seconds of frames for a moving picture.
   mkdirSync(`preview-shots/f-${pattern}`, { recursive: true });
   for (let i = 0; i < 30; i++) {
-    await card.screenshot({ path: `preview-shots/f-${pattern}/${String(i).padStart(2, "0")}.png`, scale: "css" });
+    await page.screenshot({ path: `preview-shots/f-${pattern}/${String(i).padStart(2, "0")}.png`, clip, scale: "css" });
     await page.waitForTimeout(40);
   }
   try {

@@ -28,7 +28,13 @@ export function Table({ children }: { children: ReactNode }) {
 }
 export const Empty = ({ text }: { text: string }) => <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{text}</div>;
 export const Loading = () => <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />)}</div>;
-export const ErrorBox = ({ error }: { error: unknown }) => <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">Xatolik: {error instanceof Error ? error.message : String(error)}</div>;
+/** Supabase errors are plain objects ({ message, code }), so String() would print "[object Object]". */
+export function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "message" in error && typeof (error as { message: unknown }).message === "string") return (error as { message: string }).message;
+  return typeof error === "string" ? error : "Noma'lum xato";
+}
+export const ErrorBox = ({ error }: { error: unknown }) => <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">Xatolik: {errorText(error)}</div>;
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   if (!open) return null;

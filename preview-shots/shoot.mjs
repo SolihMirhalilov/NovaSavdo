@@ -9,7 +9,7 @@ const BASE = "http://127.0.0.1:5173";
 const log = (...a) => { console.log(...a); appendFileSync("preview-shots/log.txt", a.join(" ") + "\n"); };
 const browser = await chromium.launch();
 const context = await browser.newContext({
-  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
   recordVideo: { dir: "preview-shots/video", size: { width: 390, height: 844 } },
 });
 await context.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("nova-store-v1", JSON.stringify({ locale: "ru", cart: [], mySizes: {} })); sessionStorage.setItem("seeded", "1"); } });
@@ -64,6 +64,15 @@ await page.screenshot({ path: "preview-shots/5-znachok-na-glavnoy.png" });
 log("badge visible:", await page.getByText(/Примерка готовится/).isVisible());
 
 release();
+// Does the look page overflow sideways on a real phone (mobile viewport rules)? Logged only.
+{
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await m.newPage();
+  await p.goto(`${BASE}/create-your-look`, { waitUntil: "networkidle", timeout: 120000 });
+  await p.waitForTimeout(6000);
+  log("mobile look page width:", await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > 395).slice(0, 5).map((e) => e.tagName + "." + String(e.className).slice(0, 80)).join(" | ")].join(" ")));
+  await m.close();
+}
 await page.waitForTimeout(500);
 await context.close();
 await browser.close();

@@ -1,0 +1,16 @@
+.output/server/_libs/tailwind-merge.mjs                       88.13 kB │ gzip:  15.66 kB
+.output/server/_libs/zod.mjs                                  99.96 kB │ gzip:  17.28 kB
+.output/server/_libs/supabase__postgrest-js.mjs              112.05 kB │ gzip:  23.70 kB
+.output/server/_libs/@supabase/storage-js+[...].mjs          127.77 kB │ gzip:  24.14 kB
+.output/server/_libs/mediapipe__tasks-vision+unenv.mjs       219.94 kB │ gzip:  57.14 kB
+.output/server/_libs/supabase__auth-js.mjs                   321.60 kB │ gzip:  65.34 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs        748.89 kB │ gzip: 158.36 kB
+
+[32m✓ built in 445ms[39m
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`
+build exit 0

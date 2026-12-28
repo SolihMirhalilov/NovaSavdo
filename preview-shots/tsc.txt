@@ -1,0 +1,11 @@
+src/components/shop/Footer.tsx(20,109): error TS2322: Type '"/privacy"' is not assignable to type '"/catalog" | "/" | "/admin" | "/admin/analytics" | "/admin/categories" | "/admin/customers" | "/admin/finance" | "/admin/homepage" | "/admin/import-export" | "/admin/inventory" | ... 18 more ... | "/product/$slug"'.
+src/components/shop/GoogleSignIn.tsx(74,13): error TS2322: Type '"/privacy"' is not assignable to type '"/catalog" | "/" | "/admin" | "/admin/analytics" | "/admin/categories" | "/admin/customers" | "/admin/finance" | "/admin/homepage" | "/admin/import-export" | "/admin/inventory" | ... 18 more ... | "/product/$slug"'.
+src/lib/zip.ts(14,10): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(14,18): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,11): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,19): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,37): error TS2532: Object is possibly 'undefined'.
+src/lib/zip.ts(17,56): error TS2532: Object is possibly 'undefined'.
+src/routes/_shop.login.tsx(30,38): error TS2345: Argument of type '"/_shop/login"' is not assignable to parameter of type 'keyof FileRoutesByPath | undefined'.
+src/routes/_shop.login.tsx(37,11): error TS2339: Property 'next' does not exist on type '{ color?: string | undefined; size?: string | undefined; product?: string | undefined; } | { n?: number | undefined; } | { sort?: string | undefined; q?: string | undefined; brand?: string[] | undefined; ... 5 more ...; cat?: string[] | undefined; } | {}'.
+src/routes/_shop.privacy.tsx(62,38): error TS2345: Argument of type '"/_shop/privacy"' is not assignable to parameter of type 'keyof FileRoutesByPath | undefined'.

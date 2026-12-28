@@ -4,6 +4,7 @@
 // silhouette drawn here. For each pattern the placeholder's default is switched in the source and
 // the dev server reloads.
 import { chromium } from "playwright";
+import { execSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync, readdirSync, renameSync, mkdirSync } from "node:fs";
 
 const BASE = "http://127.0.0.1:5173";
@@ -14,10 +15,8 @@ const browser = await chromium.launch();
 async function run(pattern, withBadge) {
   writeFileSync(SRC, readFileSync(SRC, "utf8").replace(/const PATTERN: ShimmerPattern = "[a-z]+";/, `const PATTERN: ShimmerPattern = "${pattern}";`));
   await new Promise((r) => setTimeout(r, 4000));
-  mkdirSync(`preview-shots/video-${pattern}`, { recursive: true });
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
-    recordVideo: { dir: `preview-shots/video-${pattern}`, size: { width: 390, height: 844 } },
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   });
   await context.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("nova-store-v1", JSON.stringify({ locale: "ru", cart: [], mySizes: {} })); sessionStorage.setItem("seeded", "1"); } });
   const page = await context.newPage();
@@ -54,10 +53,17 @@ async function run(pattern, withBadge) {
   await page.locator("#try-on").scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 120));
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `preview-shots/${pattern}-1.png` });
-  await page.waitForTimeout(1100);
-  await page.screenshot({ path: `preview-shots/${pattern}-2.png` });
-  await page.waitForTimeout(3000);
+  const card = page.locator("#try-on");
+  await card.screenshot({ path: `preview-shots/${pattern}.png` });
+  // About 3 seconds of frames for a moving picture.
+  mkdirSync(`preview-shots/f-${pattern}`, { recursive: true });
+  for (let i = 0; i < 30; i++) {
+    await card.screenshot({ path: `preview-shots/f-${pattern}/${String(i).padStart(2, "0")}.png`, scale: "css" });
+    await page.waitForTimeout(40);
+  }
+  try {
+    execSync(`ffmpeg -y -loglevel error -framerate 10 -i preview-shots/f-${pattern}/%02d.png -vf "fps=10,scale=340:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse" -loop 0 preview-shots/${pattern}.gif`);
+  } catch (e) { log("gif failed", String(e).slice(0, 200)); }
   if (withBadge) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('header a[href="/"]').first().click();
@@ -68,7 +74,7 @@ async function run(pattern, withBadge) {
   release();
   await page.waitForTimeout(300);
   await context.close();
-  for (const f of readdirSync(`preview-shots/video-${pattern}`)) renameSync(`preview-shots/video-${pattern}/${f}`, `preview-shots/${pattern}.webm`);
+
 }
 
 await run("girih", true);

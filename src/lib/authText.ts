@@ -24,6 +24,7 @@ export const AUTH_TEXT = {
   openBrowser: { uz: "Brauzerda ochish", ru: "Открыть в браузере", en: "Open in browser" },
   copyLink: { uz: "Havolani nusxalash", ru: "Скопировать ссылку", en: "Copy link" },
   copied: { uz: "Havola nusxalandi. Uni brauzerga qo'ying.", ru: "Ссылка скопирована. Вставьте её в браузер.", en: "Link copied. Paste it into your browser." },
+  cabinet: { uz: "Kabinet", ru: "Кабинет", en: "Account" },
 } satisfies Record<string, Record<Locale, string>>;
 
 export type AuthTextKey = keyof typeof AUTH_TEXT;

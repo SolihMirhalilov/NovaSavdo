@@ -88,7 +88,7 @@ function Account() {
       {ready && user && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border p-4">
           {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full object-cover" /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 font-bold text-primary">{customerName(user).slice(0, 1).toUpperCase()}</span>}
-          <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground">{t("signedIn")}</p><p className="truncate font-semibold">{customerName(user)}</p>{user.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}</div>
+          <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground">{t("signedIn")}</p><p className="truncate font-semibold">{customerName(user)}</p>{user.email && user.email !== customerName(user) && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}</div>
           <button type="button" onClick={() => void signOut()} className="flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" />{t("signOut")}</button>
         </div>
       )}

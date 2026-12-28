@@ -5,12 +5,23 @@
 
 export type TryOnKind = "hat" | "outer" | "top" | "set" | "bottom" | "shoes";
 
+export interface TryOnPart {
+  kind: TryOnKind;
+  name: string;
+}
+
 export interface TryOnItem {
   kind: TryOnKind;
   /** Product name, only used to describe the item to the model. */
   name: string;
   /** PNG or JPEG as a data: URL. */
   image: string;
+  /**
+   * When the model takes fewer pictures than the look has items, two items share one picture:
+   * these are the items in it, in order, and how they are laid out.
+   */
+  parts?: TryOnPart[];
+  layout?: "row" | "column";
 }
 
 export interface TryOnRequest {
@@ -50,6 +61,46 @@ export function pickItems<T extends { kind: TryOnKind }>(items: T[], maxItems: n
     .slice(0, Math.max(0, maxItems));
 }
 
+// Which items sit well together in one picture when the model has too few slots, best first.
+const PAIRS: [TryOnKind, TryOnKind, "row" | "column"][] = [
+  ["bottom", "shoes", "column"],
+  ["set", "shoes", "column"],
+  ["outer", "top", "row"],
+  ["top", "hat", "column"],
+  ["outer", "hat", "column"],
+];
+
+/**
+ * Fits the look into the model's picture slots without leaving anything out: items go most important first,
+ * and when there are more items than slots, natural pairs share a picture (trousers above shoes, a jacket
+ * beside the top). Only if that is still too many is the least important item dropped.
+ */
+export function packItems<T extends { kind: TryOnKind }>(
+  items: T[],
+  slots: number,
+): { items: T[]; layout: "row" | "column" }[] {
+  const sorted = [...items].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  let groups: { items: T[]; layout: "row" | "column" }[] = sorted.map((item) => ({
+    items: [item],
+    layout: "column",
+  }));
+  while (groups.length > Math.max(0, slots)) {
+    let merged = false;
+    for (const [a, b, layout] of PAIRS) {
+      const i = groups.findIndex((g) => g.items.length === 1 && g.items[0]!.kind === a);
+      const j = groups.findIndex((g) => g.items.length === 1 && g.items[0]!.kind === b);
+      if (i >= 0 && j >= 0) {
+        groups[i] = { items: [groups[i]!.items[0]!, groups[j]!.items[0]!], layout };
+        groups = groups.filter((_, k) => k !== j);
+        merged = true;
+        break;
+      }
+    }
+    if (!merged) groups = groups.slice(0, Math.max(0, slots));
+  }
+  return groups;
+}
+
 const KIND_WORDS: Record<TryOnKind, string> = {
   hat: "a hat or cap, worn on the head",
   outer: "an outer layer (jacket, coat or cardigan), worn open or closed over the top",
@@ -63,17 +114,61 @@ const KIND_WORDS: Record<TryOnKind, string> = {
  * The instruction for the model. Images are numbered from `firstIndex`: the person first, then each item.
  * Gemini counts images from 1 in plain words; Workers AI FLUX.2 names them input image 0, 1, 2...
  */
-export function buildPrompt(items: Pick<TryOnItem, "kind" | "name">[], firstIndex: 0 | 1): string {
+export function buildPrompt(
+  items: Pick<TryOnItem, "kind" | "name" | "parts" | "layout">[],
+  firstIndex: 0 | 1,
+): string {
   const n = (i: number) => i + firstIndex;
-  const lines = items.map((item, i) => `- Image ${n(i + 1)}: ${KIND_WORDS[item.kind]} ("${item.name.replace(/["\n]/g, " ").slice(0, 80)}").`);
+  const word = (part: TryOnPart) =>
+    `${KIND_WORDS[part.kind]} ("${part.name.replace(/["\n]/g, " ").slice(0, 80)}")`;
+  const lines = items.map((item, i) =>
+    item.parts && item.parts.length > 1
+      ? `- Image ${n(i + 1)}: ${item.parts.length} separate items shown together, ${item.layout === "row" ? "side by side, left to right" : "from top to bottom"}: ${item.parts.map(word).join("; then ")}. Use every one of them.`
+      : `- Image ${n(i + 1)}: ${word(item)}.`,
+  );
   return [
     `Image ${n(0)} is a photo of a real person. The other images are clothing items from an online shop, shown on their own:`,
     ...lines,
     "Dress the person from the first image in exactly these clothing items, replacing what they wear in those places. Keep each item's exact colour, fabric, pattern, print, logo and cut.",
-    "Do not change the person: keep the same face, facial features, expression, skin tone, hair, body shape, height and pose.",
+    "Do not touch the head: leave the face, facial features, expression, skin, hair and head position exactly as in the first image, pixel for pixel. Only the clothes change. Keep the same body shape, height and pose.",
     "Keep the same background, lighting, camera angle and framing as the first image, with the person the same size and in the same place.",
     "Output one photorealistic photo. No text, no extra people, no collage.",
   ].join("\n");
+}
+
+/**
+ * Where to draw the AI picture over the shopper's own photo so that the AI body sits under the shopper's
+ * real head. Returns a scale and offset in photo pixels. When the AI's face can't be found, or sits in a
+ * very different place or size, the AI picture is simply stretched over the photo, since it keeps the
+ * photo's shape.
+ */
+export function alignResult(
+  source: Box,
+  target: Box | null,
+  photo: { width: number; height: number },
+  result: { width: number; height: number },
+): { scale: number; x: number; y: number } {
+  const stretch = photo.width / result.width;
+  const plain = { scale: stretch, x: 0, y: (photo.height - result.height * stretch) / 2 };
+  if (!target || target.width <= 0) return plain;
+  const scale = source.width / target.width;
+  if (scale < stretch * 0.8 || scale > stretch * 1.25) return plain;
+  const x = source.x + source.width / 2 - (target.x + target.width / 2) * scale;
+  const y = source.y + source.height / 2 - (target.y + target.height / 2) * scale;
+  if (Math.abs(x) > photo.width * 0.15 || Math.abs(y) > photo.height * 0.15) return plain;
+  return { scale, x, y };
+}
+
+/** The shopper's head (hair, face, chin) as an oval in photo pixels, from the face box. */
+export function headOval(face: Box): { cx: number; cy: number; rx: number; ry: number } {
+  const top = face.y - face.height * 0.75;
+  const bottom = face.y + face.height * 1.12;
+  return {
+    cx: face.x + face.width / 2,
+    cy: (top + bottom) / 2,
+    rx: face.width * 0.95,
+    ry: (bottom - top) / 2,
+  };
 }
 
 const DATA_URL = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/;
@@ -87,18 +182,47 @@ export function parseDataUrl(value: unknown): { mime: string; base64: string } |
 const KINDS = new Set<TryOnKind>(KIND_ORDER);
 
 /** Checks a request body; returns an error code instead of throwing so the route can answer 400. */
-export function validateRequest(body: unknown, maxItems: number): { ok: true; value: TryOnRequest } | { ok: false; error: string } {
+export function validateRequest(
+  body: unknown,
+  maxItems: number,
+): { ok: true; value: TryOnRequest } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "bad_body" };
   const { person, items } = body as Partial<TryOnRequest>;
   if (!parseDataUrl(person)) return { ok: false, error: "bad_person" };
   if (!Array.isArray(items) || !items.length) return { ok: false, error: "no_items" };
   if (items.length > maxItems) return { ok: false, error: "too_many_items" };
   for (const item of items) {
-    if (!item || !KINDS.has(item.kind) || typeof item.name !== "string" || !parseDataUrl(item.image)) return { ok: false, error: "bad_item" };
+    if (
+      !item ||
+      !KINDS.has(item.kind) ||
+      typeof item.name !== "string" ||
+      !parseDataUrl(item.image)
+    )
+      return { ok: false, error: "bad_item" };
+    if (item.parts !== undefined) {
+      const ok =
+        Array.isArray(item.parts) &&
+        item.parts.length <= 3 &&
+        item.parts.every((p) => p && KINDS.has(p.kind) && typeof p.name === "string");
+      if (!ok || (item.layout !== undefined && item.layout !== "row" && item.layout !== "column"))
+        return { ok: false, error: "bad_item" };
+    }
   }
   const aspect = (body as Partial<TryOnRequest>).aspect;
-  const cleanAspect = typeof aspect === "number" && Number.isFinite(aspect) && aspect > 0 ? aspect : undefined;
-  return { ok: true, value: { person: person!, items, aspect: cleanAspect } };
+  const cleanAspect =
+    typeof aspect === "number" && Number.isFinite(aspect) && aspect > 0 ? aspect : undefined;
+  const clean = items.map((item) => ({
+    kind: item.kind,
+    name: item.name,
+    image: item.image,
+    ...(item.parts
+      ? {
+          parts: item.parts.map((p) => ({ kind: p.kind, name: p.name })),
+          layout: item.layout ?? "column",
+        }
+      : {}),
+  }));
+  return { ok: true, value: { person: person!, items: clean, aspect: cleanAspect } };
 }
 
 /**
@@ -124,15 +248,24 @@ export interface Box {
  * the target is the face the AI drew, grown the same way. Returns null when the two faces are too
  * different in place or size to blend cleanly (then the AI picture is shown as it is).
  */
-export function faceSwapBoxes(source: Box, target: Box, grow = 0.35): { from: Box; to: Box } | null {
+export function faceSwapBoxes(
+  source: Box,
+  target: Box,
+  grow = 0.35,
+): { from: Box; to: Box } | null {
   if (source.width <= 0 || target.width <= 0) return null;
-  const ratio = (target.width / target.height) / (source.width / source.height);
+  const ratio = target.width / target.height / (source.width / source.height);
   if (ratio < 0.6 || ratio > 1.6) return null;
   const expand = (box: Box): Box => {
     const dx = box.width * grow;
     const dyTop = box.height * (grow + 0.15);
     const dyBottom = box.height * grow * 0.6;
-    return { x: box.x - dx, y: box.y - dyTop, width: box.width + 2 * dx, height: box.height + dyTop + dyBottom };
+    return {
+      x: box.x - dx,
+      y: box.y - dyTop,
+      width: box.width + 2 * dx,
+      height: box.height + dyTop + dyBottom,
+    };
   };
   return { from: expand(source), to: expand(target) };
 }

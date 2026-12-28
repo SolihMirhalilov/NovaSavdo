@@ -2,95 +2,111 @@ import { useEffect, useRef } from "react";
 
 /**
  * The "picture is coming" placeholder. "Nuqta" means "dot", so it is drawn from dots in the brand's
- * navy, cream and gold, laid out as an Eastern ornament with a gold light running through it.
+ * navy, cream and gold, laid out as girih stars with clouds of light drifting over them.
  * People who ask their phone for less motion get one still frame.
  */
-export type ShimmerPattern = "girih" | "suzani" | "star";
-const PATTERN: ShimmerPattern = "girih";
 
 const NAVY = [19, 25, 74];
 const ROYAL = [35, 64, 168];
 const GOLD = [227, 176, 75];
 const CREAM = [244, 241, 234];
 
-const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(",")})`;
+const mix = (a: number[], b: number[], t: number) =>
+  `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(",")})`;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-type Dot = { x: number; y: number; v: number; w: number };
+type Dot = { x: number; y: number; size: number; alpha: number; colour: string };
 
-/** Eight-pointed girih stars (two overlapping squares), tiled; a gold band sweeps across corner to corner. */
-function girih(width: number, height: number, t: number, push: (d: Dot) => void) {
+const smooth = (v: number) => v * v * (3 - 2 * v);
+
+/**
+ * Girih stars (two overlapping squares, tiled) seen through drifting clouds of light, like a halftone:
+ * where a cloud passes, the dots swell and turn gold or blue; elsewhere only the star lines stay, faintly.
+ * Three clouds wander on slow, uneven paths and breathe in size, so the picture never repeats the same way.
+ */
+function girih(width: number, height: number, t: number, ink: number[], push: (d: Dot) => void) {
   const step = 8;
-  const tile = 96;
+  const s = t / 1000;
+  // The whole ornament breathes and turns a touch.
+  const breathe = 1 + 0.035 * Math.sin(s * 0.9);
+  const tile = 96 * breathe;
   const r = tile * 0.3;
-  const diag = width + height;
-  const phase = ((t / 2600) % 1) * 1.6 - 0.3;
+  const turn = 0.04 * Math.sin(s * 0.35);
+  const cx = width / 2;
+  const cy = height / 2;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const size = Math.min(width, height);
+  // Clouds of light: centre wanders on a Lissajous path, radius breathes, each has its own colour.
+  const clouds = [
+    {
+      x: 0.5 + 0.34 * Math.sin(s * 0.53) + 0.08 * Math.sin(s * 1.7),
+      y: 0.45 + 0.3 * Math.sin(s * 0.41 + 1.2),
+      r: 0.34 + 0.08 * Math.sin(s * 1.1),
+      c: GOLD,
+      k: 1,
+    },
+    {
+      x: 0.5 + 0.3 * Math.sin(s * 0.37 + 2.1),
+      y: 0.55 + 0.34 * Math.sin(s * 0.61 + 0.4) + 0.06 * Math.sin(s * 2.3),
+      r: 0.3 + 0.07 * Math.sin(s * 0.8 + 1),
+      c: ROYAL,
+      k: 0.85,
+    },
+    {
+      x: 0.5 + 0.38 * Math.sin(s * 0.29 + 4),
+      y: 0.5 + 0.28 * Math.sin(s * 0.47 + 3),
+      r: 0.22 + 0.06 * Math.sin(s * 1.4 + 2),
+      c: CREAM,
+      k: 0.6,
+    },
+  ].map((c) => ({ ...c, x: c.x * width, y: c.y * height, r: c.r * size * 1.3 }));
   for (let y = step / 2; y < height; y += step) {
     for (let x = step / 2; x < width; x += step) {
-      const dx = ((x % tile) + tile) % tile - tile / 2;
-      const dy = ((y % tile) + tile) % tile - tile / 2;
+      // Turn the grid point around the centre, then find it inside its star tile.
+      const px = cos * (x - cx) - sin * (y - cy) + cx;
+      const py = sin * (x - cx) + cos * (y - cy) + cy;
+      const dx = (((px % tile) + tile) % tile) - tile / 2;
+      const dy = (((py % tile) + tile) % tile) - tile / 2;
       const square = Math.max(Math.abs(dx), Math.abs(dy));
       const diamond = (Math.abs(dx) + Math.abs(dy)) / Math.SQRT2;
       const edge = Math.min(Math.abs(square - r), Math.abs(diamond - r));
       const inside = square < r || diamond < r;
       const corner = Math.hypot(Math.abs(dx) - tile / 2, Math.abs(dy) - tile / 2) < tile * 0.12;
-      const v = edge < 4 ? 1 : corner ? 0.8 : inside ? 0.4 : 0.05;
-      const w = Math.exp(-(((x + y) / diag - phase) ** 2) / 0.012);
-      push({ x, y, v, w });
+      const v = edge < 4 ? 1 : corner ? 0.75 : inside ? 0.45 : 0.18;
+      // How much light reaches this dot, and whose colour it is.
+      let light = 0;
+      let cr = 0;
+      let cg = 0;
+      let cb = 0;
+      for (const c of clouds) {
+        const d2 = ((x - c.x) ** 2 + (y - c.y) ** 2) / (c.r * c.r);
+        const w = c.k * Math.exp(-d2 * 2.2);
+        light += w;
+        cr += c.c[0]! * w;
+        cg += c.c[1]! * w;
+        cb += c.c[2]! * w;
+      }
+      // A fine shimmer so neighbouring dots twinkle a little out of step.
+      const twinkle =
+        0.5 +
+        0.5 * Math.sin(x * 0.21 + y * 0.17 + s * 3.1) * Math.sin(x * 0.07 - y * 0.11 - s * 1.9);
+      const l = smooth(clamp(light));
+      const tint = light > 0.001 ? [cr / light, cg / light, cb / light] : ink;
+      push({
+        x,
+        y,
+        size: 0.35 + 0.55 * v + l * (0.6 + 1.9 * v) * (0.85 + 0.3 * twinkle),
+        alpha: clamp(0.08 + 0.32 * v + l * (0.45 + 0.4 * v)),
+        colour: mix(v > 0.9 ? mix2(ink, ROYAL, 0.45) : ink, tint, l * 0.95),
+      });
     }
   }
 }
 
-/** A suzani rosette: rings of dots with eight petals turning slowly; gold rings ripple out from the middle. */
-function suzani(width: number, height: number, t: number, push: (d: Dot) => void) {
-  const cx = width / 2;
-  const cy = height / 2;
-  const max = Math.hypot(cx, cy);
-  const phase = (t / 2400) % 1;
-  for (let ring = 1; ring * 9 < max; ring++) {
-    const radius = ring * 9;
-    const count = Math.max(6, Math.round((2 * Math.PI * radius) / 9));
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2;
-      const x = cx + Math.cos(a) * radius;
-      const y = cy + Math.sin(a) * radius;
-      if (x < 0 || y < 0 || x > width || y > height) continue;
-      const petal = Math.abs(Math.cos(4 * a + ring * 0.32 + t / 3000)) ** 3;
-      const v = ring % 5 === 0 ? 1 : 0.2 + 0.8 * petal;
-      const d = radius / max;
-      const w = Math.max(Math.exp(-((d - phase) ** 2) / 0.004), Math.exp(-((d - phase + 0.5) ** 2) / 0.004));
-      push({ x, y, v, w });
-    }
-  }
-}
+const mix2 = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]! - v) * t);
 
-/** The Nuqta star itself, in dots, with a gold light going round it and a gold dot in the middle. */
-function star(width: number, height: number, t: number, push: (d: Dot) => void) {
-  const step = 9;
-  const cx = width / 2;
-  const cy = height / 2;
-  const r = Math.min(width, height) * 0.36 * (1 + 0.03 * Math.sin(t / 700));
-  const turn = (t / 2200) * Math.PI * 2;
-  for (let y = step / 2; y < height; y += step) {
-    for (let x = step / 2; x < width; x += step) {
-      const dx = x - cx;
-      const dy = y - cy;
-      const square = Math.max(Math.abs(dx), Math.abs(dy));
-      const diamond = (Math.abs(dx) + Math.abs(dy)) / Math.SQRT2;
-      const shape = Math.min(square, diamond) / r;
-      const centre = Math.hypot(dx, dy) < r * 0.16;
-      const v = centre ? 1 : shape < 1 ? 0.55 + 0.45 * (shape > 0.88 ? 1 : 0) : 0.12;
-      let diff = Math.atan2(dy, dx) - turn;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const w = centre ? 0.6 + 0.4 * Math.sin(t / 400) : shape < 1.05 ? Math.exp(-(diff ** 2) / 0.25) : 0;
-      push({ x, y, v, w });
-    }
-  }
-}
-
-const PATTERNS = { girih, suzani, star };
-
-export function TryOnShimmer({ className = "", label, pattern = PATTERN }: { className?: string; label?: string; pattern?: ShimmerPattern }) {
+export function TryOnShimmer({ className = "", label }: { className?: string; label?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -113,13 +129,11 @@ export function TryOnShimmer({ className = "", label, pattern = PATTERN }: { cla
       const ink = dark ? CREAM : NAVY;
       const small = width < 80;
       const t = now - start;
-      PATTERNS[pattern](width, height, t, ({ x, y, v, w }) => {
-        const glow = clamp(w);
-        const size = (small ? 0.9 : 1.15) * (0.45 + 0.75 * v) * (1 + 0.7 * glow * v);
-        ctx.globalAlpha = clamp(0.1 + 0.85 * v + 0.3 * glow * v);
-        ctx.fillStyle = glow > 0.05 ? mix(v > 0.9 ? ROYAL : ink, GOLD, glow) : v > 0.9 ? mix(ink, ROYAL, dark ? 0 : 0.5) : mix(ink, ink, 0);
+      girih(width, height, t, ink, ({ x, y, size, alpha, colour }) => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colour;
         ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.arc(x, y, small ? size * 0.8 : size, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -127,13 +141,19 @@ export function TryOnShimmer({ className = "", label, pattern = PATTERN }: { cla
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [pattern]);
+  }, []);
 
   return (
-    <div className={`overflow-hidden bg-muted ${className.includes("absolute") ? "" : "relative "}${className}`} role="status" aria-live="polite">
+    <div
+      className={`overflow-hidden bg-muted ${className.includes("absolute") ? "" : "relative "}${className}`}
+      role="status"
+      aria-live="polite"
+    >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
       {label && (
-        <p className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-background/85 px-3 py-1 text-center text-xs font-medium text-foreground/80 backdrop-blur motion-safe:animate-pulse">{label}</p>
+        <p className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-background/85 px-3 py-1 text-center text-xs font-medium text-foreground/80 backdrop-blur motion-safe:animate-pulse">
+          {label}
+        </p>
       )}
     </div>
   );

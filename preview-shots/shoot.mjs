@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 async function run(pattern, withBadge) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
-    recordVideo: { dir: "preview-shots/video", size: { width: 780, height: 1688 } },
+    recordVideo: { dir: "preview-shots/video", size: { width: 390, height: 844 } },
   });
   await context.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("nova-store-v1", JSON.stringify({ locale: "ru", cart: [], mySizes: {} })); sessionStorage.setItem("seeded", "1"); } });
   const page = await context.newPage();
@@ -26,6 +26,11 @@ async function run(pattern, withBadge) {
   const held = new Promise((r) => (release = r));
   await page.route("**/api/try-on", async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { enabled: true, provider: "workers-ai", maxSide: 511, maxItems: 3 } });
+    const sent = route.request().postDataJSON();
+    sent.items.forEach((it, i) => {
+      writeFileSync(`preview-shots/ii-${i + 1}.jpg`, Buffer.from(it.image.split(",")[1], "base64"));
+      log("sent to AI", i + 1, it.kind, JSON.stringify(it.parts?.map((p) => p.kind) ?? null), it.layout ?? "");
+    });
     await held;
     return route.fulfill({ json: { image: `data:image/jpeg;base64,${fakeResult}`, provider: "workers-ai" } });
   });
@@ -56,7 +61,7 @@ async function run(pattern, withBadge) {
   await page.locator('input[type="file"]').setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: Buffer.from(b64, "base64") });
   await page.locator('[role="dialog"] input[type="checkbox"]').check();
   await page.waitForTimeout(600);
-  if (withBadge) await page.screenshot({ path: "preview-shots/0-okno.png" });
+  await page.screenshot({ path: "preview-shots/0-okno.png" });
   await page.getByRole("button", { name: /^Примерить$/ }).click();
   await page.waitForTimeout(2000);
   await page.locator("#try-on").scrollIntoViewIfNeeded();
@@ -86,9 +91,9 @@ async function run(pattern, withBadge) {
   const video = page.video();
   await context.close();
   const src = await video.path();
-  const c = `crop=${Math.round(clip.width * 2)}:${Math.round(clip.height * 2)}:${Math.round(clip.x * 2)}:${Math.round(clip.y * 2)}`;
+  const c = `crop=${Math.round(clip.width)}:${Math.round(clip.height)}:${Math.round(clip.x)}:${Math.round(clip.y)}`;
   try {
-    execSync(`ffmpeg -y -loglevel error -ss ${tStart.toFixed(2)} -t ${(tEnd - tStart).toFixed(2)} -i ${src} -vf "${c},scale=520:-2" -c:v libx264 -pix_fmt yuv420p -movflags +faststart preview-shots/${pattern}.mp4`);
+    execSync(`ffmpeg -y -loglevel error -ss ${tStart.toFixed(2)} -t ${(tEnd - tStart).toFixed(2)} -i ${src} -vf "${c},scale=680:-2:flags=lanczos" -c:v libx264 -pix_fmt yuv420p -movflags +faststart preview-shots/${pattern}.mp4`);
     execSync(`ffmpeg -y -loglevel error -ss ${tStart.toFixed(2)} -t ${(tEnd - tStart).toFixed(2)} -i ${src} -vf "${c},fps=15,scale=340:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" -loop 0 preview-shots/${pattern}.gif`);
   } catch (e) { log("video failed", String(e).slice(0, 300)); }
 

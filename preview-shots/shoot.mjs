@@ -49,7 +49,7 @@ async function openGoogle(context, page, name) {
   log(name, "google button iframes:", count);
   if (!count) return;
   const [popup] = await Promise.all([
-    context.waitForEvent("page", { timeout: 20000 }),
+    context.waitForEvent("page", { timeout: 30000 }),
     frame.locator('div[role="button"]').first().click(),
   ]);
   await popup.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});

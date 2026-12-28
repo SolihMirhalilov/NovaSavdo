@@ -1,5 +1,6 @@
 name: google-auth-preview
 on:
+  workflow_dispatch:
   push:
     branches: [google-auth-preview]
 permissions:

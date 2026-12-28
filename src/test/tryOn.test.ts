@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPrompt, faceSwapBoxes, outputSize, parseDataUrl, pickItems, validateRequest } from "@/lib/tryOn";
+import { buildPrompt, faceSwapBoxes, outputSize, packItems, parseDataUrl, pickItems, validateRequest } from "@/lib/tryOn";
 
 const png = "data:image/png;base64,iVBORw0KGgo=";
 const jpg = "data:image/jpeg;base64,/9j/4AAQ";
@@ -54,5 +54,37 @@ describe("outputSize", () => {
     expect(outputSize(4 / 3)).toEqual({ width: 1024, height: 768 });
     expect(outputSize(undefined)).toEqual({ width: 768, height: 1024 });
     expect(outputSize(0.2)).toEqual({ width: 512, height: 1024 });
+  });
+});
+
+describe("packItems", () => {
+  const k = (...kinds: string[]) => kinds.map((kind) => ({ kind }) as { kind: "outer" | "top" | "bottom" | "shoes" | "hat" | "set" });
+  it("keeps one picture per item when there are enough slots", () => {
+    expect(packItems(k("top", "bottom", "shoes"), 3).map((g) => g.items.map((i) => i.kind))).toEqual([["top"], ["bottom"], ["shoes"]]);
+  });
+  it("puts trousers above shoes in one picture so a four-piece look fits three slots", () => {
+    const packed = packItems(k("shoes", "bottom", "top", "outer"), 3);
+    expect(packed.map((g) => g.items.map((i) => i.kind))).toEqual([["outer"], ["top"], ["bottom", "shoes"]]);
+    expect(packed[2]!.layout).toBe("column");
+  });
+  it("also pairs a jacket with the top when needed", () => {
+    const packed = packItems(k("outer", "top", "bottom", "shoes", "hat"), 2);
+    expect(packed.map((g) => g.items.map((i) => i.kind))).toEqual([["outer", "top"], ["bottom", "shoes"]]);
+    expect(packed[0]!.layout).toBe("row");
+  });
+});
+
+describe("prompt with a shared picture", () => {
+  it("names both items and their order", () => {
+    const prompt = buildPrompt([{ kind: "bottom", name: "Joggers", parts: [{ kind: "bottom", name: "Joggers" }, { kind: "shoes", name: "Sneakers" }], layout: "column" }], 0);
+    expect(prompt).toContain("2 separate items shown together, from top to bottom");
+    expect(prompt).toContain('("Joggers"); then a pair of shoes ("Sneakers")');
+  });
+  it("accepts parts in a request and rejects bad ones", () => {
+    const img = "data:image/png;base64,AAAA";
+    const ok = validateRequest({ person: img, items: [{ kind: "bottom", name: "J", image: img, parts: [{ kind: "bottom", name: "J" }, { kind: "shoes", name: "S" }], layout: "column" }] }, 3);
+    expect(ok.ok).toBe(true);
+    const bad = validateRequest({ person: img, items: [{ kind: "bottom", name: "J", image: img, parts: [{ kind: "nope", name: "J" }] }] }, 3);
+    expect(bad.ok).toBe(false);
   });
 });

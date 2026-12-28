@@ -65,6 +65,46 @@ export async function garmentToDataUrl(src: string, maxSide: number): Promise<st
   );
 }
 
+/**
+ * Two or three clothing pictures drawn as one, so the free model (four pictures at most) still sees
+ * the whole look: "column" stacks them (trousers above shoes), "row" puts them side by side.
+ */
+export async function garmentsToDataUrl(
+  srcs: string[],
+  layout: "row" | "column",
+  maxSide: number,
+): Promise<string> {
+  if (srcs.length === 1) return garmentToDataUrl(srcs[0]!, maxSide);
+  const imgs = await Promise.all(srcs.map(loadImage));
+  const gap = 0.04;
+  // Lay the pictures out at a common height (row) or width (column), then shrink the sheet to fit.
+  const sizes = imgs.map((img) =>
+    layout === "row"
+      ? { w: (img.naturalWidth / img.naturalHeight) * 1000, h: 1000 }
+      : { w: 1000, h: (img.naturalHeight / img.naturalWidth) * 1000 },
+  );
+  const along = (z: { w: number; h: number }) => (layout === "row" ? z.w : z.h);
+  const total = sizes.reduce((sum, z) => sum + along(z), 0) * (1 + gap * (imgs.length - 1));
+  const sheetW = layout === "row" ? total : 1000;
+  const sheetH = layout === "row" ? 1000 : total;
+  const scale = Math.min(1, maxSide / Math.max(sheetW, sheetH));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(sheetW * scale));
+  canvas.height = Math.max(1, Math.round(sheetH * scale));
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let at = 0;
+  imgs.forEach((img, i) => {
+    const z = sizes[i]!;
+    const x = layout === "row" ? at : 0;
+    const y = layout === "row" ? 0 : at;
+    ctx.drawImage(img, x * scale, y * scale, z.w * scale, z.h * scale);
+    at += along(z) * (1 + gap);
+  });
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
+
 type Detector = {
   detect: (image: HTMLImageElement | HTMLCanvasElement) => {
     detections: {
@@ -86,7 +126,7 @@ function faceDetector(): Promise<Detector | null> {
           modelAssetPath: "/mediapipe/blaze_face_short_range.tflite",
         },
         runningMode: "IMAGE",
-        minDetectionConfidence: 0.5,
+        minDetectionConfidence: 0.35,
       })) as unknown as Detector;
     } catch (error) {
       console.warn("face detector unavailable", error);
@@ -209,21 +249,43 @@ export async function keepOwnFace(
   if (!detector) return { image: resultUrl, kept: false };
   const [person, result] = await Promise.all([loadImage(personUrl), loadImage(resultUrl)]);
   const source = findFace(detector, person);
+  if (!source) return { image: resultUrl, kept: false };
   const target = findFace(detector, result);
-  const boxes = source && target ? faceSwapBoxes(source, target) : null;
-  if (!boxes) return { image: resultUrl, kept: false };
+  // The AI picture keeps the photo's shape and the person's place, so if the AI's face can't be found
+  // (or came out a strange shape), the face goes back where it was in the photo.
+  const sameSpot: Box = {
+    x: (source.x / person.naturalWidth) * result.naturalWidth,
+    y: (source.y / person.naturalHeight) * result.naturalHeight,
+    width: (source.width / person.naturalWidth) * result.naturalWidth,
+    height: (source.height / person.naturalHeight) * result.naturalHeight,
+  };
+  const found = (target && faceSwapBoxes(source, target)) || faceSwapBoxes(source, sameSpot);
+  if (!found) return { image: resultUrl, kept: false };
+
+  // Work at up to twice the AI picture's size, so the shopper's real face stays sharp instead of being
+  // squeezed down to the AI's resolution.
+  const scale = Math.max(1, Math.min(2, person.naturalHeight / result.naturalHeight));
+  const up = (b: Box): Box => ({
+    x: b.x * scale,
+    y: b.y * scale,
+    width: b.width * scale,
+    height: b.height * scale,
+  });
+  const boxes = { from: found.from, to: up(found.to) };
 
   const canvas = document.createElement("canvas");
-  canvas.width = result.naturalWidth;
-  canvas.height = result.naturalHeight;
+  canvas.width = Math.round(result.naturalWidth * scale);
+  canvas.height = Math.round(result.naturalHeight * scale);
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(result, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(result, 0, 0, canvas.width, canvas.height);
 
   // The face patch, cut out with a soft oval edge.
   const patch = document.createElement("canvas");
   patch.width = Math.max(1, Math.round(boxes.to.width));
   patch.height = Math.max(1, Math.round(boxes.to.height));
   const p = patch.getContext("2d")!;
+  p.imageSmoothingQuality = "high";
   p.drawImage(
     person,
     boxes.from.x,

@@ -20,9 +20,9 @@ type Dot = { x: number; y: number; v: number; w: number };
 
 /** Eight-pointed girih stars (two overlapping squares), tiled; a gold band sweeps across corner to corner. */
 function girih(width: number, height: number, t: number, push: (d: Dot) => void) {
-  const step = 9;
-  const tile = 78;
-  const r = tile * 0.33;
+  const step = 8;
+  const tile = 96;
+  const r = tile * 0.3;
   const diag = width + height;
   const phase = ((t / 2600) % 1) * 1.6 - 0.3;
   for (let y = step / 2; y < height; y += step) {
@@ -33,7 +33,8 @@ function girih(width: number, height: number, t: number, push: (d: Dot) => void)
       const diamond = (Math.abs(dx) + Math.abs(dy)) / Math.SQRT2;
       const edge = Math.min(Math.abs(square - r), Math.abs(diamond - r));
       const inside = square < r || diamond < r;
-      const v = edge < 4.5 ? 1 : inside ? 0.5 : Math.hypot(dx, dy) > tile * 0.47 ? 0.75 : 0.18;
+      const corner = Math.hypot(Math.abs(dx) - tile / 2, Math.abs(dy) - tile / 2) < tile * 0.12;
+      const v = edge < 4 ? 1 : corner ? 0.8 : inside ? 0.4 : 0.05;
       const w = Math.exp(-(((x + y) / diag - phase) ** 2) / 0.012);
       push({ x, y, v, w });
     }
@@ -115,7 +116,7 @@ export function TryOnShimmer({ className = "", label, pattern = PATTERN }: { cla
       PATTERNS[pattern](width, height, t, ({ x, y, v, w }) => {
         const glow = clamp(w);
         const size = (small ? 0.9 : 1.15) * (0.45 + 0.75 * v) * (1 + 0.7 * glow * v);
-        ctx.globalAlpha = clamp(0.18 + 0.7 * v + 0.3 * glow);
+        ctx.globalAlpha = clamp(0.1 + 0.85 * v + 0.3 * glow * v);
         ctx.fillStyle = glow > 0.05 ? mix(v > 0.9 ? ROYAL : ink, GOLD, glow) : v > 0.9 ? mix(ink, ROYAL, dark ? 0 : 0.5) : mix(ink, ink, 0);
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);

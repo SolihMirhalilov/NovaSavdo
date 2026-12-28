@@ -22,6 +22,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -f preview-shots/*.png preview-shots/*.gif preview-shots/log.txt || true
+          git add -f preview-shots/*.png preview-shots/*.gif preview-shots/*.mp4 preview-shots/log.txt || true
           git checkout -- src || true
           git commit -m "preview screenshots [skip ci]" && git push

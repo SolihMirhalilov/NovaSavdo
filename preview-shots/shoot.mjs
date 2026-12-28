@@ -13,13 +13,13 @@ const log = (...a) => { console.log(...a); appendFileSync("preview-shots/log.txt
 const browser = await chromium.launch();
 
 async function run(pattern, withBadge) {
-  writeFileSync(SRC, readFileSync(SRC, "utf8").replace(/const PATTERN: ShimmerPattern = "[a-z]+";/, `const PATTERN: ShimmerPattern = "${pattern}";`));
-  await new Promise((r) => setTimeout(r, 4000));
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
+    recordVideo: { dir: "preview-shots/video", size: { width: 780, height: 1688 } },
   });
   await context.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("nova-store-v1", JSON.stringify({ locale: "ru", cart: [], mySizes: {} })); sessionStorage.setItem("seeded", "1"); } });
   const page = await context.newPage();
+  const t0 = Date.now();
   page.on("console", (m) => m.type() === "error" && log(pattern, "console:", m.text().slice(0, 200)));
   page.on("response", (r) => r.url().includes("/mediapipe/") && log(pattern, "face finder file:", r.url().split("/").pop(), r.status()));
   let release;
@@ -27,8 +27,17 @@ async function run(pattern, withBadge) {
   await page.route("**/api/try-on", async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { enabled: true, provider: "workers-ai", maxSide: 511, maxItems: 3 } });
     await held;
-    return route.fulfill({ status: 503, json: { error: "disabled" } });
+    return route.fulfill({ json: { image: `data:image/jpeg;base64,${fakeResult}`, provider: "workers-ai" } });
   });
+  const fakeResult = await page.evaluate(() => {
+    const c = document.createElement("canvas"); c.width = 576; c.height = 864;
+    const x = c.getContext("2d"); x.fillStyle = "#ece8df"; x.fillRect(0, 0, 576, 864);
+    x.fillStyle = "#c9b8a0"; x.beginPath(); x.arc(288, 160, 64, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#1c2a5a"; x.fillRect(188, 245, 200, 320);
+    x.fillStyle = "#9aa0a8"; x.fillRect(203, 565, 70, 250); x.fillRect(303, 565, 70, 250);
+    x.fillStyle = "#111"; x.fillRect(195, 810, 85, 30); x.fillRect(296, 810, 85, 30);
+    return c.toDataURL("image/jpeg", 0.9).split(",")[1];
+  }).catch(() => "");
   await page.goto(`${BASE}/create-your-look`, { waitUntil: "networkidle", timeout: 120000 });
   await page.getByRole("button", { name: /Выбрать этот лук/ }).first().waitFor({ timeout: 90000 });
   await page.waitForTimeout(3000);
@@ -60,15 +69,12 @@ async function run(pattern, withBadge) {
   const clip = { x: Math.max(0, b.x - 8), y: Math.max(0, b.y - 8), width: Math.min(390, b.width + 16), height: b.height + 16 };
   log(`${pattern} card box ${JSON.stringify(b)}`);
   await page.screenshot({ path: `preview-shots/${pattern}.png`, clip });
-  // About 3 seconds of frames for a moving picture.
-  mkdirSync(`preview-shots/f-${pattern}`, { recursive: true });
-  for (let i = 0; i < 30; i++) {
-    await page.screenshot({ path: `preview-shots/f-${pattern}/${String(i).padStart(2, "0")}.png`, clip, scale: "css" });
-    await page.waitForTimeout(40);
-  }
-  try {
-    execSync(`ffmpeg -y -loglevel error -framerate 10 -i preview-shots/f-${pattern}/%02d.png -vf "fps=10,scale=340:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse" -loop 0 preview-shots/${pattern}.gif`);
-  } catch (e) { log("gif failed", String(e).slice(0, 200)); }
+  const tStart = (Date.now() - t0) / 1000;
+  await page.waitForTimeout(7000);
+  release();
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `preview-shots/${pattern}-gotovo.png`, clip });
+  const tEnd = (Date.now() - t0) / 1000;
   if (withBadge) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('header a[href="/"]').first().click();
@@ -76,13 +82,17 @@ async function run(pattern, withBadge) {
     await page.screenshot({ path: "preview-shots/znachok.png" });
     log("badge visible:", await page.getByText(/Примерка готовится/).isVisible());
   }
-  release();
   await page.waitForTimeout(300);
+  const video = page.video();
   await context.close();
+  const src = await video.path();
+  const c = `crop=${Math.round(clip.width * 2)}:${Math.round(clip.height * 2)}:${Math.round(clip.x * 2)}:${Math.round(clip.y * 2)}`;
+  try {
+    execSync(`ffmpeg -y -loglevel error -ss ${tStart.toFixed(2)} -t ${(tEnd - tStart).toFixed(2)} -i ${src} -vf "${c},scale=520:-2" -c:v libx264 -pix_fmt yuv420p -movflags +faststart preview-shots/${pattern}.mp4`);
+    execSync(`ffmpeg -y -loglevel error -ss ${tStart.toFixed(2)} -t ${(tEnd - tStart).toFixed(2)} -i ${src} -vf "${c},fps=15,scale=340:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" -loop 0 preview-shots/${pattern}.gif`);
+  } catch (e) { log("video failed", String(e).slice(0, 300)); }
 
 }
 
-await run("girih", true);
-await run("suzani", false);
-await run("star", false);
+await run("girih", false);
 await browser.close();

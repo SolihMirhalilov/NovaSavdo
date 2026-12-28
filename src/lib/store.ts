@@ -19,7 +19,12 @@ export function loadPersisted() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<StoreState>;
-      for (const k of PERSISTED) if (saved[k] !== undefined) (state as unknown as Record<string, unknown>)[k] = saved[k];
+      // Build a new object: writing into `state` in place would also change `emptyState`
+      // (they are the same object at this point), and React uses emptyState as the server
+      // snapshot while it hydrates the page, which made every shop page fail hydration.
+      const next = { ...state } as unknown as Record<string, unknown>;
+      for (const k of PERSISTED) if (saved[k] !== undefined) next[k] = saved[k];
+      state = next as unknown as StoreState;
     }
   } catch { /* ignore corrupt storage */ }
   listeners.forEach((l) => l());

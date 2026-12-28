@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { TryOnConfig, TryOnItem, TryOnKind } from "./tryOn";
-import { garmentToDataUrl, keepOwnFace, photoToDataUrl } from "./tryOnBrowser";
+import { garmentsToDataUrl, keepOwnFace, photoToDataUrl } from "./tryOnBrowser";
 
 /**
  * One AI try-on running in the background. It lives outside any component, so the shopper can close
@@ -17,6 +17,12 @@ export interface TryOnGarment {
   kind: TryOnKind;
   name: string;
   src: string;
+}
+
+/** One picture sent to the AI: a single item, or two that share a picture (see packItems). */
+export interface TryOnSlot {
+  garments: TryOnGarment[];
+  layout: "row" | "column";
 }
 
 /** Shopper-facing text for the error codes the try-on route answers with (Russian keys for tr()). */
@@ -71,7 +77,7 @@ function aspectOf(url: string): Promise<number> {
 /** Starts a try-on and returns at once; the result arrives through useTryOnJob. */
 export async function startTryOn(
   file: File,
-  garments: TryOnGarment[],
+  slots: TryOnSlot[],
   config: TryOnConfig,
 ): Promise<void> {
   const id = ++runId;
@@ -87,10 +93,17 @@ export async function startTryOn(
     if (id !== runId) return;
     set({ status: "running", aspect, startedAt: Date.now() });
     const items: TryOnItem[] = await Promise.all(
-      garments.map(async (g) => ({
-        kind: g.kind,
-        name: g.name,
-        image: await garmentToDataUrl(g.src, config.maxSide),
+      slots.map(async ({ garments, layout }) => ({
+        kind: garments[0]!.kind,
+        name: garments[0]!.name,
+        image: await garmentsToDataUrl(
+          garments.map((g) => g.src),
+          layout,
+          config.maxSide,
+        ),
+        ...(garments.length > 1
+          ? { parts: garments.map((g) => ({ kind: g.kind, name: g.name })), layout }
+          : {}),
       })),
     );
     const response = await fetch("/api/try-on", {

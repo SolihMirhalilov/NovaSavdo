@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { flatSlot, isLayer, outfitImage } from "@/lib/outfit";
-import { pickItems, type TryOnConfig, type TryOnKind } from "@/lib/tryOn";
+import { packItems, type TryOnConfig, type TryOnKind } from "@/lib/tryOn";
 import { preloadFaceDetector } from "@/lib/tryOnBrowser";
 import { startTryOn, useTryOnJob } from "@/lib/tryOnJob";
 import { tr, trf } from "@/lib/tr";
@@ -69,7 +69,10 @@ export function TryOnDialog({
     const kind = kindOf(piece.product);
     return kind ? [{ ...piece, kind }] : [];
   });
-  const used = config ? pickItems(wearable, config.maxItems) : wearable;
+  const slots = config
+    ? packItems(wearable, config.maxItems)
+    : wearable.map((w) => ({ items: [w], layout: "column" as const }));
+  const used = slots.flatMap((slot) => slot.items);
   const left = pieces.filter((piece) => !used.some((u) => u.product.id === piece.product.id));
 
   const reset = () => {
@@ -82,10 +85,13 @@ export function TryOnDialog({
     if (!config?.enabled || !file || !used.length) return;
     void startTryOn(
       file,
-      used.map((piece) => ({
-        kind: piece.kind,
-        name: piece.product.name,
-        src: outfitImage(piece.product, piece.color),
+      slots.map((slot) => ({
+        layout: slot.layout,
+        garments: slot.items.map((piece) => ({
+          kind: piece.kind,
+          name: piece.product.name,
+          src: outfitImage(piece.product, piece.color),
+        })),
       })),
       config,
     );

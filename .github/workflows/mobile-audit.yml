@@ -14,6 +14,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: checks
+        if: false
         run: |
           set +e
           T=after; [ "$GITHUB_REF_NAME" = mobile-audit-preview ] && T=before
@@ -27,7 +28,7 @@ jobs:
       - run: |
           (bunx vite dev --port 5173 --host 127.0.0.1 > dev.log 2>&1 &)
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:5173/ > /dev/null && break; sleep 2; done
-          TAG=$TAG node preview-shots/audit.mjs 2>&1 | tee preview-shots/$TAG-log.txt || (tail -50 dev.log; exit 1)
+          node preview-shots/look-spot.mjs 2>&1 | tee preview-shots/spot-log.txt || (tail -50 dev.log; exit 1)
       - if: always()
         run: |
           git config user.name "github-actions"

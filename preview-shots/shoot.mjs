@@ -66,7 +66,7 @@ for (const [name, width, height, locale] of [["phone", 390, 844, "ru"], ["deskto
   const { context, page } = await ctx(locale, { width, height });
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle", timeout: 120000 });
   await shot(page, `${name}-login-${locale}`);
-  await openGoogle(context, page, `${name}-${locale}`);
+  try { await openGoogle(context, page, `${name}-${locale}`); } catch (e) { log(name, locale, "google window error:", String(e).slice(0, 200)); }
   await context.close();
 }
 {

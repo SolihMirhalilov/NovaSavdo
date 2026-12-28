@@ -12,7 +12,13 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function drawScaled(source: CanvasImageSource, width: number, height: number, maxSide: number, background?: string): HTMLCanvasElement {
+function drawScaled(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  maxSide: number,
+  background?: string,
+): HTMLCanvasElement {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
@@ -41,7 +47,10 @@ export async function photoToDataUrl(file: File, maxSide: number): Promise<strin
   const url = URL.createObjectURL(file);
   try {
     const img = await loadImage(url);
-    return drawScaled(img, img.naturalWidth, img.naturalHeight, maxSide, "#fff").toDataURL("image/jpeg", 0.9);
+    return drawScaled(img, img.naturalWidth, img.naturalHeight, maxSide, "#fff").toDataURL(
+      "image/jpeg",
+      0.9,
+    );
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -50,10 +59,20 @@ export async function photoToDataUrl(file: File, maxSide: number): Promise<strin
 /** A product's cut-out PNG on a white background, shrunk, as a JPEG data: URL (models read white better than transparency). */
 export async function garmentToDataUrl(src: string, maxSide: number): Promise<string> {
   const img = await loadImage(src);
-  return drawScaled(img, img.naturalWidth, img.naturalHeight, maxSide, "#fff").toDataURL("image/jpeg", 0.92);
+  return drawScaled(img, img.naturalWidth, img.naturalHeight, maxSide, "#fff").toDataURL(
+    "image/jpeg",
+    0.92,
+  );
 }
 
-type Detector = { detect: (image: HTMLImageElement | HTMLCanvasElement) => { detections: { boundingBox?: { originX: number; originY: number; width: number; height: number }; categories?: { score: number }[] }[] } };
+type Detector = {
+  detect: (image: HTMLImageElement | HTMLCanvasElement) => {
+    detections: {
+      boundingBox?: { originX: number; originY: number; width: number; height: number };
+      categories?: { score: number }[];
+    }[];
+  };
+};
 let detectorPromise: Promise<Detector | null> | undefined;
 
 // MediaPipe's small face detector runs in the shopper's browser; the photo never leaves it for this step.
@@ -83,11 +102,15 @@ export function preloadFaceDetector(): void {
 }
 
 type Source = HTMLImageElement | HTMLCanvasElement;
-const sizeOf = (img: Source) => (img instanceof HTMLImageElement ? { w: img.naturalWidth, h: img.naturalHeight } : { w: img.width, h: img.height });
+const sizeOf = (img: Source) =>
+  img instanceof HTMLImageElement
+    ? { w: img.naturalWidth, h: img.naturalHeight }
+    : { w: img.width, h: img.height };
 
 function biggestIn(detector: Detector, image: Source): Box | null {
-  const faces = detector.detect(image).detections
-    .map((d) => d.boundingBox)
+  const faces = detector
+    .detect(image)
+    .detections.map((d) => d.boundingBox)
     .filter((b): b is NonNullable<typeof b> => Boolean(b && b.width > 0));
   if (!faces.length) return null;
   const box = faces.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
@@ -114,15 +137,27 @@ function findFace(detector: Detector, image: Source): Box | null {
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(piece.w * scale));
     canvas.height = Math.max(1, Math.round(piece.h * scale));
-    canvas.getContext("2d")!.drawImage(image, piece.x, piece.y, piece.w, piece.h, 0, 0, canvas.width, canvas.height);
+    canvas
+      .getContext("2d")!
+      .drawImage(image, piece.x, piece.y, piece.w, piece.h, 0, 0, canvas.width, canvas.height);
     const found = biggestIn(detector, canvas);
-    if (found) return { x: piece.x + found.x / scale, y: piece.y + found.y / scale, width: found.width / scale, height: found.height / scale };
+    if (found)
+      return {
+        x: piece.x + found.x / scale,
+        y: piece.y + found.y / scale,
+        width: found.width / scale,
+        height: found.height / scale,
+      };
   }
   return null;
 }
 
 /** Shifts the patch's colours so its light and skin tone match the AI picture around the face. */
-function matchColours(patch: CanvasRenderingContext2D, target: CanvasRenderingContext2D, box: Box): void {
+function matchColours(
+  patch: CanvasRenderingContext2D,
+  target: CanvasRenderingContext2D,
+  box: Box,
+): void {
   const w = patch.canvas.width;
   const h = patch.canvas.height;
   const from = patch.getImageData(0, 0, w, h);
@@ -153,7 +188,8 @@ function matchColours(patch: CanvasRenderingContext2D, target: CanvasRenderingCo
     for (let c = 0; c < 3; c++) {
       // Half way between their own colours and the AI picture's, so the face stays theirs.
       const ratio = 1 + (Math.min(1.5, Math.max(0.67, b[c]!.sd / a[c]!.sd)) - 1) * 0.5;
-      const shifted = (from.data[i + c]! - a[c]!.mean) * ratio + a[c]!.mean + (b[c]!.mean - a[c]!.mean) * 0.5;
+      const shifted =
+        (from.data[i + c]! - a[c]!.mean) * ratio + a[c]!.mean + (b[c]!.mean - a[c]!.mean) * 0.5;
       from.data[i + c] = shifted;
     }
   }
@@ -165,7 +201,10 @@ function matchColours(patch: CanvasRenderingContext2D, target: CanvasRenderingCo
  * model can't change it. When either face can't be found, or they don't line up, the AI picture comes
  * back unchanged and `kept` is false.
  */
-export async function keepOwnFace(personUrl: string, resultUrl: string): Promise<{ image: string; kept: boolean }> {
+export async function keepOwnFace(
+  personUrl: string,
+  resultUrl: string,
+): Promise<{ image: string; kept: boolean }> {
   const detector = await faceDetector();
   if (!detector) return { image: resultUrl, kept: false };
   const [person, result] = await Promise.all([loadImage(personUrl), loadImage(resultUrl)]);
@@ -185,7 +224,17 @@ export async function keepOwnFace(personUrl: string, resultUrl: string): Promise
   patch.width = Math.max(1, Math.round(boxes.to.width));
   patch.height = Math.max(1, Math.round(boxes.to.height));
   const p = patch.getContext("2d")!;
-  p.drawImage(person, boxes.from.x, boxes.from.y, boxes.from.width, boxes.from.height, 0, 0, patch.width, patch.height);
+  p.drawImage(
+    person,
+    boxes.from.x,
+    boxes.from.y,
+    boxes.from.width,
+    boxes.from.height,
+    0,
+    0,
+    patch.width,
+    patch.height,
+  );
   try {
     matchColours(p, ctx, boxes.to);
   } catch {

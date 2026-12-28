@@ -1,7 +1,13 @@
 import { Camera, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { flatSlot, isLayer, outfitImage } from "@/lib/outfit";
 import { pickItems, type TryOnConfig, type TryOnKind } from "@/lib/tryOn";
 import { preloadFaceDetector } from "@/lib/tryOnBrowser";
@@ -24,7 +30,9 @@ function kindOf(product: Product): TryOnKind | null {
 let configPromise: Promise<TryOnConfig> | undefined;
 function loadConfig(): Promise<TryOnConfig> {
   configPromise ??= fetch("/api/try-on")
-    .then((r) => (r.ok ? (r.json() as Promise<TryOnConfig>) : Promise.reject(new Error(String(r.status)))))
+    .then((r) =>
+      r.ok ? (r.json() as Promise<TryOnConfig>) : Promise.reject(new Error(String(r.status))),
+    )
     .catch(() => {
       configPromise = undefined;
       return { enabled: false, provider: null, maxSide: 0, maxItems: 0 };
@@ -32,9 +40,18 @@ function loadConfig(): Promise<TryOnConfig> {
   return configPromise;
 }
 
-
 /** "Try it on yourself": the shopper uploads a photo and sees the look's clothes on it, with their own face kept. */
-export function TryOnDialog({ open, onOpenChange, pieces, onStarted }: { open: boolean; onOpenChange: (open: boolean) => void; pieces: TryOnPiece[]; onStarted?: () => void }) {
+export function TryOnDialog({
+  open,
+  onOpenChange,
+  pieces,
+  onStarted,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  pieces: TryOnPiece[];
+  onStarted?: () => void;
+}) {
   const [config, setConfig] = useState<TryOnConfig | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -63,18 +80,37 @@ export function TryOnDialog({ open, onOpenChange, pieces, onStarted }: { open: b
   // The try-on runs in the background: the window closes at once and the picture appears on the page.
   const run = () => {
     if (!config?.enabled || !file || !used.length) return;
-    void startTryOn(file, used.map((piece) => ({ kind: piece.kind, name: piece.product.name, src: outfitImage(piece.product, piece.color) })), config);
+    void startTryOn(
+      file,
+      used.map((piece) => ({
+        kind: piece.kind,
+        name: piece.product.name,
+        src: outfitImage(piece.product, piece.color),
+      })),
+      config,
+    );
     reset();
     onOpenChange(false);
     onStarted?.();
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { onOpenChange(next); if (!next) reset(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) reset();
+      }}
+    >
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5" />{tr("Примерить на себе")}</DialogTitle>
-          <DialogDescription>{tr("Загрузите своё фото, и ИИ покажет на вас вещи из образа. Лицо остаётся вашим.")}</DialogDescription>
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5" />
+            {tr("Примерить на себе")}
+          </DialogTitle>
+          <DialogDescription>
+            {tr("Загрузите своё фото, и ИИ покажет на вас вещи из образа. Лицо остаётся вашим.")}
+          </DialogDescription>
         </DialogHeader>
 
         {config && !config.enabled ? (
@@ -86,22 +122,55 @@ export function TryOnDialog({ open, onOpenChange, pieces, onStarted }: { open: b
               <li>{tr("Хороший свет, вы одни в кадре")}</li>
               <li>{tr("Облегающая одежда на фото даёт лучший результат")}</li>
             </ul>
-            <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()} >
-              <Camera className="mr-2 h-4 w-4" />{file ? file.name : tr("Выбрать фото")}
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
+              <Camera className="mr-2 h-4 w-4" />
+              {file ? file.name : tr("Выбрать фото")}
             </Button>
             {left.length > 0 && (
-              <p className="text-xs text-muted-foreground">{trf("Не войдут в примерку: {list}", { list: left.map((p) => `«${p.product.name}»`).join(", ") })}</p>
+              <p className="text-xs text-muted-foreground">
+                {trf("Не войдут в примерку: {list}", {
+                  list: left.map((p) => `«${p.product.name}»`).join(", "),
+                })}
+              </p>
             )}
             <label className="flex items-start gap-2 text-xs">
-              <input type="checkbox" className="mt-0.5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-              <span>{tr("Я согласен, что фото отправится в ИИ-сервис только для этой примерки. Мы его не сохраняем.")}</span>
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+              />
+              <span>
+                {tr(
+                  "Я согласен, что фото отправится в ИИ-сервис только для этой примерки. Мы его не сохраняем.",
+                )}
+              </span>
             </label>
-            {busy && <p className="rounded-xl bg-muted p-2 text-xs">{tr("Прошлая примерка ещё готовится. Новая заменит её.")}</p>}
-            <Button className="w-full" onClick={run} disabled={!config?.enabled || !file || !agreed || !used.length}>
-              <Sparkles className="mr-2 h-4 w-4" />{tr("Примерить")}
+            {busy && (
+              <p className="rounded-xl bg-muted p-2 text-xs">
+                {tr("Прошлая примерка ещё готовится. Новая заменит её.")}
+              </p>
+            )}
+            <Button
+              className="w-full"
+              onClick={run}
+              disabled={!config?.enabled || !file || !agreed || !used.length}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              {tr("Примерить")}
             </Button>
-            <p className="text-center text-xs text-muted-foreground">{tr("Ждать не нужно: картинка появится под образом, а вы пока можете смотреть товары.")}</p>
+            <p className="text-center text-xs text-muted-foreground">
+              {tr(
+                "Ждать не нужно: картинка появится под образом, а вы пока можете смотреть товары.",
+              )}
+            </p>
           </div>
         )}
       </DialogContent>

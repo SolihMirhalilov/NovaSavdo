@@ -12,6 +12,7 @@ import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, next
 import { LookSuggestions } from "@/components/shop/LookSuggestions";
 import { OutfitCanvas } from "@/components/shop/OutfitCanvas";
 import { TryOnDialog } from "@/components/shop/TryOnDialog";
+import { TryOnResult } from "@/components/shop/TryOnResult";
 import type { GeneratedLook } from "@/lib/lookGenerator";
 import { cartService, sizeService } from "@/lib/services";
 import { rememberable, resolveSize, sizeOptions, type SizeKind } from "@/lib/sizes";
@@ -209,7 +210,13 @@ function OutfitBuilder() {
               <Sparkles className="h-4 w-4" />{tr("Примерить на себе")}
             </button>
           )}
-          <TryOnDialog open={tryOnOpen} onOpenChange={setTryOnOpen} pieces={selected.map(({ selection, product }) => ({ product, color: selection.color }))} />
+          <TryOnDialog
+            open={tryOnOpen}
+            onOpenChange={setTryOnOpen}
+            pieces={selected.map(({ selection, product }) => ({ product, color: selection.color }))}
+            onStarted={() => setTimeout(() => document.getElementById("try-on")?.scrollIntoView({ behavior: "smooth", block: "center" }), 150)}
+          />
+          <TryOnResult onRetry={() => setTryOnOpen(true)} />
           <div className="rounded-2xl border p-3">
             <div className="mb-3"><MySizesPanel value={mySizes} onChange={setMySize} /></div>
             <div className="mb-2 flex items-center justify-between gap-3">

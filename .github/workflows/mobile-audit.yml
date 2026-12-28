@@ -1,0 +1,36 @@
+name: mobile-audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile-audit-preview, mobile-fix-preview]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: checks
+        run: |
+          set +e
+          T=after; [ "$GITHUB_REF_NAME" = mobile-audit-preview ] && T=before
+          echo "TAG=$T" >> $GITHUB_ENV
+          { echo "== vitest"; bunx vitest run 2>&1 | tail -40; echo "exit ${PIPESTATUS[0]}"; } > preview-shots/$T-checks.txt
+          { echo "== tsc"; bunx tsc --noEmit 2>&1 | tail -60; echo "exit ${PIPESTATUS[0]}"; } >> preview-shots/$T-checks.txt
+          { echo "== eslint"; bunx eslint . 2>&1 | grep -v prettier | tail -80; echo "exit ${PIPESTATUS[0]}"; } >> preview-shots/$T-checks.txt
+          { echo "== build"; bun run build > build.log 2>&1; echo "exit $?"; grep -iE "warn|error" build.log | head -30; tail -15 build.log; } >> preview-shots/$T-checks.txt
+          cat preview-shots/$T-checks.txt
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: |
+          (bunx vite dev --port 5173 --host 127.0.0.1 > dev.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:5173/ > /dev/null && break; sleep 2; done
+          TAG=$TAG node preview-shots/audit.mjs 2>&1 | tee preview-shots/$TAG-log.txt || (tail -50 dev.log; exit 1)
+      - if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f preview-shots/*.png preview-shots/*.txt preview-shots/*.json || true
+          git commit -m "audit results [skip ci]" && git push

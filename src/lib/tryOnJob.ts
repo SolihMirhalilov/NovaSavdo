@@ -69,18 +69,29 @@ function aspectOf(url: string): Promise<number> {
 }
 
 /** Starts a try-on and returns at once; the result arrives through useTryOnJob. */
-export async function startTryOn(file: File, garments: TryOnGarment[], config: TryOnConfig): Promise<void> {
+export async function startTryOn(
+  file: File,
+  garments: TryOnGarment[],
+  config: TryOnConfig,
+): Promise<void> {
   const id = ++runId;
   set({ status: "running", aspect: 0.75, startedAt: Date.now() });
   let aspect = 0.75;
   try {
     // A small copy goes to the AI; a sharper one stays in the browser for putting the face back.
-    const [person, sharp] = await Promise.all([photoToDataUrl(file, config.maxSide), photoToDataUrl(file, 1600)]);
+    const [person, sharp] = await Promise.all([
+      photoToDataUrl(file, config.maxSide),
+      photoToDataUrl(file, 1600),
+    ]);
     aspect = await aspectOf(person);
     if (id !== runId) return;
     set({ status: "running", aspect, startedAt: Date.now() });
     const items: TryOnItem[] = await Promise.all(
-      garments.map(async (g) => ({ kind: g.kind, name: g.name, image: await garmentToDataUrl(g.src, config.maxSide) })),
+      garments.map(async (g) => ({
+        kind: g.kind,
+        name: g.name,
+        image: await garmentToDataUrl(g.src, config.maxSide),
+      })),
     );
     const response = await fetch("/api/try-on", {
       method: "POST",

@@ -1,0 +1,47 @@
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 403 ()
+ru console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
+shot phone-login-ru
+phone-ru google button iframes: 1
+phone ru google window error: TimeoutError: browserContext.waitForEvent: Timeout 20000ms exceeded while waiting for event "page"
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 403 ()
+ru console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
+shot desktop-login-ru
+desktop-ru google button iframes: 1
+desktop ru google window error: TimeoutError: browserContext.waitForEvent: Timeout 20000ms exceeded while waiting for event "page"
+uz console: Failed to load resource: the server responded with a status of 403 ()
+uz console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
+shot phone-login-uz
+phone-uz google button iframes: 1
+phone uz google window error: TimeoutError: browserContext.waitForEvent: Timeout 20000ms exceeded while waiting for event "page"
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 403 ()
+ru console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
+shot desktop-account-guest-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://localhost:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://localhost:5173/src/lib/store.ts:45:13)
+shot desktop-account-signed-in-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: net::ERR_FAILED
+shot phone-login-fallback-ru
+fallback button present = 1
+shot telegram-login-uz
+telegram: google iframes = 0 open link = intent://localhost:5173/login#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=http%3A%2F%2Flocalhost%3A5173%2Flogin;end

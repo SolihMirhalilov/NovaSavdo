@@ -82,7 +82,7 @@ export function TryOnShimmer({ className = "", label }: { className?: string; la
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [pattern]);
+  }, []);
 
   return (
     <div

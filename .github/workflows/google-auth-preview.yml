@@ -1,0 +1,34 @@
+name: google-auth-preview
+on:
+  push:
+    branches: [google-auth-preview]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: checks
+        run: |
+          mkdir -p preview-shots
+          (bunx vitest run 2>&1 | tail -40) > preview-shots/test.txt; echo "vitest exit ${PIPESTATUS[0]}" >> preview-shots/test.txt
+          (bunx tsc --noEmit -p . 2>&1 | tail -40) > preview-shots/tsc.txt || true
+          (bunx eslint src/lib/customerAuth.ts src/components/shop/GoogleSignIn.tsx src/routes/_shop.login.tsx src/routes/_shop.privacy.tsx src/routes/_shop.account.tsx src/components/shop/Footer.tsx src/test/customerAuth.test.ts 2>&1 | grep -v prettier | tail -40) > preview-shots/eslint.txt || true
+          (bunx vite build 2>&1 | tail -15) > preview-shots/build.txt; echo "build exit ${PIPESTATUS[0]}" >> preview-shots/build.txt
+          cp src/routeTree.gen.ts preview-shots/routeTree.gen.ts
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: |
+          (bunx vite dev --port 5173 --host 127.0.0.1 > dev.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:5173/ > /dev/null && break; sleep 2; done
+          node preview-shots/shoot.mjs || (tail -60 dev.log; exit 1)
+      - if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f preview-shots/ || true
+          git checkout -- src || true
+          git commit -m "preview results [skip ci]" && git push

@@ -1,0 +1,135 @@
+== vitest
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/runner/work/NovaSavdo/NovaSavdo[39m
+
+ [32m✓[39m src/test/sizes.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/test/outfit.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m src/test/quantityDiscount.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/test/homeSections.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/test/badges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/tryOn.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/outfitPngImport.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/test/orderStatus.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/adminAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 197[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 8360[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1916[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 1596[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1461[2mms[22m[39m
+     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 486[2mms[22m[39m
+     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 423[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 448[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 450[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 672[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m144 passed[39m[22m[90m (144)[39m
+[2m   Start at [22m 06:07:14
+[2m   Duration [22m 9.90s[2m (transform 1.31s, setup 1.80s, import 3.07s, tests 8.70s, environment 6.21s)[22m
+
+exit 0
+== tsc
+exit 0
+== eslint
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/tryOn.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/tryOnBrowser.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/types.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/lib/zip.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/__root.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.account.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.cart.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.catalog.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.category.$slug.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.checkout.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.create-your-look.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.favorites.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.index.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.order-success.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.product.$slug.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.search.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/_shop.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.analytics.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.categories.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.customers.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.finance.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.homepage.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.import-export.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.index.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.inventory.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.orders.tsx
+  27:37  warning  React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/exhaustive-deps
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.outfit-discounts.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.products.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.promotions.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.settings.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.tsx
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/routes/api.try-on.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/adminAnalytics.test.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/heroLook.test.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/outfit.test.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/outfitPngImport.test.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/src/test/tryOn.test.ts
+
+/home/runner/work/NovaSavdo/NovaSavdo/vite.config.ts
+
+✖ 3086 problems (3073 errors, 13 warnings)
+  3073 errors and 0 warnings potentially fixable with the `--fix` option.
+
+exit 1
+== build
+exit 0
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[warn] `inlineDynamicImports` option is ignored because the `codeSplitting` option is specified.
+.output/server/_libs/tailwind-merge.mjs                       88.13 kB │ gzip:  15.66 kB
+.output/server/_libs/zod.mjs                                  99.96 kB │ gzip:  17.28 kB
+.output/server/_libs/supabase__postgrest-js.mjs              112.05 kB │ gzip:  23.70 kB
+.output/server/_libs/@supabase/storage-js+[...].mjs          127.77 kB │ gzip:  24.14 kB
+.output/server/_libs/mediapipe__tasks-vision+unenv.mjs       219.94 kB │ gzip:  57.14 kB
+.output/server/_libs/supabase__auth-js.mjs                   321.60 kB │ gzip:  65.34 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs        748.16 kB │ gzip: 158.25 kB
+
+[32m✓ built in 579ms[39m
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`

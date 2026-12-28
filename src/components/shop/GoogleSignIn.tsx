@@ -1,27 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { signInWithGoogle } from "@/lib/customerAuth";
+import { AUTH_TEXT, type AuthTextKey } from "@/lib/authText";
+import { inAppBrowser, openInBrowserHref, signInWithGoogle } from "@/lib/customerAuth";
 import { useStore } from "@/lib/store";
-import type { Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-/** Texts of the sign-in parts, kept here so the shared dictionary stays untouched. */
-export const AUTH_TEXT = {
-  google: { uz: "Google orqali kirish", ru: "Войти через Google", en: "Sign in with Google" },
-  opening: { uz: "Google ochilmoqda…", ru: "Открываем Google…", en: "Opening Google…" },
-  failed: { uz: "Google orqali kirib bo'lmadi. Keyinroq urinib ko'ring.", ru: "Не удалось войти через Google. Попробуйте позже.", en: "Couldn't sign in with Google. Please try again later." },
-  weGet: {
-    uz: "Google bizga faqat ismingiz, pochtangiz va profil rasmingizni beradi.",
-    ru: "Google передаст нам только ваше имя, почту и фото профиля.",
-    en: "Google shares only your name, email and profile picture with us.",
-  },
-  privacy: { uz: "Maxfiylik siyosati", ru: "Политика конфиденциальности", en: "Privacy policy" },
-} satisfies Record<string, Record<Locale, string>>;
 
 export function useAuthText() {
   const locale = useStore((s) => s.locale);
-  return (key: keyof typeof AUTH_TEXT) => AUTH_TEXT[key][locale] ?? AUTH_TEXT[key].ru;
+  return (key: AuthTextKey) => AUTH_TEXT[key][locale] ?? AUTH_TEXT[key].ru;
 }
 
 function GoogleLogo() {
@@ -39,6 +26,10 @@ function GoogleLogo() {
 export function GoogleSignInButton({ next, className }: { next?: string; className?: string }) {
   const t = useAuthText();
   const [busy, setBusy] = useState(false);
+  // Read after mount: the server can't know the browser, and the first render must match it.
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => { setInApp(inAppBrowser(navigator.userAgent, window as never) !== null); }, []);
+  if (inApp) return <InAppBrowserHint className={className} />;
   const start = async () => {
     setBusy(true);
     try {
@@ -73,5 +64,30 @@ export function GoogleSignInNote() {
       {t("weGet")}{" "}
       <Link to="/privacy" className="font-semibold text-primary hover:underline">{t("privacy")}</Link>
     </p>
+  );
+}
+
+/** In Telegram, Instagram and similar apps: Google would refuse, so offer the real browser first. */
+function InAppBrowserHint({ className }: { className?: string }) {
+  const t = useAuthText();
+  const [href, setHref] = useState<string | null>(null);
+  useEffect(() => { setHref(openInBrowserHref(window.location.href, navigator.userAgent)); }, []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t("copied"));
+    } catch {
+      toast.error(window.location.href);
+    }
+  };
+  return (
+    <div role="note" className={cn("space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100", className)}>
+      <p className="font-semibold">{t("inAppTitle")}</p>
+      <p className="text-sm">{t("inAppLead")}</p>
+      <div className="flex flex-wrap gap-2">
+        {href && <a href={href} className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{t("openBrowser")}</a>}
+        <button type="button" onClick={() => void copy()} className="flex min-h-11 items-center rounded-xl border bg-background px-4 text-sm font-semibold text-foreground">{t("copyLink")}</button>
+      </div>
+    </div>
   );
 }

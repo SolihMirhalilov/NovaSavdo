@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerAvatar, customerName, fillProfile, mapServerOrder, mergeOrders, oauthErrorFromUrl, safeNext } from "@/lib/customerAuth";
+import { customerAvatar, customerName, fillProfile, inAppBrowser, mapServerOrder, mergeOrders, oauthErrorFromUrl, openInBrowserHref, safeNext } from "@/lib/customerAuth";
 import type { Order } from "@/lib/types";
 
 const order = (id: string, createdAt: string, extra: Partial<Order> = {}): Order => ({
@@ -54,5 +54,26 @@ describe("Google sign-in helpers", () => {
     const merged = mergeOrders(local, server);
     expect(merged.map((o) => o.id)).toEqual(["b", "a"]);
     expect(merged[1]).toMatchObject({ status: "shipped", items: [{ originalPrice: 100 }] });
+  });
+
+  it("spots apps' built-in browsers, where Google refuses sign-in", () => {
+    const chromeAndroid = "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+    const safariIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+    const ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15";
+    const windows = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+    for (const ua of [chromeAndroid, safariIphone, ipad, windows]) expect(inAppBrowser(ua, {})).toBeNull();
+    expect(inAppBrowser(safariIphone.replace("Safari/604.1", ""), { TelegramWebview: {} })).toBe("telegram");
+    expect(inAppBrowser(chromeAndroid.replace("Android 14;", "Android 14; wv)"), { TelegramWebviewProxy: {} })).toBe("telegram");
+    expect(inAppBrowser(`${safariIphone} Instagram 360.0.0.0`)).toBe("instagram");
+    expect(inAppBrowser(`${chromeAndroid} [FB_IAB/FB4A;FBAV/450.0.0.0;]`)).toBe("facebook");
+    expect(inAppBrowser("Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36")).toBe("other");
+  });
+
+  it("links to the phone's real browser", () => {
+    expect(openInBrowserHref("https://shop.uz/login?next=/cart", "Linux; Android 14")).toBe(
+      "intent://shop.uz/login?next=/cart#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fshop.uz%2Flogin%3Fnext%3D%2Fcart;end",
+    );
+    expect(openInBrowserHref("https://shop.uz/login", "iPhone; CPU iPhone OS 18_2")).toBe("x-safari-https://shop.uz/login");
+    expect(openInBrowserHref("https://shop.uz/login", "Windows NT 10.0")).toBeNull();
   });
 });

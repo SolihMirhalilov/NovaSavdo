@@ -29,36 +29,6 @@
   ],
   "errors": []
  },
- "live-320": {
-  "vw": 320,
-  "scrollWidth": 565,
-  "canvas": {
-   "left": 113,
-   "right": 453,
-   "width": 340
-  },
-  "tryOn": {
-   "left": 113,
-   "right": 453,
-   "width": 340
-  },
-  "sizes": {
-   "left": 29,
-   "right": 536,
-   "width": 507
-  },
-  "pastRightEdge": [
-   "SECTION.space-y-3 lg:sticky lg:top-36",
-   "DIV.relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-m",
-   "DIV.relative h-full w-full",
-   "IMG.absolute object-contain transition-all duration-200 drop-shadow-md ",
-   "IMG.absolute object-contain transition-all duration-200 drop-shadow-md ",
-   "BUTTON.mx-auto flex w-full max-w-[340px] items-center justify-center gap-2 rounded-2xl ",
-   "DIV.rounded-2xl border p-3",
-   "DIV.mb-3"
-  ],
-  "errors": []
- },
  "branch-360": {
   "vw": 360,
   "scrollWidth": 360,
@@ -86,36 +56,6 @@
    "P.text-sm font-extrabold",
    "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font",
    "ARTICLE.w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[16"
-  ],
-  "errors": []
- },
- "branch-320": {
-  "vw": 320,
-  "scrollWidth": 320,
-  "canvas": {
-   "left": 16,
-   "right": 304,
-   "width": 288
-  },
-  "tryOn": {
-   "left": 16,
-   "right": 304,
-   "width": 288
-  },
-  "sizes": {
-   "left": 29,
-   "right": 291,
-   "width": 262
-  },
-  "pastRightEdge": [
-   "ARTICLE.w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[16",
-   "A.block bg-muted",
-   "IMG.aspect-square w-full object-cover",
-   "DIV.space-y-1.5 p-2",
-   "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
-   "P.text-sm font-extrabold",
-   "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font",
-   "svg.[object SVGAnimatedString]"
   ],
   "errors": []
  }

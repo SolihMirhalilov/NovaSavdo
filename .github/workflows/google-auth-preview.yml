@@ -22,8 +22,8 @@ jobs:
           cp src/routeTree.gen.ts preview-shots/routeTree.gen.ts
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: |
-          (bunx vite dev --port 5173 --host 127.0.0.1 > dev.log 2>&1 &)
-          for i in $(seq 1 90); do curl -sf http://127.0.0.1:5173/ > /dev/null && break; sleep 2; done
+          (bunx vite dev --port 5173 --host 0.0.0.0 > dev.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://localhost:5173/ > /dev/null && break; sleep 2; done
           node preview-shots/shoot.mjs || (tail -60 dev.log; exit 1)
       - if: always()
         run: |

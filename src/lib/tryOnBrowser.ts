@@ -61,10 +61,10 @@ function faceDetector(): Promise<Detector | null> {
   detectorPromise ??= (async () => {
     try {
       const vision = await import("@mediapipe/tasks-vision");
-      const files = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm");
+      const files = await vision.FilesetResolver.forVisionTasks("/mediapipe");
       return (await vision.FaceDetector.createFromOptions(files, {
         baseOptions: {
-          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",
+          modelAssetPath: "/mediapipe/blaze_face_short_range.tflite",
         },
         runningMode: "IMAGE",
         minDetectionConfidence: 0.5,

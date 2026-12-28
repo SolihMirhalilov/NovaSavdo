@@ -65,6 +65,7 @@ async function audit(name, path, vname, viewport, locale, admin, shoot) {
     await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 120000 });
   } catch (e) { f.console.push("GOTO " + String(e).slice(0, 200)); }
   await page.waitForTimeout(2500);
+  if (name.startsWith("look")) { try { await page.locator("button[aria-expanded]").first().click({ timeout: 5000 }); await page.waitForTimeout(800); } catch (e) { f.console.push("SWAP " + String(e).slice(0, 120)); } }
   Object.assign(f, await page.evaluate(({ mobile }) => {
     const W = window.innerWidth;
     const vis = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0 && r.width > 0 && r.height > 0; };
@@ -96,6 +97,7 @@ for (const [vname, viewport] of VIEWS) {
   for (const [name, path] of SHOP) await audit(name, path, vname, viewport, "uz", false, vname !== "small");
   for (const [name, path] of ADMIN) await audit(name, path, vname, viewport, "uz", true, vname !== "small");
 }
+await audit("look-swap", "/create-your-look", "tiny", { width: 320, height: 640 }, "uz", false, true);
 for (const loc of ["ru", "en"]) for (const [name, path] of SHOP) await audit(name, path, "phone", VIEWS[0][1], loc, false, false);
 await browser.close();
 writeFileSync(`${OUT}/${TAG}-audit.json`, JSON.stringify({ clothing: clothing.slug, other: other.slug, findings }, null, 1));

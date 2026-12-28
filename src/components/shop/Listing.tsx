@@ -49,8 +49,8 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
     <div className="space-y-6">
       <FacetGroup title={tr("Цена, сум")}>
         <div className="flex gap-2">
-          <input type="number" placeholder={tr("от")} defaultValue={search.min} onBlur={(e) => onChange({ ...search, min: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
-          <input type="number" placeholder={tr("до")} defaultValue={search.max} onBlur={(e) => onChange({ ...search, max: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          <input type="number" inputMode="numeric" placeholder={tr("от")} defaultValue={search.min} onBlur={(e) => onChange({ ...search, min: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
+          <input type="number" inputMode="numeric" placeholder={tr("до")} defaultValue={search.max} onBlur={(e) => onChange({ ...search, max: num(e.target.value) })} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
       </FacetGroup>
       <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={!!search.stock} onChange={(e) => onChange({ ...search, stock: e.target.checked || undefined })} className="h-4 w-4 accent-primary" />{tr("Только доступные к заказу")}</label>
@@ -69,8 +69,8 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm text-muted-foreground">{tr("Найдено:")} <b className="text-foreground">{results.length}</b></span>
           <div className="flex gap-2">
-            <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm md:hidden"><SlidersHorizontal className="h-4 w-4" />{tr("Фильтры")}</button>
-            <select value={sort} onChange={(e) => onChange({ ...search, sort: e.target.value })} className="rounded-lg border bg-background px-3 py-2 text-sm" aria-label={tr("Сортировка")}>
+            <button onClick={() => setOpen(true)} className="flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium md:hidden"><SlidersHorizontal className="h-4 w-4" />{tr("Фильтры")}</button>
+            <select value={sort} onChange={(e) => onChange({ ...search, sort: e.target.value })} className="h-10 max-w-[11rem] rounded-lg border bg-background px-2 text-sm sm:max-w-none sm:px-3" aria-label={tr("Сортировка")}>
               {SORTS.map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}
             </select>
           </div>
@@ -78,10 +78,12 @@ export function Listing({ search, onChange, baseCategoryId }: { search: ListingS
         {results.length ? <ProductGrid products={results} /> : <div className="rounded-2xl bg-muted p-10 text-center text-muted-foreground">{tr("По вашему запросу ничего не найдено. Попробуйте изменить фильтры.")}</div>}
       </div>
       {open && (
-        <div className="fixed inset-0 z-50 overflow-auto bg-background p-5 md:hidden">
-          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("Фильтры")}</h2><button onClick={() => setOpen(false)} aria-label={tr("Закрыть")}><X /></button></div>
-          {filters}
-          <button onClick={() => setOpen(false)} className="mt-6 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground">{tr("Показать")} {results.length} {tr("товаров")}</button>
+        <div className="fixed inset-0 z-50 flex flex-col bg-background md:hidden" role="dialog" aria-modal="true" aria-label={tr("Фильтры")}>
+          <div className="flex items-center justify-between border-b px-4 py-2"><h2 className="text-lg font-bold">{tr("Фильтры")}</h2><button onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-muted" aria-label={tr("Закрыть")}><X /></button></div>
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4">{filters}</div>
+          <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <button onClick={() => setOpen(false)} className="h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">{tr("Показать")} {results.length} {tr("товаров")}</button>
+          </div>
         </div>
       )}
     </div>

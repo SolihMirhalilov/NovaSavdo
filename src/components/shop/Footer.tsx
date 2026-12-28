@@ -9,7 +9,7 @@ export function Footer() {
   const s = useStore((x) => x.settings);
   const roots = useStore((x) => x.categories).filter((c) => !c.parentId).slice(0, 7);
   return (
-    <footer className="mt-16 border-t bg-muted pb-20 md:pb-0">
+    <footer className="mt-16 border-t bg-muted pb-[calc(var(--mobile-nav-h)+1rem)] md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3"><Logo /><p className="text-sm text-muted-foreground">{tr("Everything you need. Оформите заказ — мы позвоним для подтверждения. Оплата при получении.")}</p><Link to="/about" className="inline-block text-sm font-semibold text-primary hover:underline">{tr("О Nuqta")}</Link></div>
         <div><h3 className="mb-3 font-bold">{tr("Категории")}</h3><ul className="space-y-1.5 text-sm text-muted-foreground">{roots.map((c) => <li key={c.id}><Link to="/category/$slug" params={{ slug: c.slug }} className="hover:text-primary">{c.name}</Link></li>)}</ul></div>

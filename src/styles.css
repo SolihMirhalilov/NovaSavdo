@@ -168,12 +168,24 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Phones: 16px fields stop iOS Safari from zooming in when a field gets focus. */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
 
 @utility bg-gradient-brand { background-image: var(--gradient-brand); }
 @utility bg-stars { background-image: url("/brand/star-pattern.svg"); background-size: 72px 72px; }
 @utility bg-gradient-warm { background-image: var(--gradient-warm); }
+/* Height of the phone bottom bar (MobileNav), so pages can keep their own sticky bars above it. */
+:root { --mobile-nav-h: calc(3.5rem + env(safe-area-inset-bottom)); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 @utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 /* About page motion. Used with motion-safe: so people who ask for less motion get a still page. */

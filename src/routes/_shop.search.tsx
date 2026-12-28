@@ -16,7 +16,7 @@ function SearchPage() {
   const navigate = Route.useNavigate();
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{search.q ? <>Результаты по запросу «{search.q}»</> : tr("Все товары")}</h1>
+      <h1 className="text-2xl font-extrabold">{search.q ? <>{tr("Результаты по запросу")} «{search.q}»</> : tr("Все товары")}</h1>
       <Listing key={search.q ?? ""} search={search} onChange={(s) => navigate({ to: ".", search: s, replace: true })} />
     </div>
   );

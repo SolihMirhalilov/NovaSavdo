@@ -2,6 +2,17 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Куртка": ["Kurtka", "Jacket"],
+"Фото": ["Rasm", "Photo"],
+"Худи": ["Xudi", "Hoodie"],
+"Рюкзак": ["Ryukzak", "Backpack"],
+"Штрихкод": ["Shtrix-kod", "Barcode"],
+"Соберите образ из товаров магазина и добавьте его в корзину.": ["Do'kon mahsulotlaridan obraz yig'ing va uni savatga qo'shing.", "Build a look from the store's products and add it to the cart."],
+"Извините, некоторых товаров не хватает на складе": ["Kechirasiz, ba'zi mahsulotlar omborda yetarli emas", "Sorry, some items are not available in this quantity"],
+"Не удалось отправить заказ. Попробуйте ещё раз.": ["Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.", "Couldn't send the order. Please try again."],
+"Оформить": ["Rasmiylashtirish", "Checkout"],
+"Итого:": ["Jami:", "Total:"],
+"Посмотреть образ": ["Obrazni ko'rish", "View look"],
 "Примерить на себе": [
 "O'zingizda kiyib ko'ring",
 "Try it on yourself"

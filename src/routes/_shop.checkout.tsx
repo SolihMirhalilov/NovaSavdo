@@ -3,7 +3,8 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { OrderSummary } from "@/components/shop/OrderSummary";
-import { cartLines } from "@/lib/cart";
+import { cartLines, cartTotals } from "@/lib/cart";
+import { formatUZS } from "@/lib/format";
 import { checkoutSchema } from "@/lib/checkout";
 import { meta } from "@/lib/meta";
 import { orderService } from "@/lib/services";
@@ -41,14 +42,21 @@ function Checkout() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const r = checkoutSchema.safeParse(Object.fromEntries(f));
-    if (!r.success) { setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]))); return; }
+    if (!r.success) {
+      const errs = Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]));
+      setErrors(errs);
+      // On a phone the first wrong field may be off screen: bring it into view.
+      const first = e.currentTarget.querySelector<HTMLInputElement>(`[name="${Object.keys(errs)[0]}"]`);
+      first?.scrollIntoView({ behavior: "smooth", block: "center" }); first?.focus({ preventScroll: true });
+      return;
+    }
     setErrors({}); setBusy(true);
     try {
       const order = await orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined });
       navigate({ to: "/order-success", search: { n: order.number } });
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
-      toast.error(m.includes("out_of_stock") ? "Kechirasiz, ba'zi mahsulotlar omborda yetarli emas" : "Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.");
+      toast.error(m.includes("out_of_stock") ? tr("Извините, некоторых товаров не хватает на складе") : tr("Не удалось отправить заказ. Попробуйте ещё раз."));
     } finally { setBusy(false); }
   };
 
@@ -56,14 +64,23 @@ function Checkout() {
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{tr("Оформление заказа")}</h1>
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" noValidate>
-        <div className="space-y-4 rounded-2xl border p-5">
+        <div className="space-y-4 rounded-2xl border p-4 sm:p-5">
           <Field name="customerName" label={tr("Имя *")} defaultValue={profile.name} error={errors.customerName} autoComplete="name" />
-          <Field name="phone" label={tr("Телефон *")} type="tel" placeholder="+998 90 123 45 67" defaultValue={profile.phone} error={errors.phone} autoComplete="tel" />
+          <Field name="phone" label={tr("Телефон *")} type="tel" inputMode="tel" placeholder="+998 90 123 45 67" defaultValue={profile.phone} error={errors.phone} autoComplete="tel" />
           <Field name="address" label={tr("Адрес доставки")} defaultValue={profile.address} error={errors.address} autoComplete="street-address" />
           <label className="block space-y-1.5"><span className="text-sm font-semibold">{tr("Комментарий")}</span><textarea name="comment" rows={3} maxLength={500} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary" /></label>
           <p className="rounded-xl bg-primary/5 p-3 text-sm text-muted-foreground">{tr("Онлайн-оплата не нужна. После оформления менеджер позвонит вам, чтобы подтвердить заказ и доставку.")}</p>
         </div>
-        <OrderSummary lines={lines} quantity={priced.summary}><button type="submit" disabled={busy} className="w-full disabled:opacity-60 rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90">{tr("Подтвердить заказ")}</button></OrderSummary>
+        <OrderSummary lines={lines} quantity={priced.summary}><button type="submit" disabled={busy} className="hidden w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 lg:block">{tr("Подтвердить заказ")}</button></OrderSummary>
+        {/* Phone and tablet: the confirm button stays in reach above the bottom bar. */}
+        <div className="h-16 lg:hidden" aria-hidden />
+        <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h)] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2 backdrop-blur md:bottom-0 lg:hidden">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs text-muted-foreground">{tr("Итого:")}</div>
+            <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(cartTotals(lines).total)}</div>
+          </div>
+          <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60">{tr("Подтвердить заказ")}</button>
+        </div>
       </form>
     </div>
   );

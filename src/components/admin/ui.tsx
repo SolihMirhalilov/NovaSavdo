@@ -33,9 +33,9 @@ export const ErrorBox = ({ error }: { error: unknown }) => <div className="round
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-foreground/40 p-4" onClick={onClose}>
-      <div className="my-8 w-full max-w-3xl rounded-2xl bg-background p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button onClick={onClose} className="text-xl text-muted-foreground" aria-label="Yopish">×</button></div>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto overscroll-contain bg-foreground/40 p-2 sm:p-4" onClick={onClose}>
+      <div className="my-2 w-full max-w-3xl rounded-2xl bg-background p-4 shadow-2xl sm:my-8 sm:p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button onClick={onClose} className="-mr-2 grid h-10 w-10 place-items-center rounded-lg text-2xl text-muted-foreground hover:bg-muted" aria-label="Yopish">×</button></div>
         {children}
       </div>
     </div>

@@ -38,7 +38,7 @@ function Page() {
   const list = (rows ?? []).filter((o) => `${o.number} ${o.customer_name} ${o.phone} ${o.order_items.map((i) => i.name).join(" ")}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <div>
-      <PageHeader title="Buyurtmalar" actions={<><Field label="Клиент, телефон, товар или №" value={search} onChange={(e) => setSearch(e.target.value)} /><Select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">Barchasi</option>{ORDER_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></>} />
+      <PageHeader title="Buyurtmalar" actions={<><Field label="Mijoz, telefon, mahsulot yoki №" value={search} onChange={(e) => setSearch(e.target.value)} /><Select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">Barchasi</option>{ORDER_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></>} />
       {err ? <ErrorBox error={err} /> : !rows ? <Loading /> : !list.length ? <Empty text="Buyurtmalar yo'q" /> : (
         <Table><thead><tr><Th>№</Th><Th>Sana</Th><Th>Mijoz</Th><Th>Telefon</Th><Th>Summa</Th><Th>Оплата / звонок</Th><Th>Holat</Th><Th /></tr></thead><tbody>
           {list.map((o) => <tr key={o.id} className={o.status === "cancelled" ? "cursor-pointer opacity-60" : "cursor-pointer"} onClick={() => setOpen(o)}>

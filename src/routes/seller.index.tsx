@@ -1,0 +1,96 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Btn, Empty, ErrorBox, Loading, PageHeader, Select } from "@/components/admin/ui";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+import { formatUZS } from "@/lib/format";
+import { PART_STATUSES, partClass, partLabel, sellerError, useCurrentSeller, type SellerOrder } from "@/lib/sellers";
+
+export const Route = createFileRoute("/seller/")({ component: Page });
+
+type Line = Database["public"]["Tables"]["order_items"]["Row"];
+type OrderInfo = { number: number; created_at: string; customer_name: string; phone: string; address: string | null; comment: string | null };
+type Part = SellerOrder & { orders: OrderInfo | null };
+
+const OPEN = ["new", "confirmed", "rejected"];
+
+function Page() {
+  const { seller } = useCurrentSeller();
+  const [parts, setParts] = useState<Part[] | null>(null);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [err, setErr] = useState<unknown>(null);
+  const [filter, setFilter] = useState("open");
+  const load = async () => {
+    const r = await supabase.from("seller_orders").select("*, orders(number,created_at,customer_name,phone,address,comment)").eq("seller_id", seller.id).order("created_at", { ascending: false }).limit(200);
+    if (r.error) { setErr(r.error); return; }
+    const list = r.data as unknown as Part[];
+    const ids = list.map((p) => p.order_id);
+    const l = ids.length ? await supabase.from("order_items").select("*").eq("seller_id", seller.id).in("order_id", ids) : { data: [] as Line[], error: null };
+    if (l.error) { setErr(l.error); return; }
+    setErr(null); setParts(list); setLines(l.data ?? []);
+  };
+  useEffect(() => { void load(); }, [seller.id]);
+  const shown = (parts ?? []).filter((p) => filter === "all" || (filter === "open" ? OPEN.includes(p.status) : p.status === filter));
+  const waiting = (parts ?? []).filter((p) => p.status === "new").length;
+  return (
+    <div>
+      <PageHeader title="Заказы" actions={<div className="w-52"><Select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Фильтр">
+        <option value="open">В работе</option><option value="all">Все</option>
+        {PART_STATUSES.map((k) => <option key={k} value={k}>{partLabel(k)}</option>)}
+      </Select></div>} />
+      {waiting > 0 && <p className="mb-3 rounded-xl bg-primary/10 p-3 text-sm font-medium text-primary">Новых заказов: {waiting}. Подтвердите их и привезите вещи на склад в течение 24 часов.</p>}
+      {err ? <ErrorBox error={err} /> : !parts ? <Loading /> : !shown.length ? <Empty text="Заказов нет" /> : (
+        <div className="space-y-3">{shown.map((p) => <PartCard key={p.id} part={p} lines={lines.filter((l) => l.order_id === p.order_id)} onChange={() => void load()} />)}</div>
+      )}
+    </div>
+  );
+}
+
+function PartCard({ part, lines, onChange }: { part: Part; lines: Line[]; onChange: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const o = part.orders;
+  const set = async (status: string) => {
+    let note: string | null = null;
+    if (status === "rejected") {
+      note = prompt("Что случилось? Например: нет размера M, будет через 3 дня");
+      if (note === null) return;
+    }
+    setBusy(true);
+    const r = await supabase.rpc("seller_set_part_status", { _part: part.id, _status: status, _note: note });
+    setBusy(false);
+    if (r.error) { toast.error(sellerError(r.error.message)); return; }
+    toast.success(partLabel(status)); onChange();
+  };
+  const closed = part.status === "cancelled";
+  return (
+    <div className={`rounded-2xl border bg-card p-4 ${closed ? "opacity-60" : ""}`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="text-lg font-bold">Заказ #{o?.number ?? "—"}</div>
+          <div className="text-xs text-muted-foreground">{o ? new Date(o.created_at).toLocaleString() : ""}</div>
+        </div>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${partClass(part.status)}`}>{partLabel(part.status)}</span>
+      </div>
+      <ul className="mt-3 space-y-1 text-sm">
+        {lines.map((l) => (
+          <li key={l.id} className="flex justify-between gap-3"><span>{l.name}{l.size ? `, ${l.size}` : ""}{l.color ? `, ${l.color}` : ""} × {l.quantity}</span><span className="whitespace-nowrap">{formatUZS(Number(l.price) * l.quantity)}</span></li>
+        ))}
+      </ul>
+      <div className="mt-2 flex justify-end gap-3 border-t pt-2 text-sm">
+        {Number(part.discount) > 0 && <span className="text-muted-foreground">скидка −{formatUZS(Number(part.discount))}</span>}
+        <span className="font-bold">Итого: {formatUZS(Number(part.total))}</span>
+      </div>
+      {o && <div className="mt-2 text-sm text-muted-foreground">Покупатель: {o.customer_name} · <a className="text-primary" href={`tel:${o.phone}`}>{o.phone}</a>{o.address ? ` · ${o.address}` : ""}{o.comment ? ` · «${o.comment}»` : ""}</div>}
+      {part.seller_note && <div className="mt-1 text-sm">Ваш комментарий: {part.seller_note}</div>}
+      {!closed && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {part.status !== "confirmed" && part.status !== "handed_over" && <Btn disabled={busy} onClick={() => void set("confirmed")}>Подтвердить</Btn>}
+          {part.status !== "handed_over" && <Btn disabled={busy} variant={part.status === "confirmed" ? "primary" : "outline"} onClick={() => void set("handed_over")}>Передан на склад</Btn>}
+          {part.status !== "rejected" && part.status !== "handed_over" && <Btn disabled={busy} variant="outline" className="text-destructive" onClick={() => void set("rejected")}>Нет в наличии</Btn>}
+          {(part.status === "handed_over" || part.status === "rejected") && <Btn disabled={busy} variant="ghost" onClick={() => void set("confirmed")}>Вернуть в «Подтверждён»</Btn>}
+        </div>
+      )}
+    </div>
+  );
+}

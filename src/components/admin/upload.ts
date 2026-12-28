@@ -14,9 +14,9 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
 }
 
 /** Uploads the separate transparent PNG used only by the Outfit Builder. */
-export async function uploadOutfitImage(file: File): Promise<string> {
+export async function uploadOutfitImage(file: File, folder = "outfits"): Promise<string> {
   if (file.type !== "image/png") throw new Error("Outfit Builder PNG faqat PNG formatida bo'lsin");
-  return uploadImage(file, "outfits");
+  return uploadImage(file, folder);
 }
 
 export const slugify = (s: string) =>

@@ -1,0 +1,107 @@
+import type React from "react";
+import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { LogOut, Menu, Package, ShoppingBag, Store } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Btn, Field, Select } from "@/components/admin/ui";
+import { GoogleSignInButton } from "@/components/shop/GoogleSignIn";
+import { Logo } from "@/components/shop/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { supabase } from "@/integrations/supabase/client";
+import { SellerContext, useSellerAccount } from "@/lib/sellers";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/seller")({
+  ssr: false,
+  head: () => ({ meta: [{ title: "Кабинет продавца — Nuqta" }, { name: "robots", content: "noindex" }] }),
+  component: SellerLayout,
+});
+
+const nav = [
+  { to: "/seller", label: "Заказы", icon: ShoppingBag },
+  { to: "/seller/products", label: "Товары и остатки", icon: Package },
+  { to: "/seller/profile", label: "Магазин", icon: Store },
+] as const;
+
+const PICK_KEY = "nuqta.seller.current";
+
+function SellerLayout() {
+  const { session, sellers, loading, reload } = useSellerAccount();
+  const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState("");
+  useEffect(() => { setPick(localStorage.getItem(PICK_KEY) ?? ""); }, []);
+  if (loading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Загрузка…</div>;
+  if (!session) return <Login />;
+  if (!sellers.length) return (
+    <div className="grid min-h-screen place-items-center p-4 text-center"><div className="max-w-sm space-y-3">
+      <h1 className="text-xl font-bold">Кабинет продавца</h1>
+      <p className="text-sm text-muted-foreground">Аккаунт {session.user.email} не привязан к магазину. Обратитесь к администратору Nuqta, чтобы он добавил эту почту.</p>
+      <Btn variant="outline" onClick={() => supabase.auth.signOut()}>Выйти</Btn>
+    </div></div>
+  );
+  // Only shops linked to this account can be picked; the saved choice is just a preference.
+  const seller = sellers.find((s) => s.id === pick) ?? sellers[0];
+  const choose = (id: string) => { localStorage.setItem(PICK_KEY, id); setPick(id); };
+  return (
+    <SellerContext.Provider value={{ seller, reload }}>
+      <div className="flex min-h-screen bg-muted/40">
+        <aside className={cn("fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r bg-sidebar p-3 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+          <div className="mb-2 px-2"><Logo /></div>
+          <div className="mb-4 px-2">
+            {sellers.length > 1
+              ? <Select value={seller.id} onChange={(e) => choose(e.target.value)} aria-label="Магазин">{sellers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+              : <div className="text-sm font-semibold">{seller.name}</div>}
+            {seller.status === "paused" && <p className="mt-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">Магазин приостановлен администратором. Товары не видны покупателям.</p>}
+          </div>
+          <nav className="space-y-0.5">
+            {nav.map(({ to, label, icon: I }) => (
+              <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: to === "/seller" }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-primary" }}>
+                <I className="h-4 w-4" />{label}
+              </Link>
+            ))}
+          </nav>
+        </aside>
+        {open && <div className="fixed inset-0 z-30 bg-foreground/30 md:hidden" onClick={() => setOpen(false)} />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background px-4">
+            <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Меню"><Menu className="h-5 w-5" /></button>
+            <Link to="/" className="text-sm text-primary">Открыть магазин →</Link>
+            <div className="flex min-w-0 items-center gap-3">
+              <ThemeToggle />
+              <span className="truncate text-sm text-muted-foreground">{session.user.email}</span>
+              <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label="Выйти"><LogOut className="h-4 w-4" /></Btn>
+            </div>
+          </header>
+          <main className="min-w-0 flex-1 p-4 md:p-6"><Outlet key={seller.id} /></main>
+        </div>
+      </div>
+    </SellerContext.Provider>
+  );
+}
+
+function Login() {
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: String(f.get("email")).trim(), password: String(f.get("password")) });
+    setBusy(false);
+    if (error) toast.error(error.message);
+  };
+  return (
+    <div className="grid min-h-screen place-items-center bg-muted/40 p-4">
+      <div className="w-full max-w-sm space-y-4 rounded-2xl border bg-background p-6">
+        <Logo />
+        <h1 className="text-xl font-bold">Кабинет продавца</h1>
+        <GoogleSignInButton next="/seller" className="w-full" />
+        <form onSubmit={submit} className="space-y-3 border-t pt-4">
+          <Field label="Почта" name="email" type="email" required autoComplete="email" />
+          <Field label="Пароль" name="password" type="password" required autoComplete="current-password" />
+          <Btn type="submit" disabled={busy} className="w-full">Войти</Btn>
+        </form>
+        <p className="text-xs text-muted-foreground">Доступ открывает администратор Nuqta после привязки вашей почты к магазину.</p>
+      </div>
+    </div>
+  );
+}

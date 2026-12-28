@@ -38,7 +38,10 @@ function Cart() {
             <li key={`${l.productId}-${l.size}-${l.color}-${l.outfitGroupId ?? "regular"}`} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
               <Link to="/product/$slug" params={{ slug: l.product.slug }} className="shrink-0"><img src={l.product.images[0]} alt="" className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24" /></Link>
               <div className="min-w-0 flex-1 space-y-1">
-                <Link to="/product/$slug" params={{ slug: l.product.slug }} className="line-clamp-2 font-medium hover:text-primary">{l.product.name}</Link>
+                <div className="flex items-start gap-1">
+                  <Link to="/product/$slug" params={{ slug: l.product.slug }} className="line-clamp-2 min-w-0 flex-1 font-medium hover:text-primary">{l.product.name}</Link>
+                  <button onClick={() => cartService.setQty(l, 0)} className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr("Удалить")}><Trash2 className="h-4 w-4" /></button>
+                </div>
                 <p className="text-xs text-muted-foreground">{[l.color, l.sizing ? undefined : l.size, `${formatUZS(l.unitPrice ?? l.product.price)} / ${tr("шт.")}`].filter(Boolean).join(" · ")}</p>
                 {l.sizing && (
                   <SizeSelect
@@ -61,7 +64,6 @@ function Cart() {
                     <button onClick={() => cartService.setQty(l, l.quantity + 1)} className="grid h-10 w-10 place-items-center" aria-label={tr("Больше")}><Plus className="h-3.5 w-3.5" /></button>
                   </div>
                   <span className="ml-auto font-extrabold">{formatUZS(l.lineTotal)}</span>
-                  <button onClick={() => cartService.setQty(l, 0)} className="grid h-10 w-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr("Удалить")}><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </li>

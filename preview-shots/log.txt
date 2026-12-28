@@ -71,3 +71,76 @@ ru pageerror: Error: Hydration failed because the server rendered text didn't ma
 - A serve
 shot instagram-account-ru
 instagram: open link = x-safari-http://127.0.0.1:5173/account
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot phone-login-ru
+authorize: provider=google redirect_to=http://127.0.0.1:5173/account prompt=select_account
+phone button goes to: https://zwwoyvmlyburlpgnicvx.supabase.co/auth/v1/authorize
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot phone-account-guest-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+shot phone-account-signed-in-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot tablet-login-ru
+authorize: provider=google redirect_to=http://127.0.0.1:5173/account prompt=select_account
+tablet button goes to: https://zwwoyvmlyburlpgnicvx.supabase.co/auth/v1/authorize
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot tablet-account-guest-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+shot tablet-account-signed-in-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot desktop-login-ru
+authorize: provider=google redirect_to=http://127.0.0.1:5173/account prompt=select_account
+desktop button goes to: https://zwwoyvmlyburlpgnicvx.supabase.co/auth/v1/authorize
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot desktop-account-guest-ru
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+ru console: Failed to load resource: the server responded with a status of 406 (Not Acceptable)
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Failed to load resource: the server responded with a status of 401 ()
+ru console: Error: JWT cryptographic operation failed
+    at fetchCatalog (http://127.0.0.1:5173/src/lib/db.ts:14:17)
+    at async refreshCatalog (http://127.0.0.1:5173/src/lib/store.ts:45:13)
+shot desktop-account-signed-in-ru
+shot telegram-login-uz
+telegram: google button present = 0 open link = intent://127.0.0.1:5173/login#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=http%3A%2F%2F127.0.0.1%3A5173%2Flogin;end
+ru pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A serve
+shot instagram-account-ru
+instagram: open link = x-safari-http://127.0.0.1:5173/account

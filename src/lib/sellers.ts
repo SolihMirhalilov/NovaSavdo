@@ -28,14 +28,16 @@ export const partClass = (s: string) => PART_STATUS_CLASS[s as PartStatus] ?? "b
 
 /** Readable text for errors raised by the seller functions in db/sellers.sql. */
 export function sellerError(message: string): string {
-  if (message.includes("account_not_found")) return "Аккаунт с такой почтой не найден. Пусть продавец сначала зарегистрируется на сайте.";
+  if (message.includes("account_not_found"))
+    return "Аккаунт с такой почтой не найден. Пусть продавец сначала зарегистрируется на сайте.";
   if (message.includes("part_cancelled")) return "Заказ отменён, статус менять нельзя.";
   if (message.includes("part_not_found")) return "Часть заказа не найдена.";
   if (message.includes("invalid_quantity")) return "Остаток должен быть от 0 до 100 000.";
   if (message.includes("seller_not_found")) return "Продавец не найден.";
   if (message.includes("sellers_slug_key")) return "Такой адрес магазина уже занят.";
   if (message.includes("sellers_sku_prefix_key")) return "Такой префикс артикула уже занят.";
-  if (message.includes("forbidden") || message.includes("row-level security")) return "Нет доступа.";
+  if (message.includes("forbidden") || message.includes("row-level security"))
+    return "Нет доступа.";
   return message;
 }
 
@@ -48,15 +50,27 @@ export function useSellerAccount() {
   useEffect(() => {
     const load = async (s: Session | null) => {
       setSession(s);
-      if (!s) { setSellers([]); setLoading(false); return; }
+      if (!s) {
+        setSellers([]);
+        setLoading(false);
+        return;
+      }
       const m = await supabase.from("seller_members").select("seller_id").eq("user_id", s.user.id);
       const ids = (m.data ?? []).map((r) => r.seller_id);
-      const r = ids.length ? await supabase.from("sellers").select("*").in("id", ids).order("name") : { data: [] as Seller[] };
+      const r = ids.length
+        ? await supabase.from("sellers").select("*").in("id", ids).order("name")
+        : { data: [] as Seller[] };
       setSellers(r.data ?? []);
       setLoading(false);
     };
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "USER_UPDATED") void load(s);
+      if (
+        event === "SIGNED_IN" ||
+        event === "SIGNED_OUT" ||
+        event === "INITIAL_SESSION" ||
+        event === "USER_UPDATED"
+      )
+        void load(s);
     });
     return () => sub.subscription.unsubscribe();
   }, [version]);
@@ -65,8 +79,15 @@ export function useSellerAccount() {
 
 /** Next free article for a shop: PREFIX-0001, PREFIX-0002… (the seller can still type their own). */
 export async function nextSellerSku(seller: Pick<Seller, "id" | "sku_prefix">): Promise<string> {
-  const r = await supabase.from("products").select("sku").eq("seller_id", seller.id).ilike("sku", `${seller.sku_prefix}-%`);
-  const max = (r.data ?? []).reduce((m, p) => { const n = Number(p.sku.slice(seller.sku_prefix.length + 1)); return Number.isInteger(n) && n > m ? n : m; }, 0);
+  const r = await supabase
+    .from("products")
+    .select("sku")
+    .eq("seller_id", seller.id)
+    .ilike("sku", `${seller.sku_prefix}-%`);
+  const max = (r.data ?? []).reduce((m, p) => {
+    const n = Number(p.sku.slice(seller.sku_prefix.length + 1));
+    return Number.isInteger(n) && n > m ? n : m;
+  }, 0);
   return `${seller.sku_prefix}-${String(max + 1).padStart(4, "0")}`;
 }
 

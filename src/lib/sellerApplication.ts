@@ -22,7 +22,11 @@ export const SELLER_CATEGORY_LABEL: Record<SellerCategory, Record<Locale, string
   men: { ru: "Мужская одежда", uz: "Erkaklar kiyimi", en: "Men's clothing" },
   kids: { ru: "Детская одежда", uz: "Bolalar kiyimi", en: "Kids' clothing" },
   shoes: { ru: "Обувь", uz: "Poyabzal", en: "Shoes" },
-  accessories: { ru: "Аксессуары и сумки", uz: "Aksessuarlar va sumkalar", en: "Accessories and bags" },
+  accessories: {
+    ru: "Аксессуары и сумки",
+    uz: "Aksessuarlar va sumkalar",
+    en: "Accessories and bags",
+  },
   other: { ru: "Другое", uz: "Boshqa", en: "Other" },
 };
 
@@ -71,7 +75,8 @@ export type ApplicationInput = {
   comment: string;
 };
 
-export type ApplicationField = "shopName" | "contactName" | "phone" | "instagram" | "telegram" | "comment";
+export type ApplicationField =
+  "shopName" | "contactName" | "phone" | "instagram" | "telegram" | "comment";
 export type ApplicationErrors = Partial<Record<ApplicationField, ApplicationField>>;
 
 /** Checks the form the same way the database does. Returns the fields that need fixing (empty when all is fine). */
@@ -89,12 +94,20 @@ export function validateApplication(v: ApplicationInput): ApplicationErrors {
   return e;
 }
 
-export type SubmitResult = { ok: true } | { ok: false; reason: "too_many" | "busy" | "invalid" | "network" };
+export type SubmitResult =
+  { ok: true } | { ok: false; reason: "too_many" | "busy" | "invalid" | "network" };
 
 /** Sends the application. The database checks it again and limits repeats. */
-export async function submitApplication(v: ApplicationInput, locale: Locale): Promise<SubmitResult> {
-  const categories = v.categories.filter((c): c is SellerCategory => (SELLER_CATEGORIES as readonly string[]).includes(c));
-  const itemsRange = (ITEMS_RANGES as readonly string[]).includes(v.itemsRange) ? v.itemsRange : null;
+export async function submitApplication(
+  v: ApplicationInput,
+  locale: Locale,
+): Promise<SubmitResult> {
+  const categories = v.categories.filter((c): c is SellerCategory =>
+    (SELLER_CATEGORIES as readonly string[]).includes(c),
+  );
+  const itemsRange = (ITEMS_RANGES as readonly string[]).includes(v.itemsRange)
+    ? v.itemsRange
+    : null;
   try {
     const r = await supabase.rpc("submit_seller_application", {
       _shop_name: v.shopName.trim(),

@@ -29,4 +29,11 @@ describe("App routing", () => {
     expect(router.matchRoutes("/login").at(-1)?.routeId).toBe("/_shop/login");
     expect(router.matchRoutes("/privacy").at(-1)?.routeId).toBe("/_shop/privacy");
   });
+
+  it("matches the seller application page and its admin list", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/sell").at(-1)?.routeId).toBe("/_shop/sell");
+    expect(router.matchRoutes("/admin/seller-applications").at(-1)?.routeId).toBe("/admin/seller-applications");
+  });
 });

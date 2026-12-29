@@ -49,21 +49,41 @@ const TEXT = {
   howLink: { ru: "Как это работает", uz: "Qanday ishlaydi", en: "How it works" },
 
   termsTitle: { ru: "Условия", uz: "Shartlar", en: "Terms" },
-  freeTitle: { ru: `${T.freeMonths} месяца без комиссии`, uz: `${T.freeMonths} oy komissiyasiz`, en: `${T.freeMonths} months with no commission` },
-  freeLabel: { ru: `Первым ${T.freeShops} магазинам`, uz: `Dastlabki ${T.freeShops} ta do'konga`, en: `For the first ${T.freeShops} shops` },
+  freeTitle: {
+    ru: `${T.freeMonths} месяца без комиссии`,
+    uz: `${T.freeMonths} oy komissiyasiz`,
+    en: `${T.freeMonths} months with no commission`,
+  },
+  freeLabel: {
+    ru: `Первым ${T.freeShops} магазинам`,
+    uz: `Dastlabki ${T.freeShops} ta do'konga`,
+    en: `For the first ${T.freeShops} shops`,
+  },
   freeText: {
     ru: `Взамен вы рассказываете о Nuqta у себя: ${T.storiesPerMonth} сторис и ${T.postsPerMonth} пост в месяц и ссылка на Nuqta в шапке профиля.`,
     uz: `Buning evaziga o'z sahifangizda Nuqta haqida aytasiz: oyiga ${T.storiesPerMonth} ta stories va ${T.postsPerMonth} ta post, profilingiz bio qismida esa Nuqta havolasi.`,
     en: `In return you tell your followers about Nuqta: ${T.storiesPerMonth} stories and ${T.postsPerMonth} post a month, and a Nuqta link in your profile bio.`,
   },
-  commissionTitle: { ru: `${T.commissionPercent}% с продажи`, uz: `Sotuvdan ${T.commissionPercent}%`, en: `${T.commissionPercent}% per sale` },
-  commissionLabel: { ru: `После ${T.freeMonths} месяцев`, uz: `${T.freeMonths} oydan keyin`, en: `After ${T.freeMonths} months` },
+  commissionTitle: {
+    ru: `${T.commissionPercent}% с продажи`,
+    uz: `Sotuvdan ${T.commissionPercent}%`,
+    en: `${T.commissionPercent}% per sale`,
+  },
+  commissionLabel: {
+    ru: `После ${T.freeMonths} месяцев`,
+    uz: `${T.freeMonths} oydan keyin`,
+    en: `After ${T.freeMonths} months`,
+  },
   commissionText: {
     ru: "Комиссия берётся с каждой проданной вещи.",
     uz: "Komissiya har bir sotilgan kiyimdan olinadi.",
     en: "Commission is taken from each item sold.",
   },
-  deliveryTitle: { ru: "Доставку платит покупатель", uz: "Yetkazishni xaridor to'laydi", en: "The shopper pays for delivery" },
+  deliveryTitle: {
+    ru: "Доставку платит покупатель",
+    uz: "Yetkazishni xaridor to'laydi",
+    en: "The shopper pays for delivery",
+  },
   deliveryLabel: { ru: "{price} за заказ", uz: "Buyurtma uchun {price}", en: "{price} per order" },
   deliveryText: {
     ru: "Одна доставка на весь заказ, сколько бы магазинов в нём ни было. От {free} доставка для покупателя бесплатная, её оплачивает Nuqta.",
@@ -78,11 +98,27 @@ const TEXT = {
 
   stepsTitle: { ru: "Как это работает", uz: "Qanday ishlaydi", en: "How it works" },
   s1: { ru: "Оставляете заявку", uz: "Ariza qoldirasiz", en: "You apply" },
-  s1t: { ru: "Пара минут: название магазина, телефон и Instagram.", uz: "Bir necha daqiqa: do'kon nomi, telefon va Instagram.", en: "A couple of minutes: shop name, phone and Instagram." },
-  s2: { ru: "Мы звоним и подключаем вас", uz: "Qo'ng'iroq qilib, sizni ulaymiz", en: "We call and set you up" },
-  s2t: { ru: "Расскажем условия, ответим на вопросы и откроем ваш магазин в Nuqta.", uz: "Shartlarni aytib beramiz, savollarga javob beramiz va Nuqta'da do'koningizni ochamiz.", en: "We go through the terms, answer questions and open your shop on Nuqta." },
+  s1t: {
+    ru: "Пара минут: название магазина, телефон и Instagram.",
+    uz: "Bir necha daqiqa: do'kon nomi, telefon va Instagram.",
+    en: "A couple of minutes: shop name, phone and Instagram.",
+  },
+  s2: {
+    ru: "Мы звоним и подключаем вас",
+    uz: "Qo'ng'iroq qilib, sizni ulaymiz",
+    en: "We call and set you up",
+  },
+  s2t: {
+    ru: "Расскажем условия, ответим на вопросы и откроем ваш магазин в Nuqta.",
+    uz: "Shartlarni aytib beramiz, savollarga javob beramiz va Nuqta'da do'koningizni ochamiz.",
+    en: "We go through the terms, answer questions and open your shop on Nuqta.",
+  },
   s3: { ru: "Добавляете вещи", uz: "Kiyimlarni qo'shasiz", en: "You add your clothes" },
-  s3t: { ru: "Фото, цены и размеры. С первыми вещами поможем.", uz: "Rasm, narx va o'lchamlar. Birinchi kiyimlarda yordam beramiz.", en: "Photos, prices and sizes. We help with the first ones." },
+  s3t: {
+    ru: "Фото, цены и размеры. С первыми вещами поможем.",
+    uz: "Rasm, narx va o'lchamlar. Birinchi kiyimlarda yordam beramiz.",
+    en: "Photos, prices and sizes. We help with the first ones.",
+  },
   s4: { ru: "Приходит заказ", uz: "Buyurtma keladi", en: "An order comes in" },
   s4t: {
     ru: `Вы привозите вещь в точку сборки Nuqta за ${T.dropOffHours} часа.`,
@@ -106,9 +142,17 @@ const TEXT = {
   contactName: { ru: "Ваше имя *", uz: "Ismingiz *", en: "Your name *" },
   phone: { ru: "Телефон *", uz: "Telefon *", en: "Phone *" },
   instagram: { ru: "Instagram магазина *", uz: "Do'kon Instagrami *", en: "Shop's Instagram *" },
-  telegram: { ru: "Telegram (необязательно)", uz: "Telegram (ixtiyoriy)", en: "Telegram (optional)" },
+  telegram: {
+    ru: "Telegram (необязательно)",
+    uz: "Telegram (ixtiyoriy)",
+    en: "Telegram (optional)",
+  },
   categories: { ru: "Что продаёте", uz: "Nima sotasiz", en: "What you sell" },
-  items: { ru: "Сколько вещей в наличии", uz: "Mavjud kiyimlar soni", en: "How many items you have" },
+  items: {
+    ru: "Сколько вещей в наличии",
+    uz: "Mavjud kiyimlar soni",
+    en: "How many items you have",
+  },
   comment: { ru: "Комментарий", uz: "Izoh", en: "Comment" },
   commentHint: {
     ru: "Например, где находится магазин или когда удобно позвонить",
@@ -122,15 +166,39 @@ const TEXT = {
     uz: "Bu ma'lumotlar faqat ariza bo'yicha siz bilan bog'lanish uchun kerak.",
     en: "We use these details only to contact you about your application.",
   },
-  privacyLink: { ru: "Политика конфиденциальности", uz: "Maxfiylik siyosati", en: "Privacy policy" },
+  privacyLink: {
+    ru: "Политика конфиденциальности",
+    uz: "Maxfiylik siyosati",
+    en: "Privacy policy",
+  },
   callInstead: { ru: "Удобнее по телефону?", uz: "Telefonda qulayroqmi?", en: "Prefer to call?" },
 
-  err_shopName: { ru: "Укажите название магазина", uz: "Do'kon nomini kiriting", en: "Enter the shop name" },
+  err_shopName: {
+    ru: "Укажите название магазина",
+    uz: "Do'kon nomini kiriting",
+    en: "Enter the shop name",
+  },
   err_contactName: { ru: "Укажите имя", uz: "Ismingizni kiriting", en: "Enter your name" },
-  err_phone: { ru: "Введите номер в формате +998 XX XXX XX XX", uz: "Raqamni +998 XX XXX XX XX ko'rinishida kiriting", en: "Enter the number as +998 XX XXX XX XX" },
-  err_instagram: { ru: "Укажите Instagram магазина, например @shop", uz: "Do'kon Instagramini kiriting, masalan @shop", en: "Enter the shop's Instagram, for example @shop" },
-  err_telegram: { ru: "Проверьте Telegram: латиница, цифры и _", uz: "Telegramni tekshiring: lotin harflari, raqamlar va _", en: "Check the Telegram name: Latin letters, digits and _" },
-  err_comment: { ru: "Не больше 500 знаков", uz: "500 belgidan oshmasin", en: "500 characters at most" },
+  err_phone: {
+    ru: "Введите номер в формате +998 XX XXX XX XX",
+    uz: "Raqamni +998 XX XXX XX XX ko'rinishida kiriting",
+    en: "Enter the number as +998 XX XXX XX XX",
+  },
+  err_instagram: {
+    ru: "Укажите Instagram магазина, например @shop",
+    uz: "Do'kon Instagramini kiriting, masalan @shop",
+    en: "Enter the shop's Instagram, for example @shop",
+  },
+  err_telegram: {
+    ru: "Проверьте Telegram: латиница, цифры и _",
+    uz: "Telegramni tekshiring: lotin harflari, raqamlar va _",
+    en: "Check the Telegram name: Latin letters, digits and _",
+  },
+  err_comment: {
+    ru: "Не больше 500 знаков",
+    uz: "500 belgidan oshmasin",
+    en: "500 characters at most",
+  },
   fail_too_many: {
     ru: "С этого номера уже пришли заявки, мы позвоним. Если срочно, позвоните нам.",
     uz: "Bu raqamdan arizalar allaqachon kelgan, biz qo'ng'iroq qilamiz. Shoshilinch bo'lsa, bizga qo'ng'iroq qiling.",
@@ -141,7 +209,11 @@ const TEXT = {
     uz: "Hozir arizalar juda ko'p. Bir soatdan keyin urinib ko'ring yoki bizga qo'ng'iroq qiling.",
     en: "We're getting a lot of applications right now. Try again in an hour or call us.",
   },
-  fail_invalid: { ru: "Проверьте поля формы.", uz: "Forma maydonlarini tekshiring.", en: "Please check the form fields." },
+  fail_invalid: {
+    ru: "Проверьте поля формы.",
+    uz: "Forma maydonlarini tekshiring.",
+    en: "Please check the form fields.",
+  },
   fail_network: {
     ru: "Не получилось отправить. Проверьте интернет и попробуйте ещё раз.",
     uz: "Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
@@ -160,7 +232,10 @@ type Key = keyof typeof TEXT;
 export const Route = createFileRoute("/_shop/sell")({
   head: () => {
     const l = getState().locale;
-    return meta(TEXT.metaTitle[l] ?? TEXT.metaTitle.ru, TEXT.metaDescription[l] ?? TEXT.metaDescription.ru);
+    return meta(
+      TEXT.metaTitle[l] ?? TEXT.metaTitle.ru,
+      TEXT.metaDescription[l] ?? TEXT.metaDescription.ru,
+    );
   },
   component: Sell,
 });
@@ -188,7 +263,10 @@ function Sell() {
       </div>
       <p className="text-center text-sm text-muted-foreground">
         {t("callInstead")}{" "}
-        <a href={telHref(phone)} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+        <a
+          href={telHref(phone)}
+          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+        >
           <Phone className="h-4 w-4" />
           {phone}
         </a>
@@ -202,8 +280,14 @@ function Hero() {
   return (
     <section className="relative isolate overflow-hidden rounded-[2rem] bg-navy text-navy-foreground">
       <div aria-hidden className="absolute inset-0 -z-10 bg-stars opacity-60" />
-      <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-accent/40 blur-3xl" />
-      <div aria-hidden className="absolute -bottom-32 -left-20 -z-10 h-96 w-96 rounded-full bg-[#2340A8]/50 blur-3xl" />
+      <div
+        aria-hidden
+        className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-accent/40 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="absolute -bottom-32 -left-20 -z-10 h-96 w-96 rounded-full bg-[#2340A8]/50 blur-3xl"
+      />
       <div className="max-w-3xl space-y-6 p-6 sm:p-12">
         <span className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-accent">
           <Store className="h-3.5 w-3.5" />
@@ -237,9 +321,26 @@ function Hero() {
 
 function Terms() {
   const { t } = useText();
-  const cards: { icon: React.ElementType; label: string; title: string; text: string; accent?: boolean }[] = [
-    { icon: Megaphone, label: t("freeLabel"), title: t("freeTitle"), text: t("freeText"), accent: true },
-    { icon: Percent, label: t("commissionLabel"), title: t("commissionTitle"), text: t("commissionText") },
+  const cards: {
+    icon: React.ElementType;
+    label: string;
+    title: string;
+    text: string;
+    accent?: boolean;
+  }[] = [
+    {
+      icon: Megaphone,
+      label: t("freeLabel"),
+      title: t("freeTitle"),
+      text: t("freeText"),
+      accent: true,
+    },
+    {
+      icon: Percent,
+      label: t("commissionLabel"),
+      title: t("commissionTitle"),
+      text: t("commissionText"),
+    },
     {
       icon: Truck,
       label: t("deliveryLabel", { price: formatUZS(T.delivery) }),
@@ -252,7 +353,13 @@ function Terms() {
       <h2 className="text-2xl font-extrabold sm:text-3xl">{t("termsTitle")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {cards.map(({ icon: Icon, label, title, text, accent }) => (
-          <div key={title} className={cn("space-y-3 rounded-2xl border p-5", accent && "border-accent bg-accent/10")}>
+          <div
+            key={title}
+            className={cn(
+              "space-y-3 rounded-2xl border p-5",
+              accent && "border-accent bg-accent/10",
+            )}
+          >
             <span className="grid h-10 w-10 place-items-center rounded-full bg-navy text-navy-foreground">
               <Icon className="h-5 w-5" />
             </span>
@@ -269,7 +376,13 @@ function Terms() {
 
 function Steps() {
   const { t } = useText();
-  const steps: [Key, Key][] = [["s1", "s1t"], ["s2", "s2t"], ["s3", "s3t"], ["s4", "s4t"], ["s5", "s5t"]];
+  const steps: [Key, Key][] = [
+    ["s1", "s1t"],
+    ["s2", "s2t"],
+    ["s3", "s3t"],
+    ["s4", "s4t"],
+    ["s5", "s5t"],
+  ];
   return (
     <section id="how" className="scroll-mt-24 space-y-5">
       <h2 className="text-2xl font-extrabold sm:text-3xl">{t("stepsTitle")}</h2>
@@ -290,7 +403,16 @@ function Steps() {
   );
 }
 
-const EMPTY: ApplicationInput = { shopName: "", contactName: "", phone: "", instagram: "", telegram: "", categories: [], itemsRange: "", comment: "" };
+const EMPTY: ApplicationInput = {
+  shopName: "",
+  contactName: "",
+  phone: "",
+  instagram: "",
+  telegram: "",
+  categories: [],
+  itemsRange: "",
+  comment: "",
+};
 
 function ApplicationForm() {
   const { locale, t } = useText();
@@ -299,12 +421,19 @@ function ApplicationForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [trap, setTrap] = useState("");
-  const set = (k: keyof ApplicationInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setV((x) => ({ ...x, [k]: e.target.value }));
-    if (k in errors) setErrors((x) => ({ ...x, [k]: undefined }));
-  };
+  const set =
+    (k: keyof ApplicationInput) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setV((x) => ({ ...x, [k]: e.target.value }));
+      if (k in errors) setErrors((x) => ({ ...x, [k]: undefined }));
+    };
   const toggleCategory = (c: string) =>
-    setV((x) => ({ ...x, categories: x.categories.includes(c) ? x.categories.filter((y) => y !== c) : [...x.categories, c] }));
+    setV((x) => ({
+      ...x,
+      categories: x.categories.includes(c)
+        ? x.categories.filter((y) => y !== c)
+        : [...x.categories, c],
+    }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -312,7 +441,10 @@ function ApplicationForm() {
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
     // Bots fill every field, people never see this one.
-    if (trap) { setResult({ ok: true }); return; }
+    if (trap) {
+      setResult({ ok: true });
+      return;
+    }
     setBusy(true);
     const r = await submitApplication(v, locale);
     setBusy(false);
@@ -321,13 +453,19 @@ function ApplicationForm() {
 
   if (result?.ok) {
     return (
-      <section id="apply" className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm">
+      <section
+        id="apply"
+        className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm"
+      >
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-500/15 text-emerald-600">
           <Check className="h-7 w-7" />
         </span>
         <h2 className="text-2xl font-extrabold">{t("doneTitle")}</h2>
         <p className="text-muted-foreground">{t("doneText", { phone: normalizePhone(v.phone) })}</p>
-        <Link to="/" className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-accent-foreground">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-accent-foreground"
+        >
           {t("toShop")} <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
@@ -343,11 +481,51 @@ function ApplicationForm() {
           <p className="text-sm text-muted-foreground">{t("formLead")}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label={t("shopName")} value={v.shopName} onChange={set("shopName")} error={err("shopName")} maxLength={60} autoComplete="organization" />
-          <Input label={t("contactName")} value={v.contactName} onChange={set("contactName")} error={err("contactName")} maxLength={60} autoComplete="name" />
-          <Input label={t("phone")} value={v.phone} onChange={set("phone")} error={err("phone")} type="tel" inputMode="tel" placeholder="+998 90 123 45 67" autoComplete="tel" maxLength={25} />
-          <Input label={t("instagram")} value={v.instagram} onChange={set("instagram")} error={err("instagram")} placeholder="@shop" autoCapitalize="none" maxLength={120} />
-          <Input label={t("telegram")} value={v.telegram} onChange={set("telegram")} error={err("telegram")} placeholder="@shop" autoCapitalize="none" maxLength={80} />
+          <Input
+            label={t("shopName")}
+            value={v.shopName}
+            onChange={set("shopName")}
+            error={err("shopName")}
+            maxLength={60}
+            autoComplete="organization"
+          />
+          <Input
+            label={t("contactName")}
+            value={v.contactName}
+            onChange={set("contactName")}
+            error={err("contactName")}
+            maxLength={60}
+            autoComplete="name"
+          />
+          <Input
+            label={t("phone")}
+            value={v.phone}
+            onChange={set("phone")}
+            error={err("phone")}
+            type="tel"
+            inputMode="tel"
+            placeholder="+998 90 123 45 67"
+            autoComplete="tel"
+            maxLength={25}
+          />
+          <Input
+            label={t("instagram")}
+            value={v.instagram}
+            onChange={set("instagram")}
+            error={err("instagram")}
+            placeholder="@shop"
+            autoCapitalize="none"
+            maxLength={120}
+          />
+          <Input
+            label={t("telegram")}
+            value={v.telegram}
+            onChange={set("telegram")}
+            error={err("telegram")}
+            placeholder="@shop"
+            autoCapitalize="none"
+            maxLength={80}
+          />
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold">{t("categories")}</legend>
@@ -360,7 +538,12 @@ function ApplicationForm() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleCategory(c)}
-                  className={cn("rounded-full border px-3 py-1.5 text-sm transition", on ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary")}
+                  className={cn(
+                    "rounded-full border px-3 py-1.5 text-sm transition",
+                    on
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "hover:border-primary",
+                  )}
                 >
                   {SELLER_CATEGORY_LABEL[c][locale]}
                 </button>
@@ -372,8 +555,23 @@ function ApplicationForm() {
           <legend className="text-sm font-semibold">{t("items")}</legend>
           <div className="flex flex-wrap gap-2">
             {ITEMS_RANGES.map((r) => (
-              <label key={r} className={cn("cursor-pointer rounded-full border px-3 py-1.5 text-sm transition has-[:focus-visible]:ring-2", v.itemsRange === r ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary")}>
-                <input type="radio" name="items" value={r} checked={v.itemsRange === r} onChange={() => setV((x) => ({ ...x, itemsRange: r }))} className="sr-only" />
+              <label
+                key={r}
+                className={cn(
+                  "cursor-pointer rounded-full border px-3 py-1.5 text-sm transition has-[:focus-visible]:ring-2",
+                  v.itemsRange === r
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "hover:border-primary",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="items"
+                  value={r}
+                  checked={v.itemsRange === r}
+                  onChange={() => setV((x) => ({ ...x, itemsRange: r }))}
+                  className="sr-only"
+                />
                 {ITEMS_RANGE_LABEL[r][locale]}
               </label>
             ))}
@@ -392,9 +590,20 @@ function ApplicationForm() {
           />
           {errors.comment && <span className="text-xs text-destructive">{t("err_comment")}</span>}
         </label>
-        <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
+        <input
+          type="text"
+          name="website"
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden
+          className="absolute -left-[9999px] h-px w-px opacity-0"
+        />
         {result && !result.ok && (
-          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{t(`fail_${result.reason}` as Key)}</p>
+          <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+            {t(`fail_${result.reason}` as Key)}
+          </p>
         )}
         <button
           type="submit"
@@ -406,14 +615,20 @@ function ApplicationForm() {
         </button>
         <p className="text-xs text-muted-foreground">
           {t("privacy")}{" "}
-          <Link to="/privacy" className="font-semibold text-primary hover:underline">{t("privacyLink")}</Link>
+          <Link to="/privacy" className="font-semibold text-primary hover:underline">
+            {t("privacyLink")}
+          </Link>
         </p>
       </form>
     </section>
   );
 }
 
-function Input({ label, error, ...props }: { label: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Input({
+  label,
+  error,
+  ...props
+}: { label: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block space-y-1.5">
       <span className="text-sm font-semibold">{label}</span>
@@ -426,4 +641,3 @@ function Input({ label, error, ...props }: { label: string; error?: string } & R
     </label>
   );
 }
-

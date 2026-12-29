@@ -193,9 +193,13 @@ const DICT: Record<string, [string, string]> = {
 "Obraz bir necha soniyada yig'iladi",
 "A look comes together in seconds"
 ],
-"Позвоните нам: расскажем, как подключиться, и ответим на вопросы.": [
-"Bizga qo'ng'iroq qiling: qanday qo'shilishni aytib beramiz va savollarga javob beramiz.",
-"Give us a call: we'll explain how to join and answer your questions."
+"Оставьте заявку или позвоните нам: расскажем, как подключиться, и ответим на вопросы.": [
+"Ariza qoldiring yoki bizga qo'ng'iroq qiling: qanday qo'shilishni aytib beramiz va savollarga javob beramiz.",
+"Apply or call us: we'll explain how to join and answer your questions."
+],
+"Оставить заявку": [
+"Ariza qoldirish",
+"Apply"
 ],
 "Покупатель собирает комплект в конструкторе или берёт готовый лук и добавляет всё в корзину одной кнопкой.": [
 "Xaridor konstruktorda to'plam yig'adi yoki tayyor obrazni oladi va hammasini bitta tugma bilan savatga qo'shadi.",

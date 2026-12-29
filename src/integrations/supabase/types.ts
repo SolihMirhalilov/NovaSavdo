@@ -931,6 +931,57 @@ export type Database = {
         }
         Relationships: []
       }
+      seller_applications: {
+        Row: {
+          admin_note: string | null
+          categories: string[]
+          comment: string | null
+          contact_name: string
+          created_at: string
+          id: string
+          instagram: string | null
+          items_range: string | null
+          locale: string | null
+          phone: string
+          shop_name: string
+          status: string
+          telegram: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          categories?: string[]
+          comment?: string | null
+          contact_name: string
+          created_at?: string
+          id?: string
+          instagram?: string | null
+          items_range?: string | null
+          locale?: string | null
+          phone: string
+          shop_name: string
+          status?: string
+          telegram?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          categories?: string[]
+          comment?: string | null
+          contact_name?: string
+          created_at?: string
+          id?: string
+          instagram?: string | null
+          items_range?: string | null
+          locale?: string | null
+          phone?: string
+          shop_name?: string
+          status?: string
+          telegram?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           address: string
@@ -1052,6 +1103,20 @@ export type Database = {
         Returns: Json
       }
       quote_outfit: { Args: { _items: Json }; Returns: Json }
+      submit_seller_application: {
+        Args: {
+          _categories: string[]
+          _comment: string
+          _contact_name: string
+          _instagram: string
+          _items_range: string
+          _locale: string
+          _phone: string
+          _shop_name: string
+          _telegram: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:

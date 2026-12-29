@@ -841,9 +841,16 @@ function Contact({ phone }: { phone?: string }) {
         {tr("Хотите продавать на Nuqta или стать партнёром?")}
       </h2>
       <p className="mx-auto mt-3 max-w-xl opacity-85">
-        {tr("Позвоните нам: расскажем, как подключиться, и ответим на вопросы.")}
+        {tr("Оставьте заявку или позвоните нам: расскажем, как подключиться, и ответим на вопросы.")}
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <a
+          href="/sell"
+          className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold text-navy shadow-lg transition hover:-translate-y-0.5"
+        >
+          <Store className="h-5 w-5" />
+          {tr("Оставить заявку")}
+        </a>
         {phone && (
           <a
             href={`tel:${phone.replace(/\s/g, "")}`}

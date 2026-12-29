@@ -1,0 +1,16 @@
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 9050[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1831[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 1999[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1669[2mms[22m[39m
+     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 427[2mms[22m[39m
+     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 395[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 465[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 500[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 804[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[2m      Tests [22m [1m[32m168 passed[39m[22m[90m (168)[39m
+[2m   Start at [22m 15:56:29
+[2m   Duration [22m 10.59s[2m (transform 1.55s, setup 2.20s, import 3.63s, tests 9.41s, environment 7.00s)[22m
+
+vitest exit 0

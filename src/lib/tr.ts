@@ -1480,6 +1480,198 @@ const DICT: Record<string, [string, string]> = {
 "Заказ уже в работе. Чтобы отменить его, позвоните: {phone}": [
 "Buyurtma ustida ish boshlangan. Uni bekor qilish uchun qo'ng'iroq qiling: {phone}",
 "We're already working on this order. To cancel it, call {phone}"
+],
+"Как продавать на Nuqta: товар из Telegram за минуты, продажи в готовых образах и заказы, которые подтверждает менеджер.": [
+"Nuqtada qanday sotish mumkin: mahsulot Telegramdan bir necha daqiqada saytga, tayyor obrazlarda sotuv va menejer tasdiqlaydigan buyurtmalar.",
+"How to sell on Nuqta: products from Telegram in minutes, sales in ready-made looks, and orders that a manager confirms."
+],
+"товаров уже в каталоге": [
+"ta mahsulot allaqachon katalogda",
+"products already in the catalogue"
+],
+"Партнёрство": [
+"Hamkorlik",
+"Partnership"
+],
+"Продавайте вместе с Nuqta": [
+"Nuqta bilan birga soting",
+"Sell with Nuqta"
+],
+"Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели. Карточку товара делает Telegram-бот, а заказы подтверждает менеджер Nuqta.": [
+"Narsalaringiz katalogga va xaridorlar yig'adigan tayyor obrazlarga tushadi. Mahsulot kartasini Telegram-bot tayyorlaydi, buyurtmalarni esa Nuqta menejeri tasdiqlaydi.",
+"Your items go into the catalogue and into the ready-made looks that shoppers put together. The Telegram bot makes the product card, and a Nuqta manager confirms the orders."
+],
+"Стать партнёром": [
+"Hamkor bo'lish",
+"Become a partner"
+],
+"Как это работает": [
+"Bu qanday ishlaydi",
+"How it works"
+],
+"Ваш магазин": [
+"Sizning do'koningiz",
+"Your shop"
+],
+"Покупатели": [
+"Xaridorlar",
+"Shoppers"
+],
+"Товар из Telegram": [
+"Mahsulot Telegramdan",
+"Products from Telegram"
+],
+"Пришлите фото альбомом и цену. Название, категорию и цвета бот заполнит сам, вы только проверяете.": [
+"Rasmlarni albom qilib va narxini yuboring. Nomi, toifasi va ranglarini bot o'zi to'ldiradi, siz faqat tekshirasiz.",
+"Send the photos as an album with the price. The bot fills in the name, category and colours, and you just check them."
+],
+"Фото без фона": [
+"Fonsiz rasm",
+"Photos without a background"
+],
+"Бот вырезает вещь из фото, чтобы она встала в конструктор образа рядом с другими.": [
+"Bot narsani rasmdan qirqib oladi, shunda u obraz konstruktorida boshqalar yonida turadi.",
+"The bot cuts the item out of the photo so it can sit next to others in the look builder."
+],
+"Продажи в образах": [
+"Obrazlarda sotuv",
+"Sales in looks"
+],
+"Покупатели собирают образ из вещей разных разделов и получают скидку за комплект, поэтому берут сразу несколько вещей.": [
+"Xaridorlar turli bo'limlardagi narsalardan obraz yig'adi va to'plam uchun chegirma oladi, shuning uchun bir nechta narsani birdan oladi.",
+"Shoppers build a look from items in different sections and get a discount for the set, so they buy several items at once."
+],
+"Примерка с ИИ": [
+"Sun'iy intellekt bilan kiyib ko'rish",
+"AI try-on"
+],
+"Покупатель может примерить образ на своём фото прямо на сайте.": [
+"Xaridor obrazni o'z rasmida to'g'ridan-to'g'ri saytda kiyib ko'rishi mumkin.",
+"Shoppers can try a look on their own photo right on the site."
+],
+"Ваши товары видят на узбекском, русском и английском.": [
+"Mahsulotlaringizni o'zbek, rus va ingliz tillarida ko'rishadi.",
+"Your products are seen in Uzbek, Russian and English."
+],
+"Заказы подтверждает менеджер": [
+"Buyurtmalarni menejer tasdiqlaydi",
+"A manager confirms orders"
+],
+"Покупатель оставляет имя и телефон, менеджер Nuqta звонит, подтверждает заказ и договаривается о доставке.": [
+"Xaridor ismi va telefonini qoldiradi, Nuqta menejeri qo'ng'iroq qilib, buyurtmani tasdiqlaydi va yetkazib berishni kelishib oladi.",
+"The shopper leaves a name and phone number, and a Nuqta manager calls, confirms the order and arranges delivery."
+],
+"Что вы получаете": [
+"Siz nimaga ega bo'lasiz",
+"What you get"
+],
+"Магазин, который продаёт вещи образами": [
+"Narsalarni obraz bilan sotadigan do'kon",
+"A shop that sells items as looks"
+],
+"Оставьте заявку": [
+"Ariza qoldiring",
+"Get in touch"
+],
+"Позвоните или напишите нам и расскажите, что вы продаёте.": [
+"Bizga qo'ng'iroq qiling yoki yozing va nima sotishingizni aytib bering.",
+"Call or write to us and tell us what you sell."
+],
+"Обсудим условия": [
+"Shartlarni kelishamiz",
+"We agree the terms"
+],
+"Договоримся об ассортименте, ценах и доставке.": [
+"Assortiment, narxlar va yetkazib berish haqida kelishib olamiz.",
+"We agree on the range, prices and delivery."
+],
+"Добавьте товары через бот": [
+"Mahsulotlarni bot orqali qo'shing",
+"Add products through the bot"
+],
+"Фото и цена в чате, проверка кнопками и «✅ На сайт».": [
+"Chatda rasm va narx, tugmalar bilan tekshiruv va «✅ На сайт».",
+"Photos and price in the chat, a check with the buttons, then «✅ На сайт»."
+],
+"Ваши вещи продаются": [
+"Narsalaringiz sotiladi",
+"Your items sell"
+],
+"Покупатели находят их в каталоге и в образах, а менеджер подтверждает каждый заказ.": [
+"Xaridorlar ularni katalogda va obrazlarda topadi, menejer esa har bir buyurtmani tasdiqlaydi.",
+"Shoppers find them in the catalogue and in looks, and a manager confirms every order."
+],
+"Четыре шага до первых продаж": [
+"Birinchi sotuvgacha to'rt qadam",
+"Four steps to your first sales"
+],
+"Кому подходит": [
+"Kimga mos keladi",
+"Who it suits"
+],
+"Разделы, где ждут ваши товары": [
+"Mahsulotlaringizni kutayotgan bo'limlar",
+"Sections waiting for your products"
+],
+"Вот какие разделы уже есть в магазине.": [
+"Do'konda allaqachon mavjud bo'limlar.",
+"These are the sections the shop already has."
+],
+"Сколько стоит подключение?": [
+"Ulanish qancha turadi?",
+"How much does joining cost?"
+],
+"Условия обсуждаем с каждым продавцом лично. Позвоните или напишите нам.": [
+"Shartlarni har bir sotuvchi bilan alohida kelishamiz. Bizga qo'ng'iroq qiling yoki yozing.",
+"We agree terms with each seller in person. Call or write to us."
+],
+"Нужен ли свой сайт или магазин?": [
+"O'z saytingiz yoki do'koningiz kerakmi?",
+"Do I need my own website or shop?"
+],
+"Нет. Достаточно Telegram и фотографий товара.": [
+"Yo'q. Telegram va mahsulot rasmlari yetarli.",
+"No. Telegram and photos of the product are enough."
+],
+"Какие фото нужны?": [
+"Qanday rasmlar kerak?",
+"What photos do I need?"
+],
+"Несколько фото товара одним альбомом. Вещь без фона для конструктора бот вырежет сам.": [
+"Mahsulotning bir nechta rasmi bitta albomda. Konstruktor uchun fonsiz narsani bot o'zi qirqib oladi.",
+"A few photos of the product in one album. The bot cuts the item out of its background for the builder itself."
+],
+"Как платят покупатели?": [
+"Xaridorlar qanday to'laydi?",
+"How do shoppers pay?"
+],
+"При получении. Онлайн-оплаты на сайте нет, менеджер подтверждает заказ звонком.": [
+"Qabul qilganda. Saytda onlayn to'lov yo'q, menejer buyurtmani qo'ng'iroq orqali tasdiqlaydi.",
+"On delivery. There is no online payment on the site; a manager confirms the order by phone."
+],
+"Вопросы": [
+"Savollar",
+"Questions"
+],
+"Частые вопросы продавцов": [
+"Sotuvchilarning ko'p beriladigan savollari",
+"Sellers' frequent questions"
+],
+"Станьте партнёром Nuqta": [
+"Nuqta hamkori bo'ling",
+"Become a Nuqta partner"
+],
+"Позвоните или напишите нам: расскажем, как подключиться, и ответим на вопросы.": [
+"Bizga qo'ng'iroq qiling yoki yozing: qanday ulanishni aytib beramiz va savollarga javob beramiz.",
+"Call or write to us: we'll explain how to join and answer your questions."
+],
+"Подробнее о Nuqta": [
+"Nuqta haqida batafsil",
+"More about Nuqta"
+],
+"Всё о партнёрстве": [
+"Hamkorlik haqida batafsil",
+"All about partnership"
 ]
 };
 

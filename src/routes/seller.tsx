@@ -1,6 +1,6 @@
 import type React from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { LogOut, Menu, Package, ShoppingBag, Store } from "lucide-react";
+import { LogOut, Menu, Package, ShoppingBag, Store, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field, Select } from "@/components/admin/ui";
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/seller")({
 const nav = [
   { to: "/seller", label: "Заказы", icon: ShoppingBag },
   { to: "/seller/products", label: "Товары и остатки", icon: Package },
+  { to: "/seller/money", label: "Деньги", icon: Wallet },
   { to: "/seller/profile", label: "Магазин", icon: Store },
 ] as const;
 

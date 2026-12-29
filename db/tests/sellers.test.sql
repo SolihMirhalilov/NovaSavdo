@@ -103,4 +103,62 @@ set role service_role;
 insert into products(slug,sku,name_ru,category_id,price) select 'bot','ERK-99','Бот',(select id from categories limit 1),1000;
 reset role;
 select pg_temp.ok((select s.slug from products p join sellers s on s.id=p.seller_id where p.slug='bot')='xway', 'bot product goes to XWAY');
+
+-- own shops pay no commission
+select pg_temp.ok((select bool_and(commission=0 and payout=total) from seller_orders), 'own shops: no commission, payout = total');
+select pg_temp.ok((select bool_and(order_number is not null) from seller_orders), 'parts carry the order number');
+
+-- an outside shop: 15% commission, no buyer contact
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','ext@test');
+insert into sellers(name,slug,sku_prefix,commission_percent) values ('Ext Shop','ext','EX',15);
+insert into seller_members(seller_id,user_id) select id,'00000000-0000-0000-0000-0000000000e1' from sellers where slug='ext';
+insert into products(slug,sku,name_ru,category_id,price,seller_id) select 'ext-bag','EX-0001','Сумка',(select id from categories limit 1),100000,id from sellers where slug='ext';
+insert into inventory(product_id,quantity) select id,5 from products where slug='ext-bag' on conflict (product_id) do update set quantity=5;
+select pg_temp.as_user(null); set role anon;
+select public.place_order('Bobur Karimov','+998901111111','Tashkent',null,
+  jsonb_build_array(jsonb_build_object('productId',(select id from products where slug='ext-bag'),'quantity',1))) as r2 \gset
+reset role;
+select pg_temp.ok((select so.commission_percent=15 and so.commission=15000 and so.payout=85000 from seller_orders so join sellers s on s.id=so.seller_id where s.slug='ext'), 'outside shop part: 15% = 15000, payout 85000');
+select pg_temp.ok((select so.order_number = o.number from seller_orders so join orders o on o.id=so.order_id join sellers s on s.id=so.seller_id where s.slug='ext'), 'outside shop part has the order number');
+
+-- the rate is fixed on the part: changing the shop's rate later does not touch it
+update sellers set commission_percent = 20 where slug='ext';
+update order_items set quantity = quantity where seller_id = (select id from sellers where slug='ext');
+select pg_temp.ok((select commission from seller_orders so join sellers s on s.id=so.seller_id where s.slug='ext')=15000, 'rate change does not rewrite old parts');
+update sellers set commission_percent = 15, commission_free_until = current_date where slug='ext';
+select pg_temp.as_user(null); set role anon;
+select public.place_order('Bobur Karimov','+998901111111','Tashkent',null,
+  jsonb_build_array(jsonb_build_object('productId',(select id from products where slug='ext-bag'),'quantity',1))) as r3 \gset
+reset role;
+select pg_temp.ok((select count(*) from seller_orders so join sellers s on s.id=so.seller_id where s.slug='ext' and so.commission=0)=1, 'free period: no commission');
+update orders set status='cancelled' where id = (select so.order_id from seller_orders so join sellers s on s.id=so.seller_id where s.slug='ext' and so.commission=0);
+update sellers set commission_free_until = null where slug='ext';
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1'); set role authenticated;
+select pg_temp.ok((select count(*) from orders)=0, 'outside shop does not see buyer name, phone or address');
+select pg_temp.ok((select count(*) from seller_orders)=2 and (select count(*) from order_items)=2, 'outside shop sees only its own parts and lines');
+with u as (update seller_orders set commission=0 returning 1) select pg_temp.ok((select count(*) from u)=0, 'seller cannot change commission');
+reset role;
+
+-- payouts and balances
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1'); set role authenticated;
+insert into seller_payouts(seller_id, amount, note) select id, 50000, 'Наличными' from sellers where slug='ext';
+select pg_temp.ok((select pending_payout from seller_balances() where seller_name='Ext Shop')=85000, 'open order: payout on the way');
+select pg_temp.ok((select count(*) from seller_balances())=3, 'admin sees every shop balance');
+reset role;
+update orders set status='delivered' where id = (select so.order_id from seller_orders so join sellers s on s.id=so.seller_id where s.slug='ext' and so.status<>'cancelled');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1'); set role authenticated;
+select pg_temp.ok((select count(*) from seller_balances())=1, 'seller sees only its own balance');
+select pg_temp.ok((select earned_total=100000 and earned_commission=15000 and earned_payout=85000 and paid=50000 and due=35000 from seller_balances()), 'delivered: earned 85000, paid 50000, due 35000');
+select pg_temp.ok((select count(*) from seller_payouts)=1, 'seller sees own payouts');
+do $$ begin insert into seller_payouts(seller_id, amount) select id, 1 from sellers where slug='ext'; raise exception 'FAIL: seller wrote a payout';
+exception when others then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok: seller cannot record payouts'; end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1'); set role authenticated;
+select pg_temp.ok((select count(*) from seller_payouts)=0, 'other shop payouts are invisible');
+reset role;
+select pg_temp.as_user(null); set role anon;
+do $$ begin perform public.seller_balances(); raise exception 'FAIL: guest read balances';
+exception when others then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok: guests cannot read balances'; end $$;
+reset role;
 \echo ALL SELLER TESTS PASSED

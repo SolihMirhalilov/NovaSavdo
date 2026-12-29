@@ -960,12 +960,20 @@ export type Database = {
         ]
       }
       seller_orders: {
-        Row: { created_at: string; discount: number; id: string; items_count: number; order_id: string; seller_id: string; seller_note: string | null; status: string; status_changed_at: string | null; subtotal: number; total: number; updated_at: string }
-        Insert: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id: string; seller_id: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string }
-        Update: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id?: string; seller_id?: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string }
+        Row: { created_at: string; discount: number; id: string; items_count: number; order_id: string; seller_id: string; seller_note: string | null; status: string; status_changed_at: string | null; subtotal: number; total: number; updated_at: string; order_number: number | null; commission_percent: number; commission: number; payout: number }
+        Insert: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id: string; seller_id: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string; order_number?: number | null; commission_percent?: number; commission?: number; payout?: number }
+        Update: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id?: string; seller_id?: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string; order_number?: number | null; commission_percent?: number; commission?: number; payout?: number }
         Relationships: [
           { foreignKeyName: "seller_orders_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },
           { foreignKeyName: "seller_orders_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_payouts: {
+        Row: { amount: number; created_at: string; created_by: string | null; id: string; note: string | null; paid_on: string; seller_id: string }
+        Insert: { amount: number; created_at?: string; created_by?: string | null; id?: string; note?: string | null; paid_on?: string; seller_id: string }
+        Update: { amount?: number; created_at?: string; created_by?: string | null; id?: string; note?: string | null; paid_on?: string; seller_id?: string }
+        Relationships: [
+          { foreignKeyName: "seller_payouts_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
         ]
       }
       sellers: {
@@ -1057,6 +1065,10 @@ export type Database = {
       admin_move_products: { Args: { _products: string[]; _seller: string }; Returns: number }
       admin_seller_members: { Args: { _seller: string }; Returns: { created_at: string; email: string; user_id: string }[] }
       seller_set_part_status: { Args: { _note?: string | null; _part: string; _status: string }; Returns: string }
+      seller_balances: {
+        Args: never
+        Returns: { seller_id: string; seller_name: string; is_own: boolean; earned_total: number; earned_commission: number; earned_payout: number; pending_total: number; pending_payout: number; paid: number; due: number }[]
+      }
       seller_set_stock: { Args: { _product: string; _quantity: number }; Returns: number }
       seller_update_profile: { Args: { _logo: string | null; _name: string; _phone: string | null; _seller: string; _telegram: string | null }; Returns: undefined }
       adjust_stock: {

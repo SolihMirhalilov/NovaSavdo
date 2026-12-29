@@ -17,6 +17,7 @@ drop trigger if exists order_items_seller_after on public.order_items;
 drop trigger if exists order_items_seller_before on public.order_items;
 drop trigger if exists products_seller_guard on public.products;
 
+drop function if exists public.seller_balances();
 drop function if exists public.admin_move_products(uuid[], uuid);
 drop function if exists public.admin_seller_members(uuid);
 drop function if exists public.admin_add_seller_member(uuid, text);
@@ -29,6 +30,7 @@ drop function if exists public.order_item_seller_before();
 drop function if exists public.refresh_seller_order(uuid, uuid);
 drop function if exists public.product_seller_guard();
 
+drop table if exists public.seller_payouts;
 drop table if exists public.seller_orders;
 alter table public.order_items drop column if exists seller_id;
 alter table public.products drop column if exists seller_id;

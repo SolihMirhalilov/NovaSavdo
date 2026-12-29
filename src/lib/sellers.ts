@@ -98,3 +98,24 @@ export function useCurrentSeller() {
   if (!v) throw new Error("useCurrentSeller outside the seller cabinet");
   return v;
 }
+
+export type SellerPayout = Database["public"]["Tables"]["seller_payouts"]["Row"];
+export type SellerBalance = Database["public"]["Functions"]["seller_balances"]["Returns"][number];
+
+/** The commission a shop pays on new orders today, in words. Old orders keep the rate they were placed with. */
+export function commissionLabel(
+  s: Pick<Seller, "is_own" | "commission_percent" | "commission_free_until">,
+  today: string = new Date().toISOString().slice(0, 10),
+): string {
+  if (s.is_own) return "свой магазин, без комиссии";
+  if (s.commission_free_until && s.commission_free_until >= today)
+    return `0% до ${s.commission_free_until}, потом ${Number(s.commission_percent)}%`;
+  return `${Number(s.commission_percent)}%`;
+}
+
+/** A payout amount typed by the admin: whole sum, spaces allowed. Null when it is not a positive number. */
+export function parsePayoutAmount(text: string): number | null {
+  const n = Number(text.replace(/[\s\u00a0]/g, "").replace(",", "."));
+  if (!Number.isFinite(n) || n <= 0 || n > 10_000_000_000) return null;
+  return Math.round(n);
+}

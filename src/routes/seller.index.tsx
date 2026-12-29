@@ -143,9 +143,9 @@ function PartCard({ part, lines, onChange }: { part: Part; lines: Line[]; onChan
     <div className={`rounded-2xl border bg-card p-4 ${closed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="text-lg font-bold">Заказ #{o?.number ?? "—"}</div>
+          <div className="text-lg font-bold">Заказ #{o?.number ?? part.order_number ?? "—"}</div>
           <div className="text-xs text-muted-foreground">
-            {o ? new Date(o.created_at).toLocaleString() : ""}
+            {new Date(o?.created_at ?? part.created_at).toLocaleString()}
           </div>
         </div>
         <span
@@ -172,6 +172,12 @@ function PartCard({ part, lines, onChange }: { part: Part; lines: Line[]; onChan
         )}
         <span className="font-bold">Итого: {formatUZS(Number(part.total))}</span>
       </div>
+      {Number(part.commission) > 0 && (
+        <div className="text-right text-xs text-muted-foreground">
+          Комиссия {Number(part.commission_percent)}%: −{formatUZS(Number(part.commission))} · вам{" "}
+          {formatUZS(Number(part.payout))}
+        </div>
+      )}
       {o && (
         <div className="mt-2 text-sm text-muted-foreground">
           Покупатель: {o.customer_name} ·{" "}

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2, UserPlus } from "lucide-react";
+import { Banknote, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -17,7 +17,14 @@ import {
 import { slugify } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
-import { sellerError, type Seller } from "@/lib/sellers";
+import {
+  commissionLabel,
+  parsePayoutAmount,
+  sellerError,
+  type Seller,
+  type SellerBalance,
+  type SellerPayout,
+} from "@/lib/sellers";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/sellers")({ component: Page });
@@ -127,14 +134,7 @@ function Page() {
                   <Td>{x.parts}</Td>
                   <Td>{x.open || "—"}</Td>
                   <Td>{formatUZS(x.total)}</Td>
-                  <Td>
-                    {s.is_own
-                      ? "свой магазин"
-                      : s.commission_free_until &&
-                          s.commission_free_until >= new Date().toISOString().slice(0, 10)
-                        ? `0% до ${s.commission_free_until}`
-                        : `${Number(s.commission_percent)}%`}
-                  </Td>
+                  <Td>{commissionLabel(s)}</Td>
                   <Td>
                     <button
                       onClick={() => void togglePause(s)}
@@ -156,6 +156,7 @@ function Page() {
           </tbody>
         </Table>
       )}
+      {rows && rows.length > 0 && <Balances sellers={rows} />}
       {edit && (
         <Editor
           row={edit === "new" ? null : edit}
@@ -272,7 +273,8 @@ function Editor({
           Свой магазин (склад сборки заказов, без комиссии)
         </label>
         <p className="text-xs text-muted-foreground sm:col-span-2">
-          Комиссия пока только хранится. Расчёт и выплаты появятся в январе.
+          Ставка комиссии фиксируется в каждом заказе в день покупки. Если поменять её здесь, старые
+          заказы не пересчитаются.
         </p>
         <div className="flex justify-end gap-2 sm:col-span-2">
           <Btn type="submit" disabled={busy}>
@@ -371,5 +373,208 @@ function Members({ seller }: { seller: Seller }) {
         </Btn>
       </form>
     </div>
+  );
+}
+
+function Balances({ sellers }: { sellers: Seller[] }) {
+  const [rows, setRows] = useState<SellerBalance[] | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [pay, setPay] = useState<SellerBalance | null>(null);
+  const load = async () => {
+    const r = await supabase.rpc("seller_balances");
+    if (r.error) {
+      setErr(r.error);
+      return;
+    }
+    setErr(null);
+    setRows(r.data ?? []);
+  };
+  useEffect(() => {
+    void load();
+  }, [sellers.length]);
+  const n = (v: number) => formatUZS(Number(v));
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-bold">Расчёты с продавцами</h2>
+      <p className="mb-3 max-w-2xl text-sm text-muted-foreground">
+        «Продано» и «Комиссия» считаются по доставленным заказам. «К выплате» — то, что магазин
+        заработал минус уже выплаченное. «В пути» — части заказов, которые ещё не доставлены.
+      </p>
+      {err ? (
+        <ErrorBox error={err} />
+      ) : !rows ? (
+        <Loading />
+      ) : (
+        <Table>
+          <thead>
+            <tr>
+              <Th>Магазин</Th>
+              <Th>Продано</Th>
+              <Th>Комиссия Nuqta</Th>
+              <Th>Выплачено</Th>
+              <Th>К выплате</Th>
+              <Th>В пути</Th>
+              <Th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((b) => (
+              <tr key={b.seller_id}>
+                <Td className="font-semibold">{b.seller_name}</Td>
+                <Td>{n(b.earned_total)}</Td>
+                <Td>{n(b.earned_commission)}</Td>
+                <Td>{n(b.paid)}</Td>
+                <Td className={Number(b.due) > 0 ? "font-bold text-primary" : ""}>{n(b.due)}</Td>
+                <Td className="text-muted-foreground">{n(b.pending_payout)}</Td>
+                <Td>
+                  <Btn variant="outline" onClick={() => setPay(b)}>
+                    <Banknote className="h-4 w-4" />
+                    Выплаты
+                  </Btn>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+      {pay && <Payouts balance={pay} onClose={() => setPay(null)} onChanged={() => void load()} />}
+    </section>
+  );
+}
+
+function Payouts({
+  balance,
+  onClose,
+  onChanged,
+}: {
+  balance: SellerBalance;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const [list, setList] = useState<SellerPayout[] | null>(null);
+  const [due, setDue] = useState(Number(balance.due));
+  const [busy, setBusy] = useState(false);
+  const load = async () => {
+    const [p, b] = await Promise.all([
+      supabase
+        .from("seller_payouts")
+        .select("*")
+        .eq("seller_id", balance.seller_id)
+        .order("paid_on", { ascending: false })
+        .limit(100),
+      supabase.rpc("seller_balances"),
+    ]);
+    if (p.error) {
+      toast.error(sellerError(p.error.message));
+      setList([]);
+      return;
+    }
+    setList(p.data ?? []);
+    const mine = (b.data ?? []).find((r) => r.seller_id === balance.seller_id);
+    if (mine) setDue(Number(mine.due));
+  };
+  useEffect(() => {
+    void load();
+  }, [balance.seller_id]);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const amount = parsePayoutAmount(String(f.get("amount") ?? ""));
+    if (amount === null) {
+      toast.error("Введите сумму больше нуля");
+      return;
+    }
+    if (
+      amount > due &&
+      !confirm(`Сумма больше, чем к выплате (${formatUZS(due)}). Записать всё равно?`)
+    )
+      return;
+    setBusy(true);
+    const r = await supabase.from("seller_payouts").insert({
+      seller_id: balance.seller_id,
+      amount,
+      paid_on: String(f.get("paid_on") || "") || undefined,
+      note: String(f.get("note") ?? "").trim() || null,
+    });
+    setBusy(false);
+    if (r.error) {
+      toast.error(sellerError(r.error.message));
+      return;
+    }
+    toast.success("Выплата записана");
+    form.reset();
+    void load();
+    onChanged();
+  };
+  const remove = async (p: SellerPayout) => {
+    if (!confirm(`Удалить запись о выплате ${formatUZS(Number(p.amount))} от ${p.paid_on}?`))
+      return;
+    const r = await supabase.from("seller_payouts").delete().eq("id", p.id);
+    if (r.error) {
+      toast.error(sellerError(r.error.message));
+      return;
+    }
+    void load();
+    onChanged();
+  };
+  return (
+    <Modal open onClose={onClose} title={`Выплаты: ${balance.seller_name}`}>
+      <p className="mb-3 text-sm">
+        К выплате сейчас: <b>{formatUZS(due)}</b>
+      </p>
+      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3">
+        <Field
+          label="Сумма, сум *"
+          name="amount"
+          inputMode="numeric"
+          required
+          placeholder={String(due > 0 ? due : "")}
+        />
+        <Field
+          label="Дата"
+          name="paid_on"
+          type="date"
+          defaultValue={new Date().toISOString().slice(0, 10)}
+        />
+        <Field label="Комментарий" name="note" maxLength={300} placeholder="Наличными, перевод…" />
+        <div className="flex justify-end sm:col-span-3">
+          <Btn type="submit" disabled={busy}>
+            {busy ? "Записываем…" : "Записать выплату"}
+          </Btn>
+        </div>
+      </form>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Здесь только запись о выплате. Деньги вы переводите сами; продавец видит эту запись в своём
+        кабинете.
+      </p>
+      <div className="mt-4 border-t pt-3">
+        {!list ? (
+          <Loading />
+        ) : !list.length ? (
+          <p className="text-sm text-muted-foreground">Выплат пока не было.</p>
+        ) : (
+          <ul className="space-y-1">
+            {list.map((p) => (
+              <li
+                key={p.id}
+                className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm"
+              >
+                <span>
+                  {p.paid_on}
+                  {p.note ? ` · ${p.note}` : ""}
+                </span>
+                <span className="flex items-center gap-2">
+                  <b>{formatUZS(Number(p.amount))}</b>
+                  <Btn variant="ghost" onClick={() => void remove(p)} aria-label="Удалить">
+                    <Trash2 className="h-4 w-4" />
+                  </Btn>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Modal>
   );
 }

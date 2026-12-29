@@ -5,6 +5,9 @@
 --    so place_order and quote_outfit stay exactly as they are.
 --  * A seller account reads and writes only its own products, photos, Outfit PNGs, stock and order parts.
 --  * Products of a paused seller disappear from the shop.
+--  * Commission is fixed on each order part when it is created (0 for own shops and while the shop is free);
+--    payouts the admin records go into seller_payouts, and seller_balances() shows what is owed.
+--  * Only the platform's own shops see the buyer's name, phone and address; other shops see the order number.
 --  * Starts with two sellers: XWAY (default, gets all current products) and EMERALDS.
 -- Undo: db/sellers-rollback.sql
 begin;
@@ -52,6 +55,10 @@ create table if not exists public.seller_orders (
   subtotal numeric(14,0) not null default 0,          -- before discounts
   discount numeric(14,0) not null default 0,          -- look + quantity discount share
   total numeric(14,0) not null default 0,             -- what the shop's items cost the buyer
+  order_number bigint,                                -- the buyer's order number (shops that cannot read orders)
+  commission_percent numeric(5,2) not null default 0, -- fixed when the part is created
+  commission numeric(14,0) not null default 0,        -- platform's share of total
+  payout numeric(14,0) not null default 0,            -- total - commission: what the shop gets
   seller_note text check (seller_note is null or char_length(seller_note) <= 500),
   status_changed_at timestamptz,
   created_at timestamptz not null default now(),
@@ -59,6 +66,22 @@ create table if not exists public.seller_orders (
   unique (order_id, seller_id)
 );
 create index if not exists seller_orders_seller_idx on public.seller_orders(seller_id, created_at desc);
+alter table public.seller_orders add column if not exists order_number bigint;
+alter table public.seller_orders add column if not exists commission_percent numeric(5,2) not null default 0;
+alter table public.seller_orders add column if not exists commission numeric(14,0) not null default 0;
+alter table public.seller_orders add column if not exists payout numeric(14,0) not null default 0;
+
+-- Money the platform has paid out to a shop. Only the admin writes it; the shop reads its own.
+create table if not exists public.seller_payouts (
+  id uuid primary key default gen_random_uuid(),
+  seller_id uuid not null references public.sellers(id) on delete restrict,
+  amount numeric(14,0) not null check (amount > 0 and amount <= 10000000000),
+  paid_on date not null default current_date,
+  note text check (note is null or char_length(note) <= 300),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists seller_payouts_seller_idx on public.seller_payouts(seller_id, paid_on desc);
 
 -- ===== helpers =====
 create or replace function public.is_seller_member(_seller uuid) returns boolean
@@ -86,10 +109,12 @@ grant select on public.sellers to anon, authenticated;
 grant insert, update, delete on public.sellers to authenticated;
 grant select, insert, delete on public.seller_members to authenticated;
 grant select, update on public.seller_orders to authenticated;
-grant all on public.sellers, public.seller_members, public.seller_orders to service_role;
+grant select, insert, delete on public.seller_payouts to authenticated;
+grant all on public.sellers, public.seller_members, public.seller_orders, public.seller_payouts to service_role;
 alter table public.sellers enable row level security;
 alter table public.seller_members enable row level security;
 alter table public.seller_orders enable row level security;
+alter table public.seller_payouts enable row level security;
 
 drop policy if exists "public active sellers read" on public.sellers;
 create policy "public active sellers read" on public.sellers for select to anon, authenticated using (status = 'active' or public.is_seller_member(id));
@@ -109,6 +134,12 @@ drop policy if exists "admin parts" on public.seller_orders;
 create policy "admin parts" on public.seller_orders for all to authenticated
   using (public.has_role(auth.uid(),'admin')) with check (public.has_role(auth.uid(),'admin'));
 
+drop policy if exists "seller own payouts read" on public.seller_payouts;
+create policy "seller own payouts read" on public.seller_payouts for select to authenticated using (public.is_seller_member(seller_id));
+drop policy if exists "admin payouts" on public.seller_payouts;
+create policy "admin payouts" on public.seller_payouts for all to authenticated
+  using (public.has_role(auth.uid(),'admin')) with check (public.has_role(auth.uid(),'admin'));
+
 -- Products: hide paused sellers from the shop; sellers manage their own.
 drop policy if exists "public read" on public.products;
 create policy "public read" on public.products for select to anon, authenticated using (public.seller_visible(seller_id));
@@ -124,14 +155,16 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- A seller sees the lines and the buyer's contact for orders that have its part.
+-- A seller sees its own lines. Only the platform's own shops (is_own) see the buyer's contact in orders;
+-- other shops get the order number on their part and bring the items to the warehouse.
 drop policy if exists "seller own lines read" on public.order_items;
 create policy "seller own lines read" on public.order_items for select to authenticated
   using (seller_id is not null and public.is_seller_member(seller_id));
 drop policy if exists "seller orders read" on public.orders;
 create policy "seller orders read" on public.orders for select to authenticated
   using (exists (select 1 from seller_orders s join seller_members m on m.seller_id = s.seller_id
-                 where s.order_id = orders.id and m.user_id = auth.uid()));
+                 join sellers sl on sl.id = s.seller_id
+                 where s.order_id = orders.id and m.user_id = auth.uid() and sl.is_own));
 
 -- Photos: a seller uploads only into media/seller/<seller id>/...
 drop policy if exists "seller media own folder" on storage.objects;
@@ -163,7 +196,7 @@ create trigger products_seller_guard before insert or update of seller_id on pub
 -- Recount one shop's part of one order from its lines.
 create or replace function public.refresh_seller_order(_order uuid, _seller uuid) returns void
 language plpgsql security definer set search_path = public as $$
-declare _cnt integer; _sub numeric; _tot numeric; _ord_status text;
+declare _cnt integer; _sub numeric; _tot numeric; _ord record; _rate numeric;
 begin
   if _order is null or _seller is null then return; end if;
   select coalesce(sum(quantity),0), coalesce(sum(coalesce(original_price, price) * quantity),0), coalesce(sum(price * quantity),0)
@@ -172,12 +205,22 @@ begin
     delete from seller_orders where order_id = _order and seller_id = _seller;
     return;
   end if;
-  select status::text into _ord_status from orders where id = _order;
-  insert into seller_orders(order_id, seller_id, status, items_count, subtotal, discount, total)
-  values (_order, _seller, case when _ord_status = 'cancelled' then 'cancelled' else 'new' end, _cnt, _sub, _sub - _tot, _tot)
+  select status::text as status, number, created_at into _ord from orders where id = _order;
+  -- The rate in force on the order day: own shops and shops still in their free period pay nothing.
+  select case when is_own or (commission_free_until is not null and _ord.created_at::date <= commission_free_until)
+              then 0 else commission_percent end
+    into _rate from sellers where id = _seller;
+  insert into seller_orders(order_id, seller_id, status, items_count, subtotal, discount, total,
+                            order_number, commission_percent, commission, payout)
+  values (_order, _seller, case when _ord.status = 'cancelled' then 'cancelled' else 'new' end, _cnt, _sub, _sub - _tot, _tot,
+          _ord.number, coalesce(_rate,0), round(_tot * coalesce(_rate,0) / 100), _tot - round(_tot * coalesce(_rate,0) / 100))
   on conflict (order_id, seller_id) do update
     set items_count = excluded.items_count, subtotal = excluded.subtotal,
-        discount = excluded.discount, total = excluded.total, updated_at = now();
+        discount = excluded.discount, total = excluded.total, order_number = excluded.order_number,
+        -- the rate stays as it was when the part was created
+        commission = round(excluded.total * seller_orders.commission_percent / 100),
+        payout = excluded.total - round(excluded.total * seller_orders.commission_percent / 100),
+        updated_at = now();
 end $$;
 revoke all on function public.refresh_seller_order(uuid, uuid) from public, anon, authenticated;
 
@@ -315,6 +358,38 @@ begin
 end $$;
 revoke all on function public.admin_move_products(uuid[], uuid) from public, anon;
 grant execute on function public.admin_move_products(uuid[], uuid) to authenticated;
+
+-- Money per shop: sold and owed. A part counts as earned once the whole order is delivered and the
+-- shop did not reject it; parts of open orders are "on the way". Admin sees every shop, a seller only its own.
+create or replace function public.seller_balances() returns table(
+  seller_id uuid, seller_name text, is_own boolean,
+  earned_total numeric, earned_commission numeric, earned_payout numeric,
+  pending_total numeric, pending_payout numeric, paid numeric, due numeric)
+language plpgsql stable security definer set search_path = public as $$
+declare _admin boolean := public.has_role(auth.uid(),'admin');
+begin
+  if auth.uid() is null then raise exception 'forbidden'; end if;
+  return query
+  with p as (
+    select so.seller_id,
+      sum(so.total) filter (where o.status = 'delivered') as et,
+      sum(so.commission) filter (where o.status = 'delivered') as ec,
+      sum(so.payout) filter (where o.status = 'delivered') as ep,
+      sum(so.total) filter (where o.status not in ('delivered','cancelled')) as pt,
+      sum(so.payout) filter (where o.status not in ('delivered','cancelled')) as pp
+    from seller_orders so join orders o on o.id = so.order_id
+    where so.status not in ('rejected','cancelled')
+    group by so.seller_id),
+  pay as (select sp.seller_id, sum(sp.amount) as paid from seller_payouts sp group by sp.seller_id)
+  select s.id, s.name, s.is_own,
+         coalesce(p.et,0), coalesce(p.ec,0), coalesce(p.ep,0), coalesce(p.pt,0), coalesce(p.pp,0),
+         coalesce(pay.paid,0), coalesce(p.ep,0) - coalesce(pay.paid,0)
+    from sellers s left join p on p.seller_id = s.id left join pay on pay.seller_id = s.id
+   where _admin or public.is_seller_member(s.id)
+   order by s.name;
+end $$;
+revoke all on function public.seller_balances() from public, anon;
+grant execute on function public.seller_balances() to authenticated;
 
 -- ===== starting data =====
 insert into public.sellers(name, slug, sku_prefix, is_default, is_own, commission_percent)

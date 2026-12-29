@@ -1,8 +1,8 @@
-name: sellers-preview
+name: seller-cabinet-preview
 on:
   workflow_dispatch:
   push:
-    branches: [sellers-preview]
+    branches: [seller-cabinet-preview]
 permissions:
   contents: write
 jobs:

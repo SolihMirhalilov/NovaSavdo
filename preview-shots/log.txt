@@ -1,0 +1,96 @@
+sellers-desktop-uz scrollWidth=1280 innerWidth=1280
+/about pageerror: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <MatchImpl routeId="/_shop">
+      <MatchView router={{...}} match={{id:"/_shop/", ...}}>
+        <MatchInnerImpl match={{id:"/_shop/", ...}}>
+          <Lazy>
+            <ShopLayout>
+              <div className="flex min-h...">
+                <Header>
+                  <header className="sticky top...">
+                    <div className="hidden bg-...">
+                      <div className="mx-auto fl...">
+                        <span>
+                        <div className="flex items...">
+                          <a
+                            className="font-semibold hover:underline active"
+                            ref={{current:null}}
+                            onClick={function handleClick}
+                            onBlur={function handleLeave}
+                            onFocus={function}
+                            onMouseEnter={function}
+                            onMouseLeave={function handleLeave}
+                            onTouchStart={function handleTouchStart}
+                            href="/about"
+                            target={undefined}
+                            data-status="active"
+                            aria-current="page"
+                          >
++                           О Nuqta
+-                           Nuqta haqida
+                          ...
+                    ...
+                ...
+
+about-desktop: links to /sellers = 3
+about-desktop: hero button opens /sellers
+sellers-phone-uz scrollWidth=390 innerWidth=390
+/about pageerror: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <MatchImpl routeId="/_shop">
+      <MatchView router={{...}} match={{id:"/_shop/", ...}}>
+        <MatchInnerImpl match={{id:"/_shop/", ...}}>
+          <Lazy>
+            <ShopLayout>
+              <div className="flex min-h...">
+                <Header>
+                  <header className="sticky top...">
+                    <div className="hidden bg-...">
+                      <div className="mx-auto fl...">
+                        <span>
+                        <div className="flex items...">
+                          <a
+                            className="font-semibold hover:underline active"
+                            ref={{current:null}}
+                            onClick={function handleClick}
+                            onBlur={function handleLeave}
+                            onFocus={function}
+                            onMouseEnter={function}
+                            onMouseLeave={function handleLeave}
+                            onTouchStart={function handleTouchStart}
+                            href="/about"
+                            target={undefined}
+                            data-status="active"
+                            aria-current="page"
+                          >
++                           О Nuqta
+-                           Nuqta haqida
+                          ...
+                    ...
+                ...
+
+about-phone: links to /sellers = 3
+about-phone: hero button opens /sellers

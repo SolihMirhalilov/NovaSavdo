@@ -13,7 +13,6 @@ import { Route as ShopRouteImport } from './routes/_shop'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ShopIndexRouteImport } from './routes/_shop.index'
 import { Route as ShopAboutRouteImport } from './routes/_shop.about'
-import { Route as ShopSellersRouteImport } from './routes/_shop.sellers'
 import { Route as ShopAccountRouteImport } from './routes/_shop.account'
 import { Route as ShopCartRouteImport } from './routes/_shop.cart'
 import { Route as ShopCatalogRouteImport } from './routes/_shop.catalog'
@@ -24,6 +23,7 @@ import { Route as ShopLoginRouteImport } from './routes/_shop.login'
 import { Route as ShopOrderSuccessRouteImport } from './routes/_shop.order-success'
 import { Route as ShopPrivacyRouteImport } from './routes/_shop.privacy'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
+import { Route as ShopSellersRouteImport } from './routes/_shop.sellers'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
@@ -59,11 +59,6 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
 const ShopAboutRoute = ShopAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => ShopRoute,
-} as any)
-const ShopSellersRoute = ShopSellersRouteImport.update({
-  id: '/sellers',
-  path: '/sellers',
   getParentRoute: () => ShopRoute,
 } as any)
 const ShopAccountRoute = ShopAccountRouteImport.update({
@@ -114,6 +109,11 @@ const ShopPrivacyRoute = ShopPrivacyRouteImport.update({
 const ShopSearchRoute = ShopSearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopSellersRoute = ShopSellersRouteImport.update({
+  id: '/sellers',
+  path: '/sellers',
   getParentRoute: () => ShopRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -206,7 +206,6 @@ export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/about': typeof ShopAboutRoute
-  '/sellers': typeof ShopSellersRoute
   '/account': typeof ShopAccountRoute
   '/cart': typeof ShopCartRoute
   '/catalog': typeof ShopCatalogRoute
@@ -217,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/order-success': typeof ShopOrderSuccessRoute
   '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
+  '/sellers': typeof ShopSellersRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -237,7 +237,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/about': typeof ShopAboutRoute
-  '/sellers': typeof ShopSellersRoute
   '/account': typeof ShopAccountRoute
   '/cart': typeof ShopCartRoute
   '/catalog': typeof ShopCatalogRoute
@@ -248,6 +247,7 @@ export interface FileRoutesByTo {
   '/order-success': typeof ShopOrderSuccessRoute
   '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
+  '/sellers': typeof ShopSellersRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -272,7 +272,6 @@ export interface FileRoutesById {
   '/_shop': typeof ShopRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/_shop/about': typeof ShopAboutRoute
-  '/_shop/sellers': typeof ShopSellersRoute
   '/_shop/account': typeof ShopAccountRoute
   '/_shop/cart': typeof ShopCartRoute
   '/_shop/catalog': typeof ShopCatalogRoute
@@ -283,6 +282,7 @@ export interface FileRoutesById {
   '/_shop/order-success': typeof ShopOrderSuccessRoute
   '/_shop/privacy': typeof ShopPrivacyRoute
   '/_shop/search': typeof ShopSearchRoute
+  '/_shop/sellers': typeof ShopSellersRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -308,7 +308,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/about'
-    | '/sellers'
     | '/account'
     | '/cart'
     | '/catalog'
@@ -319,6 +318,7 @@ export interface FileRouteTypes {
     | '/order-success'
     | '/privacy'
     | '/search'
+    | '/sellers'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
@@ -339,7 +339,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
-    | '/sellers'
     | '/account'
     | '/cart'
     | '/catalog'
@@ -350,6 +349,7 @@ export interface FileRouteTypes {
     | '/order-success'
     | '/privacy'
     | '/search'
+    | '/sellers'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
@@ -383,6 +383,7 @@ export interface FileRouteTypes {
     | '/_shop/order-success'
     | '/_shop/privacy'
     | '/_shop/search'
+    | '/_shop/sellers'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/customers'
@@ -437,13 +438,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof ShopAboutRouteImport
-      parentRoute: typeof ShopRoute
-    }
-    '/_shop/sellers': {
-      id: '/_shop/sellers'
-      path: '/sellers'
-      fullPath: '/sellers'
-      preLoaderRoute: typeof ShopSellersRouteImport
       parentRoute: typeof ShopRoute
     }
     '/_shop/account': {
@@ -514,6 +508,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof ShopSearchRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/sellers': {
+      id: '/_shop/sellers'
+      path: '/sellers'
+      fullPath: '/sellers'
+      preLoaderRoute: typeof ShopSellersRouteImport
       parentRoute: typeof ShopRoute
     }
     '/admin/': {
@@ -640,7 +641,6 @@ declare module '@tanstack/react-router' {
 
 interface ShopRouteChildren {
   ShopAboutRoute: typeof ShopAboutRoute
-  ShopSellersRoute: typeof ShopSellersRoute
   ShopAccountRoute: typeof ShopAccountRoute
   ShopCartRoute: typeof ShopCartRoute
   ShopCatalogRoute: typeof ShopCatalogRoute
@@ -651,6 +651,7 @@ interface ShopRouteChildren {
   ShopOrderSuccessRoute: typeof ShopOrderSuccessRoute
   ShopPrivacyRoute: typeof ShopPrivacyRoute
   ShopSearchRoute: typeof ShopSearchRoute
+  ShopSellersRoute: typeof ShopSellersRoute
   ShopIndexRoute: typeof ShopIndexRoute
   ShopCategorySlugRoute: typeof ShopCategorySlugRoute
   ShopProductSlugRoute: typeof ShopProductSlugRoute
@@ -658,7 +659,6 @@ interface ShopRouteChildren {
 
 const ShopRouteChildren: ShopRouteChildren = {
   ShopAboutRoute: ShopAboutRoute,
-  ShopSellersRoute: ShopSellersRoute,
   ShopAccountRoute: ShopAccountRoute,
   ShopCartRoute: ShopCartRoute,
   ShopCatalogRoute: ShopCatalogRoute,
@@ -669,6 +669,7 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopOrderSuccessRoute: ShopOrderSuccessRoute,
   ShopPrivacyRoute: ShopPrivacyRoute,
   ShopSearchRoute: ShopSearchRoute,
+  ShopSellersRoute: ShopSellersRoute,
   ShopIndexRoute: ShopIndexRoute,
   ShopCategorySlugRoute: ShopCategorySlugRoute,
   ShopProductSlugRoute: ShopProductSlugRoute,

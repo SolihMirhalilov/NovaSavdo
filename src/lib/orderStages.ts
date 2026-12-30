@@ -3,17 +3,27 @@ import type { Order, OrderItem, OrderStatus } from "./types";
 /** Where one item is, as the admin marks it on the order (order_items.delivery_stage). */
 export type DeliveryStage = "china" | "cargo" | "delivered";
 
-export const isDeliveryStage = (s: unknown): s is DeliveryStage => s === "china" || s === "cargo" || s === "delivered";
+export const isDeliveryStage = (s: unknown): s is DeliveryStage =>
+  s === "china" || s === "cargo" || s === "delivered";
 
 /** The buyer's steps, in order (vision doc: подтверждён, выкуплен в Китае, в карго, доставлен). Russian source text. */
-export const BUYER_STEPS = ["Принят", "Подтверждён", "Выкуплен в Китае", "В карго", "Доставлен"] as const;
+export const BUYER_STEPS = [
+  "Принят",
+  "Подтверждён",
+  "Выкуплен в Китае",
+  "В карго",
+  "Доставлен",
+] as const;
 export type BuyerStep = 0 | 1 | 2 | 3 | 4;
 
 /** Days from China to Tashkent, the same 7 the admin's estimate uses. */
 const CHINA_TO_TASHKENT_DAYS = 7;
 
 /** Which step one item has reached. A cancelled order has none (null). */
-export function itemStep(status: OrderStatus, item: Pick<OrderItem, "deliveryStage" | "chinaDepartedAt">): BuyerStep | null {
+export function itemStep(
+  status: OrderStatus,
+  item: Pick<OrderItem, "deliveryStage" | "chinaDepartedAt">,
+): BuyerStep | null {
   if (status === "cancelled") return null;
   if (status === "delivered" || item.deliveryStage === "delivered") return 4;
   if (item.deliveryStage === "cargo") return 3;
@@ -59,7 +69,8 @@ export interface ItemStageRow {
  */
 export function mergeItemStages(orders: Order[], rows: ItemStageRow[]): Order[] {
   if (!rows.length) return orders;
-  const key = (orderId: string, productId: string, size?: string | null, color?: string | null) => `${orderId}|${productId}|${size ?? ""}|${color ?? ""}`;
+  const key = (orderId: string, productId: string, size?: string | null, color?: string | null) =>
+    `${orderId}|${productId}|${size ?? ""}|${color ?? ""}`;
   const byKey = new Map(rows.map((r) => [key(r.order_id, r.product_id ?? "", r.size, r.color), r]));
   let changed = false;
   const next = orders.map((o) => {

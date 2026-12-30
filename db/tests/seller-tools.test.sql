@@ -106,6 +106,28 @@ select pg_temp.ok((select items->0->>'quantity' from n where chat_id=777 order b
 set role service_role;
 select pg_temp.ok((select count(*) from public.bot_take_seller_notifications(10))=0, 'each part is sent once');
 reset role;
+select pg_temp.ok((select buyer_name from n where chat_id=777 order by created_at desc limit 1)='Bek', 'group gets the buyer first name');
+select pg_temp.ok(not exists (select 1 from n where to_jsonb(n)::text like '%998907778899%' or to_jsonb(n)::text like '%Tashkent%'), 'no phone or address in the group message');
+select (select part_id from n where chat_id=777 order by created_at desc limit 1) as gpart \gset
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1'); set role authenticated;
+select pg_temp.fails($$select public.bot_seller_part_action('$$||:'gpart'||$$', 777, 'delivered')$$, 'sellers cannot press group buttons through the API');
+reset role;
+set role service_role;
+select pg_temp.ok((public.bot_seller_part_action(:'gpart', 999, 'delivered', 'X')->>'error')='not_found', 'another chat cannot change the part');
+select pg_temp.ok((public.bot_seller_part_action(:'gpart', 777, 'oops', 'X')->>'error')='invalid_action', 'unknown button refused');
+select pg_temp.ok((public.bot_seller_part_action(:'gpart', 777, 'delivered', 'Olim')->>'status')='handed_over', 'brought to warehouse from the group');
+select pg_temp.ok((public.bot_seller_part_action(:'gpart', 777, 'out_of_stock', 'Olim')->>'error')='status', 'no second answer after delivery');
+reset role;
+select pg_temp.ok((select seller_note from seller_orders where id=:'gpart') like 'Telegram: Olim%', 'who pressed is noted');
+set role service_role;
+create temp table dr as select * from public.bot_take_daily_reports(0);
+reset role;
+select pg_temp.ok((select count(*) from dr where chat_id=777)=1, 'evening report for the linked group');
+select pg_temp.ok((select (report->>'orders')::int from dr where chat_id=777)>=1 and (select report ? 'low' from dr where chat_id=777), 'report has orders and low stock');
+set role service_role;
+select pg_temp.ok((select count(*) from public.bot_take_daily_reports(0))=0, 'one report a day');
+select pg_temp.ok((select count(*) from public.bot_take_daily_reports(24))=0, 'no report before the hour');
+reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1'); set role authenticated;
 select pg_temp.ok((select count(*) from seller_telegram)=0, 'EMERALDS does not see Ext Shop chat');
 reset role;
@@ -148,6 +170,13 @@ select pg_temp.ok((:'rep'::jsonb->>'orders')::int>=2, 'report counts orders');
 select pg_temp.ok(:'rep'::jsonb->'top'->0->>'name' is not null, 'report lists top products');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1'); set role authenticated;
 select pg_temp.fails($$select public.seller_trial_report((select id from sellers where name='Ext Shop'))$$, 'other shop report is closed');
+reset role;
+
+select pg_temp.ok(public.bot_move_seller_chat(777, -1009) = 1, 'group id change keeps the link');
+select pg_temp.ok((select chat_id from seller_telegram where seller_id=(select id from sellers where name='Ext Shop')) = -1009, 'link follows the new group id');
+select pg_temp.ok(public.bot_move_seller_chat(555, 1) = 0, 'unknown group moves nothing');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1'); set role authenticated;
+select pg_temp.fails($$select public.bot_move_seller_chat(-1009, 1)$$, 'shops cannot move the group link');
 reset role;
 
 do $$ begin raise notice 'ALL SELLER TOOLS TESTS PASSED'; end $$;

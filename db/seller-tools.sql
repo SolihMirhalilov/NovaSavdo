@@ -372,10 +372,25 @@ end $$;
 revoke all on function public.bot_link_seller_chat(text, bigint) from public, anon, authenticated;
 grant execute on function public.bot_link_seller_chat(text, bigint) to service_role;
 
+-- Bot (service key only): Telegram gives a group a new id when it becomes a supergroup; keep the link.
+create or replace function public.bot_move_seller_chat(_from bigint, _to bigint) returns integer
+language plpgsql security definer set search_path = public as $$
+declare _n integer;
+begin
+  if _from is null or _to is null then return 0; end if;
+  update seller_telegram set chat_id = _to where chat_id = _from;
+  get diagnostics _n = row_count;
+  return _n;
+end $$;
+revoke all on function public.bot_move_seller_chat(bigint, bigint) from public, anon, authenticated;
+grant execute on function public.bot_move_seller_chat(bigint, bigint) to service_role;
+
 -- Bot (service key only): new order parts of linked shops from the last day, each handed out once.
+-- The group gets the buyer's first name only: no phone and no address (delivery stays with Nuqta).
+drop function if exists public.bot_take_seller_notifications(integer);
 create or replace function public.bot_take_seller_notifications(_limit integer default 20) returns table(
   part_id uuid, chat_id bigint, seller_name text, is_own boolean, order_number bigint, total numeric,
-  items jsonb, created_at timestamptz)
+  items jsonb, created_at timestamptz, buyer_name text)
 language plpgsql security definer set search_path = public as $$
 begin
   return query
@@ -388,12 +403,85 @@ begin
   select u.id, t.chat_id, s.name, s.is_own, u.order_number, u.total,
          coalesce((select jsonb_agg(jsonb_build_object('name', oi.name, 'size', oi.size, 'color', oi.color, 'quantity', oi.quantity))
                      from order_items oi where oi.order_id = u.order_id and oi.seller_id = u.seller_id), '[]'::jsonb),
-         u.created_at
+         u.created_at,
+         nullif(left(split_part(btrim(coalesce(o.customer_name,'')), ' ', 1), 40), '')
     from upd u join sellers s on s.id = u.seller_id join seller_telegram t on t.seller_id = u.seller_id
+    left join orders o on o.id = u.order_id
    order by u.created_at;
 end $$;
 revoke all on function public.bot_take_seller_notifications(integer) from public, anon, authenticated;
 grant execute on function public.bot_take_seller_notifications(integer) to service_role;
+
+-- Bot: a button in the shop's group. «delivered» = the shop brought the item to the Nuqta warehouse
+-- (part → handed_over), «out_of_stock» = the shop has no such item (part → rejected). Only the group linked
+-- to that shop can press them, and only while the part is new or confirmed.
+create or replace function public.bot_seller_part_action(_part uuid, _chat bigint, _action text, _by text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare s record; _new text;
+begin
+  _new := case _action when 'delivered' then 'handed_over' when 'out_of_stock' then 'rejected' end;
+  if _new is null then return jsonb_build_object('ok', false, 'error', 'invalid_action'); end if;
+  select so.id, so.status, so.seller_id into s from seller_orders so
+    join seller_telegram t on t.seller_id = so.seller_id and t.chat_id = _chat
+   where so.id = _part for update of so;
+  if not found then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  if s.status = _new then return jsonb_build_object('ok', true, 'status', _new, 'already', true); end if;
+  if s.status not in ('new','confirmed') then return jsonb_build_object('ok', false, 'error', 'status', 'status', s.status); end if;
+  update seller_orders set status = _new, status_changed_at = now(), updated_at = now(),
+         seller_note = coalesce(seller_note, left('Telegram: ' || coalesce(nullif(btrim(_by),''),'группа'), 500))
+   where id = _part;
+  return jsonb_build_object('ok', true, 'status', _new);
+end $$;
+revoke all on function public.bot_seller_part_action(uuid, bigint, text, text) from public, anon, authenticated;
+grant execute on function public.bot_seller_part_action(uuid, bigint, text, text) to service_role;
+
+-- Bot: the evening report for each linked group, once a day from 21:00 Tashkent time. The bot asks every
+-- minute; each group gets one report a day, so a missed minute is caught up on the next run.
+alter table public.seller_telegram add column if not exists last_report_on date;
+create or replace function public.bot_take_daily_reports(_hour integer default 21) returns table(
+  chat_id bigint, seller_name text, is_own boolean, report jsonb)
+language plpgsql security definer set search_path = public as $$
+declare _now timestamp := now() at time zone 'Asia/Tashkent'; _day date := (now() at time zone 'Asia/Tashkent')::date;
+  _from timestamptz; _to timestamptz;
+begin
+  if extract(hour from _now) < least(greatest(coalesce(_hour,21),0),23) then return; end if;
+  _from := _day::timestamp at time zone 'Asia/Tashkent';
+  _to := (_day + 1)::timestamp at time zone 'Asia/Tashkent';
+  return query
+  with picked as (
+    update seller_telegram t set last_report_on = _day
+     where t.last_report_on is distinct from _day
+       and exists (select 1 from sellers s where s.id = t.seller_id and s.status = 'active')
+    returning t.seller_id, t.chat_id)
+  select p.chat_id, s.name, s.is_own, jsonb_build_object(
+    'day', _day,
+    'orders', (select count(*) from seller_orders so where so.seller_id = s.id and so.created_at >= _from and so.created_at < _to
+                 and so.status not in ('cancelled','rejected')),
+    'cancelled', (select count(*) from seller_orders so where so.seller_id = s.id and so.created_at >= _from and so.created_at < _to
+                 and so.status in ('cancelled','rejected')),
+    'revenue', coalesce((select sum(so.total) from seller_orders so where so.seller_id = s.id and so.created_at >= _from
+                 and so.created_at < _to and so.status not in ('cancelled','rejected')), 0),
+    'items', coalesce((select sum(oi.quantity) from order_items oi join seller_orders so on so.order_id = oi.order_id and so.seller_id = oi.seller_id
+                 where oi.seller_id = s.id and so.created_at >= _from and so.created_at < _to and so.status not in ('cancelled','rejected')), 0),
+    'waiting', (select count(*) from seller_orders so where so.seller_id = s.id and so.status in ('new','confirmed')),
+    'views', coalesce((select sum(d.views) from product_daily_stats d join products pr on pr.id = d.product_id
+                 where pr.seller_id = s.id and d.day = _day), 0),
+    'look_shows', coalesce((select sum(d.look_shows) from product_daily_stats d join products pr on pr.id = d.product_id
+                 where pr.seller_id = s.id and d.day = _day), 0),
+    'low', coalesce((select jsonb_agg(x) from (
+        select pr.name_ru as name, nullif(concat_ws(', ', v.size, v.color), '') as option, v.stock as quantity
+          from product_variants v join products pr on pr.id = v.product_id
+         where pr.seller_id = s.id and pr.is_active and v.stock <= s.low_stock_threshold
+        union all
+        select pr.name_ru, null, coalesce(i.quantity, 0)
+          from products pr left join inventory i on i.product_id = pr.id
+         where pr.seller_id = s.id and pr.is_active and coalesce(i.quantity, 0) <= s.low_stock_threshold
+           and not exists (select 1 from product_variants v where v.product_id = pr.id)
+        order by 3, 1 limit 10) x), '[]'::jsonb))
+  from picked p join sellers s on s.id = p.seller_id;
+end $$;
+revoke all on function public.bot_take_daily_reports(integer) from public, anon, authenticated;
+grant execute on function public.bot_take_daily_reports(integer) to service_role;
 
 -- ===== import: many products at once =====
 -- _rows: [{"name","price","old_price","category","sizes":[],"colors":[],"stock","description","images":[],"instagram","sku"}]
@@ -487,7 +575,7 @@ create or replace function public.track_product_events(_views uuid[], _looks uui
 language plpgsql security definer set search_path = public as $$
 begin
   insert into product_daily_stats(product_id, day, views, look_shows)
-  select p.id, current_date, (p.id = any(coalesce(_views[1:20],'{}')))::int, (p.id = any(coalesce(_looks[1:40],'{}')))::int
+  select p.id, (now() at time zone 'Asia/Tashkent')::date, (p.id = any(coalesce(_views[1:20],'{}')))::int, (p.id = any(coalesce(_looks[1:40],'{}')))::int
     from products p
    where p.is_active and p.id = any(coalesce(_views[1:20],'{}') || coalesce(_looks[1:40],'{}'))
   on conflict (product_id, day) do update

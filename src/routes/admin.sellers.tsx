@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Banknote, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
+import { Banknote, MessageCircle, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -15,6 +15,7 @@ import {
   Th,
 } from "@/components/admin/ui";
 import { slugify } from "@/components/admin/upload";
+import { TelegramGroupSetup } from "@/components/seller/TelegramGroup";
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
 import {
@@ -37,11 +38,14 @@ function Page() {
   const [stats, setStats] = useState<Record<string, Stats>>({});
   const [err, setErr] = useState<unknown>(null);
   const [edit, setEdit] = useState<Seller | "new" | null>(null);
+  const [group, setGroup] = useState<Seller | null>(null);
+  const [groups, setGroups] = useState<Set<string>>(new Set());
   const load = async () => {
-    const [s, p, o] = await Promise.all([
+    const [s, p, o, g] = await Promise.all([
       supabase.from("sellers").select("*").order("created_at"),
       supabase.from("products").select("seller_id").eq("is_active", true),
       supabase.from("seller_orders").select("seller_id,status,total"),
+      supabase.from("seller_telegram").select("seller_id"),
     ]);
     if (s.error) {
       setErr(s.error);
@@ -58,6 +62,7 @@ function Page() {
     }
     setRows(s.data ?? []);
     setStats(st);
+    setGroups(new Set((g.data ?? []).map((r) => r.seller_id)));
   };
   useEffect(() => {
     void load();
@@ -108,6 +113,7 @@ function Page() {
               <Th>Продажи</Th>
               <Th>Комиссия</Th>
               <Th>Статус</Th>
+              <Th>Группа Telegram</Th>
               <Th />
             </tr>
           </thead>
@@ -146,6 +152,12 @@ function Page() {
                     </button>
                   </Td>
                   <Td>
+                    <Btn variant="outline" onClick={() => setGroup(s)}>
+                      <MessageCircle className="h-4 w-4" />
+                      {groups.has(s.id) ? "Подключена" : "Подключить группу"}
+                    </Btn>
+                  </Td>
+                  <Td>
                     <Btn variant="ghost" onClick={() => setEdit(s)} aria-label="Изменить">
                       <Pencil className="h-4 w-4" />
                     </Btn>
@@ -157,6 +169,18 @@ function Page() {
         </Table>
       )}
       {rows && rows.length > 0 && <Balances sellers={rows} />}
+      {group && (
+        <Modal
+          open
+          onClose={() => {
+            setGroup(null);
+            void load();
+          }}
+          title={`Группа заказов: ${group.name}`}
+        >
+          <TelegramGroupSetup sellerId={group.id} shopName={group.name} />
+        </Modal>
+      )}
       {edit && (
         <Editor
           row={edit === "new" ? null : edit}

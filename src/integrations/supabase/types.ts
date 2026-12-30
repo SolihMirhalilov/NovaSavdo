@@ -985,9 +985,9 @@ export type Database = {
         ]
       }
       seller_telegram: {
-        Row: { chat_id: number; linked_at: string; seller_id: string }
-        Insert: { chat_id: number; linked_at?: string; seller_id: string }
-        Update: { chat_id?: number; linked_at?: string; seller_id?: string }
+        Row: { chat_id: number; linked_at: string; seller_id: string; last_report_on: string | null }
+        Insert: { chat_id: number; linked_at?: string; seller_id: string; last_report_on?: string | null }
+        Update: { chat_id?: number; linked_at?: string; seller_id?: string; last_report_on?: string | null }
         Relationships: []
       }
       sellers: {

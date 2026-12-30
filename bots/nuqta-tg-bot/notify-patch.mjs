@@ -1,9 +1,12 @@
-// Sends shops their new orders in Telegram (nuqta-tg-bot).
-// 1. A shop presses «Подключить Telegram» in its cabinet and sends the bot «/start seller_<code>».
-//    The bot links that chat to the shop (db function bot_link_seller_chat) and answers with the shop name.
-//    This works from any chat: shops are not in ALLOWED_CHATS and get nothing else from the bot.
+// A Telegram group per shop for its orders (nuqta-tg-bot).
+// 1. The owner makes a group for a shop, adds the bot, presses «Подключить группу» in the admin and sends the
+//    command «/start seller_<code>» to the group (or opens the t.me «startgroup» link). The bot links that
+//    group to the shop (db function bot_link_seller_chat). This works from any chat: shop groups are not in
+//    ALLOWED_CHATS and get nothing else from the bot.
 // 2. Every minute (Cron Trigger «* * * * *» on the worker) the bot takes new order parts of linked shops
-//    (db function bot_take_seller_notifications marks them sent) and messages each shop.
+//    (db function bot_take_seller_notifications marks them sent) and posts each one to the shop's group with
+//    the buttons «Привёз на склад» and «Нет в наличии» (db function bot_seller_part_action).
+// 3. From 21:00 Tashkent time the same run posts the day's report to each group once (bot_take_daily_reports).
 // Needs db/seller-tools.sql in Supabase. Apply like seller-patch.mjs: download the current script,
 // run patchNotify(src), `node --check`, upload with the same bindings, then add the Cron Trigger.
 // Every anchor must match exactly once, otherwise the patch throws and nothing should be uploaded.
@@ -12,9 +15,19 @@ const edits = [
   {
     // 1. «/start seller_<code>» before the allowed-chats check
     find: `    if (!allowed.includes(String(chatId))) {`,
-    repl: `    const startSeller = /^\\/start\\s+seller_([a-f0-9]{16})$/.exec(String(update.message?.text || "").trim());
+    repl: `    const startSeller = /^\\/start\\s+seller_([a-f0-9]{16})$/.exec(String(update.message?.text || "").trim().replace(/^\\/start@\\w+/, "/start"));
     if (startSeller) {
       ctx.waitUntil(linkSellerChat(env, startSeller[1], chatId).catch((e) => console.log("seller link failed", String(e))));
+      return new Response("ok");
+    }
+    if (update.message?.migrate_to_chat_id) {
+      ctx.waitUntil(
+        sb(env).rest("rpc/bot_move_seller_chat", { method: "POST", body: JSON.stringify({ _from: chatId, _to: update.message.migrate_to_chat_id }) })
+          .catch((e) => console.log("seller chat move failed", String(e))),
+      );
+    }
+    if (/^sp:[dx]:[0-9a-f-]{36}$/.test(String(update.callback_query?.data || ""))) {
+      ctx.waitUntil(sellerPartButton(env, update.callback_query).catch((e) => console.log("seller button failed", String(e))));
       return new Response("ok");
     }
     if (!allowed.includes(String(chatId))) {`,
@@ -26,6 +39,7 @@ const edits = [
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendSellerOrders(env).catch((e) => console.log("seller orders failed", String(e))));
+    ctx.waitUntil(sendSellerReports(env).catch((e) => console.log("seller reports failed", String(e))));
   },
 };
 
@@ -36,7 +50,7 @@ async function linkSellerChat(env, code, chatId) {
     body: JSON.stringify({ _code: code, _chat: chatId }),
   });
   const text = name
-    ? \`✅ Готово. Сюда будут приходить новые заказы магазина «\${esc(name)}».\`
+    ? \`✅ Готово. Сюда будут приходить новые заказы магазина «\${esc(name)}» с кнопками «Привёз на склад» и «Нет в наличии», а в 21:00 — отчёт за день.\`
     : "Ссылка устарела или уже использована. Откройте кабинет продавца и нажмите «Подключить Telegram» ещё раз.";
   await tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML" });
 }
@@ -53,10 +67,68 @@ async function sendSellerOrders(env) {
       return \`• \${esc(i.name)}\${opt ? \` (\${esc(opt)})\` : ""} × \${i.quantity}\`;
     });
     const text = [\`🛍 Новый заказ #\${r.order_number} — \${esc(r.seller_name)}\`, "", ...lines, "", \`Сумма: \${fmt(Number(r.total))} сум\`];
+    if (r.buyer_name) text.push(\`Покупатель: \${esc(r.buyer_name)}\`);
     if (!r.is_own) text.push("Привезите вещь на склад Nuqta в течение 24 часов.");
     if (site) text.push(\`Кабинет: \${site}/seller\`);
-    await tg(env, "sendMessage", { chat_id: r.chat_id, text: text.join("\\n"), parse_mode: "HTML", disable_web_page_preview: true }).catch((e) =>
+    const reply_markup = {
+      inline_keyboard: [[
+        { text: "✅ Привёз на склад", callback_data: \`sp:d:\${r.part_id}\` },
+        { text: "❌ Нет в наличии", callback_data: \`sp:x:\${r.part_id}\` },
+      ]],
+    };
+    await tg(env, "sendMessage", { chat_id: r.chat_id, text: text.join("\\n"), parse_mode: "HTML", disable_web_page_preview: true, reply_markup }).catch((e) =>
       console.log("seller order message failed", r.part_id, String(e)),
+    );
+  }
+}
+
+async function sellerPartButton(env, cq) {
+  const [, a, partId] = cq.data.split(":");
+  const by = [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(" ") || cq.from?.username || "";
+  const res = await sb(env).rest("rpc/bot_seller_part_action", {
+    method: "POST",
+    body: JSON.stringify({ _part: partId, _chat: cq.message?.chat?.id, _action: a === "d" ? "delivered" : "out_of_stock", _by: by }),
+  });
+  const answer = (text) => tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text }).catch(() => {});
+  if (!res?.ok) {
+    const STATUS = { handed_over: "уже на складе", rejected: "уже отмечен «нет в наличии»", cancelled: "отменён" };
+    await answer(res?.error === "status" ? \`Заказ \${STATUS[res.status] || "уже обработан"}\` : "Этот заказ не найден");
+    return;
+  }
+  const line = res.status === "handed_over" ? "✅ Привёз на склад" : "❌ Нет в наличии";
+  const time = new Date().toLocaleTimeString("ru-RU", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" });
+  await answer(line);
+  if (cq.message?.text) {
+    await tg(env, "editMessageText", {
+      chat_id: cq.message.chat.id,
+      message_id: cq.message.message_id,
+      text: \`\${esc(cq.message.text)}\\n\\n\${line} — \${esc(by)}, \${time}\`,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    }).catch((e) => console.log("seller button edit failed", String(e)));
+  }
+}
+
+async function sendSellerReports(env) {
+  const rows = await sb(env).rest("rpc/bot_take_daily_reports", { method: "POST", body: JSON.stringify({ _hour: 21 }) });
+  for (const r of rows || []) {
+    const p = r.report || {};
+    const text = [
+      \`📊 \${esc(r.seller_name)} — итоги дня \${String(p.day || "").split("-").reverse().join(".")}\`,
+      "",
+      \`Заказы: \${p.orders || 0}\${p.cancelled ? \` (отменено \${p.cancelled})\` : ""}\`,
+      \`Продано вещей: \${p.items || 0}\`,
+      \`Выручка: \${fmt(Number(p.revenue || 0))} сум\`,
+      \`Просмотры товаров: \${p.views || 0}, показы в образах: \${p.look_shows || 0}\`,
+    ];
+    if (p.waiting) text.push(\`Ждут привоза на склад: \${p.waiting}\`);
+    const low = p.low || [];
+    if (low.length) {
+      text.push("", "Заканчивается:");
+      for (const l of low) text.push(\`• \${esc(l.name)}\${l.option ? \` (\${esc(l.option)})\` : ""}: \${l.quantity} шт.\`);
+    }
+    await tg(env, "sendMessage", { chat_id: r.chat_id, text: text.join("\\n"), parse_mode: "HTML" }).catch((e) =>
+      console.log("seller report failed", r.chat_id, String(e)),
     );
   }
 }

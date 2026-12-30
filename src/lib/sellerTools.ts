@@ -332,10 +332,16 @@ export const IMPORT_TEMPLATE =
  */
 export const SELLER_ALERT_BOT = "";
 
-/** A ready t.me link that starts the bot with the shop's one-time code, or null when no bot is set. */
-export function telegramStartLink(code: string, bot: string = SELLER_ALERT_BOT): string | null {
+/** The command the owner sends in a shop's Telegram group to connect it. */
+export function telegramGroupCommand(code: string, bot: string = SELLER_ALERT_BOT): string {
+  const b = bot.replace(/^@/, "").trim();
+  return /^[A-Za-z0-9_]{5,32}$/.test(b) ? `/start@${b} seller_${code}` : `/start seller_${code}`;
+}
+
+/** A t.me link that adds the bot to a group of the owner's choice with the shop's one-time code, or null when no bot is set. */
+export function telegramGroupLink(code: string, bot: string = SELLER_ALERT_BOT): string | null {
   const b = bot.replace(/^@/, "").trim();
   return /^[A-Za-z0-9_]{5,32}$/.test(b) && /^[a-f0-9]{16}$/.test(code)
-    ? `https://t.me/${b}?start=seller_${code}`
+    ? `https://t.me/${b}?startgroup=seller_${code}`
     : null;
 }

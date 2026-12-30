@@ -118,3 +118,18 @@ describe("import", () => {
     ).toEqual(["https://www.instagram.com/p/AAAA1/"]);
   });
 });
+
+describe("telegram group links", () => {
+  it("adds the bot to a group with the code", async () => {
+    const { telegramGroupLink, telegramGroupCommand } = await import("@/lib/sellerTools");
+    expect(telegramGroupLink("0123456789abcdef", "@nuqtamarket_bot")).toBe(
+      "https://t.me/nuqtamarket_bot?startgroup=seller_0123456789abcdef",
+    );
+    expect(telegramGroupLink("0123456789abcdef", "")).toBeNull();
+    expect(telegramGroupLink("bad", "nuqtamarket_bot")).toBeNull();
+    expect(telegramGroupCommand("0123456789abcdef", "nuqtamarket_bot")).toBe(
+      "/start@nuqtamarket_bot seller_0123456789abcdef",
+    );
+    expect(telegramGroupCommand("0123456789abcdef", "")).toBe("/start seller_0123456789abcdef");
+  });
+});

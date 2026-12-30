@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildHomeSections, HomeSectionView } from "@/components/shop/HomeWidgets";
+import { WeeklyLooks } from "@/components/shop/WeeklyLooks";
 import { meta } from "@/lib/meta";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
@@ -18,5 +19,13 @@ function Home() {
   if (status === "error") return <div className="rounded-2xl bg-muted p-10 text-center"><p className="font-semibold">Ma'lumotlarni yuklab bo'lmadi</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">Qayta urinish</button></div>;
   if (status === "loading" && !widgets.length) return <div className="space-y-6">{[0, 1, 2].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-muted" />)}</div>;
   const sections = buildHomeSections(widgets, products, categories, { newArrivals: tr("Новые поступления") });
-  return <div className="space-y-10">{sections.map((s) => <HomeSectionView key={s.key} s={s} />)}</div>;
+  // Ready looks come right after the hero (or first, when there is none): the look is the way into the shop.
+  const looksAt = sections[0]?.kind === "widget" && sections[0].widget.type === "hero_banner" ? 1 : 0;
+  return (
+    <div className="space-y-10">
+      {sections.slice(0, looksAt).map((s) => <HomeSectionView key={s.key} s={s} />)}
+      <WeeklyLooks />
+      {sections.slice(looksAt).map((s) => <HomeSectionView key={s.key} s={s} />)}
+    </div>
+  );
 }

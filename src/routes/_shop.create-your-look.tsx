@@ -21,11 +21,14 @@ import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { itemsWord, tr, trf } from "@/lib/tr";
+import { parseLookItemsParam } from "@/lib/weeklyLooks";
 
 const outfitSearchSchema = z.object({
   product: z.string().optional(),
   color: z.string().optional(),
   size: z.string().optional(),
+  /** A ready look from the home page: "productId~colour,productId". */
+  items: z.string().max(800).optional(),
 });
 
 export const Route = createFileRoute("/_shop/create-your-look")({
@@ -37,7 +40,7 @@ export const Route = createFileRoute("/_shop/create-your-look")({
 function OutfitBuilder() {
   useStore((s) => s.locale); // re-render the texts when the language changes
   const navigate = useNavigate();
-  const { product: initialProduct, color: initialColor, size: initialSize } = Route.useSearch();
+  const { product: initialProduct, color: initialColor, size: initialSize, items: initialItems } = Route.useSearch();
   const products = useStore((state) => state.products);
   const canvasRef = useRef<HTMLDivElement>(null);
   const categories = useStore((state) => state.categories);
@@ -66,6 +69,21 @@ function OutfitBuilder() {
       return next.map((item) => (item.productId === product.id && initialSize ? { ...item, size: initialSize } : item));
     });
   }, [initialProduct, initialColor, initialSize, products]);
+
+  // A ready look opens with all its pieces; the shopper then swaps or removes any of them.
+  useEffect(() => {
+    const wanted = parseLookItemsParam(initialItems);
+    if (!wanted.length || !products.length) return;
+    setSelections((current) => {
+      let next = current;
+      for (const it of wanted) {
+        const product = products.find((p) => p.id === it.productId);
+        if (!product || product.stock <= 0 || next.some((s) => s.productId === product.id)) continue;
+        next = addToOutfit(next, product, products, it.color).selections;
+      }
+      return next;
+    });
+  }, [initialItems, products]);
 
   // Each item's size: the one picked for it, or the shopper's own size from "My sizes" when the item has it.
   const selected = selections.flatMap((selection) => {

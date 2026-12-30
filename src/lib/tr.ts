@@ -1781,6 +1781,46 @@ const DICT: Record<string, [string, string]> = {
   "Telegramni ulab bo'lmadi. Birozdan keyin qayta urinib ko'ring.",
   "Couldn't connect Telegram. Please try again a bit later.",
 ],
+"Промокод": [
+"Promokod",
+"Promo code"
+],
+"Применить": [
+"Qo'llash",
+"Apply"
+],
+"Проверяем…": [
+"Tekshirilmoqda…",
+"Checking…"
+],
+"Убрать промокод": [
+"Promokodni olib tashlash",
+"Remove promo code"
+],
+"Такого промокода нет или он уже не действует.": [
+"Bunday promokod yo'q yoki u endi amal qilmaydi.",
+"This promo code doesn't exist or has expired."
+],
+"Этот промокод для вещей магазина «{shop}», их нет в корзине.": [
+"Bu promokod «{shop}» do'koni mahsulotlari uchun, ular savatda yo'q.",
+"This code is for items from «{shop}», and there are none in your cart."
+],
+"Скидка {percent}% на вещи магазина «{shop}»: −{sum}": [
+"«{shop}» do'koni mahsulotlariga {percent}% chegirma: −{sum}",
+"{percent}% off items from «{shop}»: −{sum}"
+],
+"У вещей магазина «{shop}» уже есть скидка больше, промокод её не увеличит.": [
+"«{shop}» do'koni mahsulotlarida allaqachon kattaroq chegirma bor, promokod uni oshirmaydi.",
+"Items from «{shop}» already have a bigger discount; the code won't add to it."
+],
+"Этот промокод не подходит к вещам в корзине. Уберите его и оформите заказ ещё раз.": [
+"Bu promokod savatdagi mahsulotlarga mos emas. Uni olib tashlab, buyurtmani qayta rasmiylashtiring.",
+"This code doesn't fit the items in your cart. Remove it and place the order again."
+],
+"Промокод уже не действует. Мы его убрали, оформите заказ ещё раз.": [
+"Promokod endi amal qilmaydi. Biz uni olib tashladik, buyurtmani qayta rasmiylashtiring.",
+"The promo code has expired. We removed it; please place the order again."
+]
 };
 
 export function tr(ru: string): string {

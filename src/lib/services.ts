@@ -65,7 +65,7 @@ export const searchService = {
 };
 
 export const orderService = {
-  async create(input: { customerName: string; phone: string; address?: string; comment?: string }): Promise<Order> {
+  async create(input: { customerName: string; phone: string; address?: string; comment?: string }, promo?: string): Promise<Order> {
     const s = getState();
     // Same prices the cart showed, quantity discount included; the server's total is the one kept.
     const { lines } = applyQuantityDiscount(cartLines(s.cart, s.products), s.quantityTiers ?? []);
@@ -74,7 +74,7 @@ export const orderService = {
       quantity: l.quantity, size: l.size, color: l.color, outfitGroupId: l.outfitGroupId,
       outfitRuleId: l.outfitRuleId, outfitDiscountPercent: l.outfitDiscountPercent, quantityDiscountPercent: l.quantityDiscountPercent,
     }));
-    const res = await placeOrder({ ...input, items });
+    const res = await placeOrder({ ...input, promo, items });
     const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), deliveryFee: deliveryFee(Number(res.total)), status: "new", createdAt: new Date().toISOString() };
     setState((st) => ({
       orders: [order, ...st.orders], cart: [],

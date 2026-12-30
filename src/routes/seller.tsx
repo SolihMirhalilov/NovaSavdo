@@ -7,6 +7,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Percent,
   ShoppingBag,
   Store,
   Wallet,
@@ -37,6 +38,7 @@ const nav = [
   { to: "/seller/import", label: "Загрузка списком", icon: FileUp },
   { to: "/seller/report", label: "Отчёт", icon: BarChart3 },
   { to: "/seller/money", label: "Деньги", icon: Wallet },
+  { to: "/seller/promo", label: "Скидки", icon: Percent },
   { to: "/seller/profile", label: "Магазин", icon: Store },
 ] as const;
 

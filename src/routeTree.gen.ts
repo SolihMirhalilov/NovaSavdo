@@ -49,6 +49,7 @@ import { Route as SellerImportRouteImport } from './routes/seller.import'
 import { Route as SellerMoneyRouteImport } from './routes/seller.money'
 import { Route as SellerProductsRouteImport } from './routes/seller.products'
 import { Route as SellerProfileRouteImport } from './routes/seller.profile'
+import { Route as SellerPromoRouteImport } from './routes/seller.promo'
 import { Route as SellerReportRouteImport } from './routes/seller.report'
 import { Route as SellerStockRouteImport } from './routes/seller.stock'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
@@ -254,6 +255,11 @@ const SellerProfileRoute = SellerProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => SellerRoute,
 } as any)
+const SellerPromoRoute = SellerPromoRouteImport.update({
+  id: '/promo',
+  path: '/promo',
+  getParentRoute: () => SellerRoute,
+} as any)
 const SellerReportRoute = SellerReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
   '/admin/': typeof AdminIndexRoute
@@ -361,6 +368,7 @@ export interface FileRoutesByTo {
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
   '/': typeof ShopIndexRoute
@@ -409,6 +417,7 @@ export interface FileRoutesById {
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
   '/_shop/': typeof ShopIndexRoute
@@ -458,6 +467,7 @@ export interface FileRouteTypes {
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
     | '/admin/'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
     | '/'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
     | '/_shop/'
@@ -847,6 +859,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SellerProfileRouteImport
       parentRoute: typeof SellerRoute
     }
+    '/seller/promo': {
+      id: '/seller/promo'
+      path: '/promo'
+      fullPath: '/seller/promo'
+      preLoaderRoute: typeof SellerPromoRouteImport
+      parentRoute: typeof SellerRoute
+    }
     '/seller/report': {
       id: '/seller/report'
       path: '/report'
@@ -974,6 +993,7 @@ interface SellerRouteChildren {
   SellerMoneyRoute: typeof SellerMoneyRoute
   SellerProductsRoute: typeof SellerProductsRoute
   SellerProfileRoute: typeof SellerProfileRoute
+  SellerPromoRoute: typeof SellerPromoRoute
   SellerReportRoute: typeof SellerReportRoute
   SellerStockRoute: typeof SellerStockRoute
   SellerIndexRoute: typeof SellerIndexRoute
@@ -984,6 +1004,7 @@ const SellerRouteChildren: SellerRouteChildren = {
   SellerMoneyRoute: SellerMoneyRoute,
   SellerProductsRoute: SellerProductsRoute,
   SellerProfileRoute: SellerProfileRoute,
+  SellerPromoRoute: SellerPromoRoute,
   SellerReportRoute: SellerReportRoute,
   SellerStockRoute: SellerStockRoute,
   SellerIndexRoute: SellerIndexRoute,

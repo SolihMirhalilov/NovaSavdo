@@ -1019,6 +1019,22 @@ export type Database = {
           { foreignKeyName: "seller_orders_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
         ]
       }
+      seller_discounts: {
+        Row: { look_min_items: number; look_percent: number; seller_id: string; updated_at: string }
+        Insert: { look_min_items?: number; look_percent?: number; seller_id: string; updated_at?: string }
+        Update: { look_min_items?: number; look_percent?: number; seller_id?: string; updated_at?: string }
+        Relationships: [
+          { foreignKeyName: "seller_discounts_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: true; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_promo_codes: {
+        Row: { code: string; created_at: string; ends_at: string; id: string; is_active: boolean; max_uses: number | null; percent: number; seller_id: string; starts_at: string; uses: number }
+        Insert: { code: string; created_at?: string; ends_at?: string; id?: string; is_active?: boolean; max_uses?: number | null; percent: number; seller_id: string; starts_at?: string; uses?: number }
+        Update: { code?: string; created_at?: string; ends_at?: string; id?: string; is_active?: boolean; max_uses?: number | null; percent?: number; seller_id?: string; starts_at?: string; uses?: number }
+        Relationships: [
+          { foreignKeyName: "seller_promo_codes_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
       seller_payouts: {
         Row: { amount: number; created_at: string; created_by: string | null; id: string; note: string | null; paid_on: string; seller_id: string }
         Insert: { amount: number; created_at?: string; created_by?: string | null; id?: string; note?: string | null; paid_on?: string; seller_id: string }

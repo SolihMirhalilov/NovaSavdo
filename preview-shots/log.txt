@@ -1,8 +1,0 @@
-desktop error: TimeoutError: locator.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for getByRole('button', { name: 'RU', exact: true }).first()
-
-phone error: TimeoutError: locator.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for getByRole('button', { name: 'RU', exact: true }).first()
-

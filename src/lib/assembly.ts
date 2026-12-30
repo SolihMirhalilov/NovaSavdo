@@ -42,7 +42,11 @@ export function bringBy(orderCreatedAt: string): Date {
   return new Date(new Date(orderCreatedAt).getTime() + BRING_WITHIN_HOURS * 3_600_000);
 }
 
-export function isPartLate(orderCreatedAt: string, part: Pick<BoardPart, "isOwn" | "receivedAt" | "status">, now = new Date()): boolean {
+export function isPartLate(
+  orderCreatedAt: string,
+  part: Pick<BoardPart, "isOwn" | "receivedAt" | "status">,
+  now = new Date(),
+): boolean {
   if (part.isOwn || part.receivedAt || part.status === "cancelled") return false;
   return now.getTime() > bringBy(orderCreatedAt).getTime();
 }
@@ -64,31 +68,44 @@ export function parseBoardParts(raw: unknown): BoardPart[] {
     if (!p || typeof p !== "object") return [];
     const r = p as Record<string, unknown>;
     if (typeof r.partId !== "string") return [];
-    return [{
-      partId: r.partId,
-      shop: String(r.shop ?? ""),
-      isOwn: r.isOwn === true,
-      status: String(r.status ?? "new"),
-      items: Number(r.items ?? 0),
-      receivedAt: typeof r.receivedAt === "string" ? r.receivedAt : null,
-    }];
+    return [
+      {
+        partId: r.partId,
+        shop: String(r.shop ?? ""),
+        isOwn: r.isOwn === true,
+        status: String(r.status ?? "new"),
+        items: Number(r.items ?? 0),
+        receivedAt: typeof r.receivedAt === "string" ? r.receivedAt : null,
+      },
+    ];
   });
 }
 
 /** The active point for the shop cabinet, or null when there is none yet (or the SQL is not run). */
 export async function fetchActivePoint(): Promise<AssemblyPoint | null> {
-  const { data, error } = await supabase.from("assembly_points").select("*").eq("is_active", true).order("created_at").limit(1);
+  const { data, error } = await supabase
+    .from("assembly_points")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at")
+    .limit(1);
   if (error || !data?.length) return null;
   return data[0] as AssemblyPoint;
 }
 
-type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+type Rpc = (
+  fn: string,
+  args: Record<string, unknown>,
+) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc = () => supabase.rpc.bind(supabase) as unknown as Rpc;
 
 export async function fetchAssemblyBoard(days = 30): Promise<BoardOrder[]> {
   const { data, error } = await rpc()("admin_assembly_board", { _days: days });
   if (error) throw new Error(error.message);
-  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({ ...(r as unknown as BoardOrder), parts: parseBoardParts(r.parts) }));
+  return ((data as Record<string, unknown>[] | null) ?? []).map((r) => ({
+    ...(r as unknown as BoardOrder),
+    parts: parseBoardParts(r.parts),
+  }));
 }
 
 export async function setPartReceived(partId: string, received: boolean) {

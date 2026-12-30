@@ -26,6 +26,7 @@ import { Route as ShopPrivacyRouteImport } from './routes/_shop.privacy'
 import { Route as ShopSearchRouteImport } from './routes/_shop.search'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminAssemblyRouteImport } from './routes/admin.assembly'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
@@ -129,6 +130,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAssemblyRoute = AdminAssemblyRouteImport.update({
+  id: '/assembly',
+  path: '/assembly',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/assembly': typeof AdminAssemblyRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/finance': typeof AdminFinanceRoute
@@ -283,6 +290,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof ShopPrivacyRoute
   '/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/assembly': typeof AdminAssemblyRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/finance': typeof AdminFinanceRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/_shop/privacy': typeof ShopPrivacyRoute
   '/_shop/search': typeof ShopSearchRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/assembly': typeof AdminAssemblyRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/finance': typeof AdminFinanceRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search'
     | '/admin/analytics'
+    | '/admin/assembly'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/finance'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search'
     | '/admin/analytics'
+    | '/admin/assembly'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/finance'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/_shop/privacy'
     | '/_shop/search'
     | '/admin/analytics'
+    | '/admin/assembly'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/finance'
@@ -588,6 +600,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/assembly': {
+      id: '/admin/assembly'
+      path: '/assembly'
+      fullPath: '/admin/assembly'
+      preLoaderRoute: typeof AdminAssemblyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/categories': {
@@ -771,6 +790,7 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminAssemblyRoute: typeof AdminAssemblyRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminFinanceRoute: typeof AdminFinanceRoute
@@ -789,6 +809,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminAssemblyRoute: AdminAssemblyRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminFinanceRoute: AdminFinanceRoute,

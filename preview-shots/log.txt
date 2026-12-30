@@ -1,0 +1,4 @@
+desktop errors shown: 4
+desktop sideways scroll: false
+phone errors shown: 4
+phone sideways scroll: false

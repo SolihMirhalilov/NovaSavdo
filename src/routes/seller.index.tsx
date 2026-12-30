@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Empty, ErrorBox, Loading, PageHeader, Select } from "@/components/admin/ui";
+import { AssemblyPointCard } from "@/components/seller/AssemblyPointCard";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
@@ -88,9 +89,10 @@ function Page() {
           </div>
         }
       />
+      <AssemblyPointCard />
       {waiting > 0 && (
         <p className="mb-3 rounded-xl bg-primary/10 p-3 text-sm font-medium text-primary">
-          Новых заказов: {waiting}. Подтвердите их и привезите вещи на склад в течение 24 часов.
+          Новых заказов: {waiting}. Подтвердите их и привезите вещи в точку сборки в течение 24 часов.
         </p>
       )}
       {err ? (

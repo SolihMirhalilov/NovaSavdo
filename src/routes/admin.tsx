@@ -16,7 +16,7 @@ import {
   ShoppingBag,
   Store,
   Users,
-  Wallet,
+  Wallet, PackageCheck
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -49,6 +49,7 @@ const nav = [
   { to: "/admin/finance", label: "Доходы и расходы", icon: Wallet },
   { to: "/admin/products", label: "Mahsulotlar", icon: Package },
   { to: "/admin/sellers", label: "Продавцы", icon: Store },
+  { to: "/admin/assembly", label: "Точка сборки", icon: PackageCheck },
   { to: "/admin/categories", label: "Kategoriyalar", icon: FolderTree },
   { to: "/admin/orders", label: "Buyurtmalar", icon: ShoppingBag },
   { to: "/admin/customers", label: "Mijozlar", icon: Users },

@@ -10,14 +10,30 @@ export function ShopLine({ sellerId }: { sellerId?: string }) {
   useEffect(() => {
     if (!sellerId) return;
     let cancelled = false;
-    fetchShops().then((all) => { if (!cancelled) setShop(all.find((s) => s.id === sellerId) ?? null); }).catch(() => undefined);
-    return () => { cancelled = true; };
+    fetchShops()
+      .then((all) => {
+        if (!cancelled) setShop(all.find((s) => s.id === sellerId) ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [sellerId]);
   if (!shop) return null;
   return (
-    <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="product-shop">
-      <Store className="h-4 w-4" />{tr("Магазин:")}{" "}
-      <Link to="/shop/$slug" params={{ slug: shop.slug }} className="font-semibold text-foreground hover:text-primary">{shop.name}</Link>
+    <p
+      className="flex items-center gap-1.5 text-sm text-muted-foreground"
+      data-testid="product-shop"
+    >
+      <Store className="h-4 w-4" />
+      {tr("Магазин:")}{" "}
+      <Link
+        to="/shop/$slug"
+        params={{ slug: shop.slug }}
+        className="font-semibold text-foreground hover:text-primary"
+      >
+        {shop.name}
+      </Link>
     </p>
   );
 }

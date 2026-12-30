@@ -4,7 +4,7 @@ Run the seller SQL against a throwaway Postgres 16 with Supabase stand-ins:
 
 ```sh
 createdb nuqta_test
-for f in db/tests/supabase-stubs.sql db/schema.sql db/hardening.sql db/quantity-discount.sql db/order-cancel.sql db/sellers.sql db/tests/sellers.test.sql; do
+for f in db/tests/supabase-stubs.sql db/schema.sql db/hardening.sql db/quantity-discount.sql db/order-cancel.sql db/sellers.sql db/tests/sellers.test.sql db/seller-tools.sql db/tests/seller-tools.test.sql; do
   psql -v ON_ERROR_STOP=1 -q -d nuqta_test -f "$f" || break
 done
 ```

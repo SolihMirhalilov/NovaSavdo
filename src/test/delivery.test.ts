@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { amountDue, DELIVERY_FEE, deliveryFee, FREE_DELIVERY_FROM, missingForFreeDelivery } from "@/lib/delivery";
+import {
+  amountDue,
+  DELIVERY_FEE,
+  deliveryFee,
+  FREE_DELIVERY_FROM,
+  missingForFreeDelivery,
+} from "@/lib/delivery";
 
 describe("delivery rule (28 Dec: 25 000 per order, free from 700 000)", () => {
   it("charges 25 000 below the line", () => {

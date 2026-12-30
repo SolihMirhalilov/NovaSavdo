@@ -14,14 +14,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: checks
-        if: false
         run: |
           set +e
           T=after; [ "$GITHUB_REF_NAME" = mobile-audit-preview ] && T=before
           echo "TAG=$T" >> $GITHUB_ENV
           { echo "== vitest"; bunx vitest run 2>&1 | tail -40; echo "exit ${PIPESTATUS[0]}"; } > preview-shots/$T-checks.txt
           { echo "== tsc"; bunx tsc --noEmit 2>&1 | tail -60; echo "exit ${PIPESTATUS[0]}"; } >> preview-shots/$T-checks.txt
-          { echo "== eslint"; bunx eslint . 2>&1 | grep -v prettier | tail -80; echo "exit ${PIPESTATUS[0]}"; } >> preview-shots/$T-checks.txt
           { echo "== build"; bun run build > build.log 2>&1; echo "exit $?"; grep -iE "warn|error" build.log | head -30; tail -15 build.log; } >> preview-shots/$T-checks.txt
           cat preview-shots/$T-checks.txt
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium

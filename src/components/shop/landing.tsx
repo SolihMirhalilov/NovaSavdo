@@ -98,7 +98,7 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
     const duration = 1400;
     let frame = 0;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
       setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
       if (t < 1) frame = requestAnimationFrame(tick);
     };

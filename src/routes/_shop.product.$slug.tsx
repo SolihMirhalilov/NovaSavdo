@@ -5,6 +5,7 @@ import { trackProductView } from "@/lib/track";
 import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
 import { ProductBadges } from "@/components/shop/ProductBadges";
+import { ShopLine } from "@/components/shop/ShopLine";
 import { isBadgeSpecKey } from "@/lib/badges";
 import { DELIVERY_DAYS, DELIVERY_FEE, FREE_DELIVERY_FROM } from "@/lib/delivery";
 import { formatUZS } from "@/lib/format";
@@ -100,6 +101,7 @@ function ProductView({ slug }: { slug: string }) {
             {cat && <Link to="/category/$slug" params={{ slug: cat.slug }} className="text-sm text-primary">{cat.name}</Link>}
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{p.name}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{tr("Бренд:")} <b className="text-foreground">{p.brand}</b> · Арт. {p.sku} · Штрихкод {p.barcode}</p>
+            <ShopLine sellerId={p.sellerId} />
           </div>
           <div className="flex items-baseline gap-3"><span className="text-3xl font-extrabold">{formatUZS(p.price)}</span>{p.oldPrice && <span className="text-lg text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}</div>
           {p.oldPrice && p.oldPrice > p.price && <p className="-mt-3 text-xs leading-snug text-muted-foreground">{tr(DISCOUNT_NOTE)}</p>}

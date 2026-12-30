@@ -74,6 +74,26 @@ const DICT: Record<string, [string, string]> = {
 "Toshkentga taxminan {date}",
 "in Tashkent around {date}"
 ],
+"Магазин не найден": [
+"Do'kon topilmadi",
+"Shop not found"
+],
+"Магазины": [
+"Do'konlar",
+"Shops"
+],
+"Магазин:": [
+"Do'kon:",
+"Shop:"
+],
+"{n} вещей в nuqta. Соберите образ с вещами других магазинов и получите всё одним заказом.": [
+"nuqta'da {n} ta mahsulot. Boshqa do'konlar kiyimlari bilan obraz yig'ing va hammasini bitta buyurtmada oling.",
+"{n} items on nuqta. Build a look with items from other shops and get it all in one order."
+],
+"У магазина пока нет вещей в продаже.": [
+"Do'konda hozircha sotuvdagi mahsulot yo'q.",
+"The shop has nothing on sale yet."
+],
 "Примерить на себе": [
 "O'zingizda kiyib ko'ring",
 "Try it on yourself"

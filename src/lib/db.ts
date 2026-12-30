@@ -29,7 +29,7 @@ export async function fetchCatalog(locale: Locale) {
       id: p.id, slug: p.slug, name: pick(p, "name"), allNames: [p.name_ru, p.name_uz, p.name_en].filter(Boolean).join(" | "), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
       brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
       images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
-      variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active,
+      variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active, sellerId: p.seller_id ?? undefined,
       outfit: {
         enabled: p.outfit_enabled, category: p.outfit_category ?? "", defaultPosition: p.outfit_default_position as ProductOutfitSettings["defaultPosition"],
         defaultScale: Number(p.outfit_default_scale), layerPriority: p.outfit_layer_priority,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerAvatar, customerName, fillProfile, inAppBrowser, mapServerOrder, mergeOrders, oauthErrorFromUrl, openInBrowserHref, safeNext } from "@/lib/customerAuth";
+import { customerAvatar, customerName, fillProfile, gisLocale, inAppBrowser, makeNonce, mapServerOrder, mergeOrders, oauthErrorFromUrl, openInBrowserHref, safeNext } from "@/lib/customerAuth";
 import type { Order } from "@/lib/types";
 
 const order = (id: string, createdAt: string, extra: Partial<Order> = {}): Order => ({
@@ -75,5 +75,19 @@ describe("Google sign-in helpers", () => {
     );
     expect(openInBrowserHref("https://shop.uz/login", "iPhone; CPU iPhone OS 18_2")).toBe("x-safari-https://shop.uz/login");
     expect(openInBrowserHref("https://shop.uz/login", "Windows NT 10.0")).toBeNull();
+  });
+
+  it("gives Google the SHA-256 of the nonce that Supabase gets", async () => {
+    const { raw, hashed } = await makeNonce();
+    expect(raw).toMatch(/^[0-9a-f]{32}$/);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    expect(hashed).toBe(Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join(""));
+    expect((await makeNonce()).raw).not.toBe(raw);
+  });
+
+  it("shows Google's button in the site's language", () => {
+    expect(gisLocale("uz")).toBe("uz");
+    expect(gisLocale("ru")).toBe("ru");
+    expect(gisLocale("en")).toBe("en");
   });
 });

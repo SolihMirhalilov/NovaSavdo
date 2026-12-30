@@ -23,6 +23,62 @@ export async function signInWithGoogle(next?: string) {
   if (error) throw error;
 }
 
+/** The site's Google client (public by design). The same one is set in Supabase > Auth > Google. */
+export const GOOGLE_CLIENT_ID = "722838059839-am7gv3o7fmnt7ll19elqncbj7vl733em.apps.googleusercontent.com";
+
+const hex = (bytes: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** A one-time nonce: Google gets its SHA-256, Supabase gets the raw value and checks the two match. */
+export async function makeNonce(): Promise<{ raw: string; hashed: string }> {
+  const raw = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const hashed = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)));
+  return { raw, hashed };
+}
+
+/** Finish a sign-in from Google's own button: Google gave this page an ID token, Supabase turns it into a session. */
+export async function signInWithGoogleIdToken(token: string, nonce: string) {
+  const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce });
+  if (error) throw error;
+}
+
+export interface GoogleIdApi {
+  initialize(config: Record<string, unknown>): void;
+  renderButton(parent: HTMLElement, options: Record<string, unknown>): void;
+  cancel(): void;
+}
+
+let gisLoading: Promise<GoogleIdApi> | null = null;
+
+/** Loads Google Identity Services once. Rejects if the script is blocked or slow, so the page can fall back. */
+export function loadGoogleIdentity(timeoutMs = 8000): Promise<GoogleIdApi> {
+  const ready = () => (window as unknown as { google?: { accounts?: { id?: GoogleIdApi } } }).google?.accounts?.id;
+  if (ready()) return Promise.resolve(ready()!);
+  if (gisLoading) return gisLoading;
+  gisLoading = new Promise<GoogleIdApi>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("gis timeout")), timeoutMs);
+    const done = () => {
+      window.clearTimeout(timer);
+      const api = ready();
+      if (api) resolve(api); else reject(new Error("gis missing"));
+    };
+    let script = document.querySelector<HTMLScriptElement>('script[src="https://accounts.google.com/gsi/client"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", done, { once: true });
+    script.addEventListener("error", () => { window.clearTimeout(timer); reject(new Error("gis blocked")); }, { once: true });
+  }).catch((e) => { gisLoading = null; throw e; });
+  return gisLoading;
+}
+
+/** Google's button speaks these languages; Uzbek, Russian and English are all among them. */
+export function gisLocale(locale: Locale): string {
+  return locale === "uz" ? "uz" : locale === "en" ? "en" : "ru";
+}
+
 export async function signOutCustomer() {
   await supabase.auth.signOut();
 }

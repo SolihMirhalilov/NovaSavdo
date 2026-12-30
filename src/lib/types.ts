@@ -47,6 +47,8 @@ export interface Product {
   createdAt: string;
   isFeatured: boolean;
   isActive: boolean;
+  /** The shop that sells it (db/sellers.sql). */
+  sellerId?: string;
   outfit?: ProductOutfitSettings;
 }
 

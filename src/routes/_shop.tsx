@@ -1,14 +1,21 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Footer } from "@/components/shop/Footer";
 import { Header } from "@/components/shop/Header";
 import { MobileNav } from "@/components/shop/MobileNav";
 import { TryOnBadge } from "@/components/shop/TryOnResult";
+import { logShopVisit } from "@/lib/shopPage";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/_shop")({ component: ShopLayout });
 
 function ShopLayout() {
   const locale = useStore((s) => s.locale);
+  // A shop's link to one item or a look carries ?from=<shop>; count it once, wherever it lands.
+  useEffect(() => {
+    const from = new URLSearchParams(window.location.search).get("from");
+    if (from) logShopVisit(from, "ref");
+  }, []);
   return (
     <div key={locale} className="flex min-h-screen flex-col bg-background">
       <Header />

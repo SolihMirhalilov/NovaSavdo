@@ -1,0 +1,63 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ChevronRight, Store, WandSparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ProductGrid } from "@/components/shop/ProductCard";
+import { fetchShops, logShopVisit, type ShopInfo } from "@/lib/shopPage";
+import { useCatalogStatus, useStore } from "@/lib/store";
+import { tr, trf } from "@/lib/tr";
+
+export const Route = createFileRoute("/_shop/shop/$slug")({
+  head: ({ params }) => ({
+    meta: [
+      { title: `${params.slug.toUpperCase()} — Nuqta` },
+      { name: "description", content: "Вещи магазина в Nuqta: соберите образ с вещами разных магазинов и купите одним заказом." },
+      { property: "og:title", content: `${params.slug.toUpperCase()} — Nuqta` },
+      { property: "og:type", content: "website" },
+    ],
+  }),
+  component: ShopPage,
+});
+
+/** A shop's own page in nuqta: its logo, its items and a way into the look builder. Its link counts visits. */
+function ShopPage() {
+  const { slug } = Route.useParams();
+  const products = useStore((s) => s.products);
+  const status = useCatalogStatus();
+  const [shop, setShop] = useState<ShopInfo | null | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    setShop(undefined);
+    fetchShops().then((all) => { if (!cancelled) setShop(all.find((s) => s.slug === slug.toLowerCase()) ?? null); }).catch(() => { if (!cancelled) setShop(null); });
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  useEffect(() => {
+    if (shop) logShopVisit(shop.slug, "page");
+  }, [shop]);
+
+  if (shop === undefined || (status === "loading" && !products.length)) return <div className="space-y-4"><div className="h-24 animate-pulse rounded-3xl bg-muted" /><div className="h-64 animate-pulse rounded-3xl bg-muted" /></div>;
+  if (!shop) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Магазин не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
+
+  const items = products.filter((p) => p.isActive && p.sellerId === shop.id);
+  const forLook = items.find((p) => p.stock > 0 && p.outfit?.enabled);
+
+  return (
+    <div className="space-y-6">
+      <nav className="flex items-center gap-1 text-sm text-muted-foreground"><Link to="/">{tr("Главная")}</Link><ChevronRight className="h-3 w-3" /><span>{tr("Магазины")}</span></nav>
+      <header className="flex flex-wrap items-center gap-4 rounded-3xl border bg-card p-5">
+        {shop.logo ? <img src={shop.logo} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary"><Store className="h-7 w-7" /></span>}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{shop.name}</h1>
+          <p className="text-sm text-muted-foreground">{trf("{n} вещей в nuqta. Соберите образ с вещами других магазинов и получите всё одним заказом.", { n: items.length })}</p>
+        </div>
+        {forLook && (
+          <Link to="/create-your-look" search={{ product: forLook.id }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90">
+            <WandSparkles className="h-4 w-4" />{tr("Собрать образ")}
+          </Link>
+        )}
+      </header>
+      {items.length ? <ProductGrid products={items} /> : <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr("У магазина пока нет вещей в продаже.")}</p>}
+    </div>
+  );
+}

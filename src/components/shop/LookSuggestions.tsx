@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Plus, RefreshCw, Repeat2, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { trackLookShown } from "@/lib/track";
 import { formatUZS } from "@/lib/format";
 import {
   ADDABLE_PARTS,
@@ -125,6 +126,10 @@ export function LookSuggestions({
   const count = result.looks.length;
   const main = count ? result.looks[mainIndex % count]! : null;
   const look = edited ?? main;
+  const lookIds = look ? look.items.map((item) => item.product.id).join(",") : "";
+  useEffect(() => {
+    if (lookIds) trackLookShown(lookIds.split(","));
+  }, [lookIds]);
   const others = count
     ? Array.from({ length: Math.min(3, count - 1) }, (_, i) => (mainIndex + 1 + i) % count)
     : [];

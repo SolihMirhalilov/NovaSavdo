@@ -339,6 +339,7 @@ export type Database = {
       }
       order_items: {
         Row: {
+          seller_id: string | null
           china_departed_at: string | null
           color: string | null
           delivery_stage: string
@@ -356,6 +357,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          seller_id?: string | null
           china_departed_at?: string | null
           color?: string | null
           delivery_stage?: string
@@ -372,6 +374,7 @@ export type Database = {
           size?: string | null
         }
         Update: {
+          seller_id?: string | null
           china_departed_at?: string | null
           color?: string | null
           delivery_stage?: string
@@ -388,6 +391,13 @@ export type Database = {
           size?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "order_items_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "order_items_order_id_fkey"
             columns: ["order_id"]
@@ -698,6 +708,7 @@ export type Database = {
       }
       products: {
         Row: {
+          seller_id: string | null
           barcode: string | null
           brand_id: string | null
           category_id: string
@@ -728,6 +739,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          seller_id?: string | null
           barcode?: string | null
           brand_id?: string | null
           category_id: string
@@ -757,6 +769,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          seller_id?: string | null
           barcode?: string | null
           brand_id?: string | null
           category_id?: string
@@ -786,6 +799,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "products_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "products_brand_id_fkey"
             columns: ["brand_id"]
@@ -982,6 +1002,51 @@ export type Database = {
         }
         Relationships: []
       }
+      seller_members: {
+        Row: { created_at: string; role: string; seller_id: string; user_id: string }
+        Insert: { created_at?: string; role?: string; seller_id: string; user_id: string }
+        Update: { created_at?: string; role?: string; seller_id?: string; user_id?: string }
+        Relationships: [
+          { foreignKeyName: "seller_members_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_orders: {
+        Row: { created_at: string; discount: number; id: string; items_count: number; order_id: string; seller_id: string; seller_note: string | null; status: string; status_changed_at: string | null; subtotal: number; total: number; updated_at: string; order_number: number | null; commission_percent: number; commission: number; payout: number; paid_at: string | null; paid_method: string | null; paid_by: string | null; notified_at: string | null }
+        Insert: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id: string; seller_id: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string; order_number?: number | null; commission_percent?: number; commission?: number; payout?: number; paid_at?: string | null; paid_method?: string | null; paid_by?: string | null; notified_at?: string | null }
+        Update: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id?: string; seller_id?: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string; order_number?: number | null; commission_percent?: number; commission?: number; payout?: number; paid_at?: string | null; paid_method?: string | null; paid_by?: string | null; notified_at?: string | null }
+        Relationships: [
+          { foreignKeyName: "seller_orders_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },
+          { foreignKeyName: "seller_orders_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_payouts: {
+        Row: { amount: number; created_at: string; created_by: string | null; id: string; note: string | null; paid_on: string; seller_id: string }
+        Insert: { amount: number; created_at?: string; created_by?: string | null; id?: string; note?: string | null; paid_on?: string; seller_id: string }
+        Update: { amount?: number; created_at?: string; created_by?: string | null; id?: string; note?: string | null; paid_on?: string; seller_id?: string }
+        Relationships: [
+          { foreignKeyName: "seller_payouts_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_stock_moves: {
+        Row: { change: number; color: string | null; created_at: string; created_by: string | null; id: string; note: string | null; order_id: string | null; product_id: string; quantity_after: number; reason: string; seller_id: string | null; size: string | null; variant_id: string | null }
+        Insert: { change: number; color?: string | null; created_at?: string; created_by?: string | null; id?: string; note?: string | null; order_id?: string | null; product_id: string; quantity_after: number; reason: string; seller_id?: string | null; size?: string | null; variant_id?: string | null }
+        Update: { change?: number; color?: string | null; created_at?: string; created_by?: string | null; id?: string; note?: string | null; order_id?: string | null; product_id?: string; quantity_after?: number; reason?: string; seller_id?: string | null; size?: string | null; variant_id?: string | null }
+        Relationships: [
+          { foreignKeyName: "seller_stock_moves_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+        ]
+      }
+      seller_telegram: {
+        Row: { chat_id: number; linked_at: string; seller_id: string; last_report_on: string | null }
+        Insert: { chat_id: number; linked_at?: string; seller_id: string; last_report_on?: string | null }
+        Update: { chat_id?: number; linked_at?: string; seller_id?: string; last_report_on?: string | null }
+        Relationships: []
+      }
+      sellers: {
+        Row: { commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
+        Insert: { commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Update: { commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           address: string
@@ -1097,6 +1162,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_seller_member: { Args: { _email: string; _seller: string }; Returns: string }
+      admin_move_products: { Args: { _products: string[]; _seller: string }; Returns: number }
+      admin_seller_members: { Args: { _seller: string }; Returns: { created_at: string; email: string; user_id: string }[] }
+      seller_set_part_status: { Args: { _note?: string | null; _part: string; _status: string }; Returns: string }
+      seller_balances: {
+        Args: never
+        Returns: { seller_id: string; seller_name: string; is_own: boolean; earned_total: number; earned_commission: number; earned_payout: number; collected_by_shop: number; pending_total: number; pending_payout: number; paid: number; due: number }[]
+      }
+      seller_stock_move: {
+        Args: { _color: string | null; _delta: number; _note?: string | null; _product: string; _reason: string; _size: string | null }
+        Returns: { variant_quantity: number; product_quantity: number }[]
+      }
+      seller_stock_count: { Args: { _product: string; _rows: Json }; Returns: number }
+      seller_set_low_stock: { Args: { _seller: string; _threshold: number }; Returns: number }
+      seller_set_part_paid: { Args: { _method?: string | null; _paid: boolean; _part: string }; Returns: string | null }
+      seller_telegram_code: { Args: { _seller: string }; Returns: string }
+      seller_telegram_unlink: { Args: { _seller: string }; Returns: undefined }
+      seller_import_products: { Args: { _category?: string | null; _publish?: boolean; _rows: Json; _seller: string }; Returns: Json }
+      track_product_events: { Args: { _looks: string[] | null; _views: string[] | null }; Returns: undefined }
+      seller_trial_report: { Args: { _seller: string }; Returns: Json }
+      seller_set_stock: { Args: { _product: string; _quantity: number }; Returns: number }
+      seller_update_profile: { Args: { _logo: string | null; _name: string; _phone: string | null; _seller: string; _telegram: string | null }; Returns: undefined }
       adjust_stock: {
         Args: {
           _delta: number

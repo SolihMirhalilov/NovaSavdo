@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Plus } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { trackLookShown } from "@/lib/track";
 import {
   currentSeason,
   generateLooks,
@@ -48,6 +49,10 @@ export function heroLook(products: Product[], categories: Category[], date = new
  */
 export function HeroLookBuilder({ look }: { look: GeneratedLook }) {
   const items = look.items.slice(0, 4);
+  const ids = items.map((item) => item.product.id).join(",");
+  useEffect(() => {
+    if (ids) trackLookShown(ids.split(","));
+  }, [ids]);
   return (
     <Link
       to="/create-your-look"

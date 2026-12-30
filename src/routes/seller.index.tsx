@@ -13,6 +13,7 @@ import {
   useCurrentSeller,
   type SellerOrder,
 } from "@/lib/sellers";
+import { PAY_METHODS, payMethodLabel, toolsError } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/seller/")({ component: Page });
 
@@ -106,6 +107,7 @@ function Page() {
               key={p.id}
               part={p}
               lines={lines.filter((l) => l.order_id === p.order_id)}
+              own={seller.is_own}
               onChange={() => void load()}
             />
           ))}
@@ -115,8 +117,34 @@ function Page() {
   );
 }
 
-function PartCard({ part, lines, onChange }: { part: Part; lines: Line[]; onChange: () => void }) {
+function PartCard({
+  part,
+  lines,
+  own,
+  onChange,
+}: {
+  part: Part;
+  lines: Line[];
+  own: boolean;
+  onChange: () => void;
+}) {
   const [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState("payme");
+  const paid = async (on: boolean) => {
+    setBusy(true);
+    const r = await supabase.rpc("seller_set_part_paid", {
+      _part: part.id,
+      _paid: on,
+      _method: on ? method : null,
+    });
+    setBusy(false);
+    if (r.error) {
+      toast.error(toolsError(r.error.message));
+      return;
+    }
+    toast.success(on ? "Отмечено: покупатель оплатил" : "Отметка об оплате снята");
+    onChange();
+  };
   const o = part.orders;
   const set = async (status: string) => {
     let note: string | null = null;
@@ -189,6 +217,47 @@ function PartCard({ part, lines, onChange }: { part: Part; lines: Line[]; onChan
         </div>
       )}
       {part.seller_note && <div className="mt-1 text-sm">Ваш комментарий: {part.seller_note}</div>}
+      {!own &&
+        (part.paid_at ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              Оплачено · {payMethodLabel(part.paid_method)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {new Date(part.paid_at).toLocaleString()}
+            </span>
+            <button
+              type="button"
+              disabled={busy}
+              className="text-xs text-muted-foreground underline"
+              onClick={() => void paid(false)}
+            >
+              снять отметку
+            </button>
+          </div>
+        ) : (
+          !closed &&
+          part.status !== "rejected" && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Покупатель заплатил вам?</span>
+              <select
+                value={method}
+                onChange={(e) => setMethod(e.target.value)}
+                aria-label="Способ оплаты"
+                className="h-9 rounded-lg border bg-background px-2 text-sm"
+              >
+                {PAY_METHODS.map((m) => (
+                  <option key={m.key} value={m.key}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              <Btn variant="outline" disabled={busy} onClick={() => void paid(true)}>
+                Оплачено
+              </Btn>
+            </div>
+          )
+        ))}
       {!closed && (
         <div className="mt-3 flex flex-wrap gap-2">
           {part.status !== "confirmed" && part.status !== "handed_over" && (

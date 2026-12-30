@@ -41,9 +41,12 @@ import { Route as AdminSellersRouteImport } from './routes/admin.sellers'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as ApiTryOnRouteImport } from './routes/api.try-on'
 import { Route as SellerIndexRouteImport } from './routes/seller.index'
+import { Route as SellerImportRouteImport } from './routes/seller.import'
 import { Route as SellerMoneyRouteImport } from './routes/seller.money'
 import { Route as SellerProductsRouteImport } from './routes/seller.products'
 import { Route as SellerProfileRouteImport } from './routes/seller.profile'
+import { Route as SellerReportRouteImport } from './routes/seller.report'
+import { Route as SellerStockRouteImport } from './routes/seller.stock'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
 
@@ -206,6 +209,11 @@ const SellerIndexRoute = SellerIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SellerRoute,
 } as any)
+const SellerImportRoute = SellerImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => SellerRoute,
+} as any)
 const SellerMoneyRoute = SellerMoneyRouteImport.update({
   id: '/money',
   path: '/money',
@@ -219,6 +227,16 @@ const SellerProductsRoute = SellerProductsRouteImport.update({
 const SellerProfileRoute = SellerProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => SellerRoute,
+} as any)
+const SellerReportRoute = SellerReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => SellerRoute,
+} as any)
+const SellerStockRoute = SellerStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
   getParentRoute: () => SellerRoute,
 } as any)
 const ShopCategorySlugRoute = ShopCategorySlugRouteImport.update({
@@ -262,9 +280,12 @@ export interface FileRoutesByFullPath {
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/report': typeof SellerReportRoute
+  '/seller/stock': typeof SellerStockRoute
   '/admin/': typeof AdminIndexRoute
   '/seller/': typeof SellerIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
@@ -297,9 +318,12 @@ export interface FileRoutesByTo {
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/report': typeof SellerReportRoute
+  '/seller/stock': typeof SellerStockRoute
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
   '/seller': typeof SellerIndexRoute
@@ -337,9 +361,12 @@ export interface FileRoutesById {
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
   '/seller/profile': typeof SellerProfileRoute
+  '/seller/report': typeof SellerReportRoute
+  '/seller/stock': typeof SellerStockRoute
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/seller/': typeof SellerIndexRoute
@@ -378,9 +405,12 @@ export interface FileRouteTypes {
     | '/admin/sellers'
     | '/admin/settings'
     | '/api/try-on'
+    | '/seller/import'
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/report'
+    | '/seller/stock'
     | '/admin/'
     | '/seller/'
     | '/category/$slug'
@@ -413,9 +443,12 @@ export interface FileRouteTypes {
     | '/admin/sellers'
     | '/admin/settings'
     | '/api/try-on'
+    | '/seller/import'
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/report'
+    | '/seller/stock'
     | '/'
     | '/admin'
     | '/seller'
@@ -452,9 +485,12 @@ export interface FileRouteTypes {
     | '/admin/sellers'
     | '/admin/settings'
     | '/api/try-on'
+    | '/seller/import'
     | '/seller/money'
     | '/seller/products'
     | '/seller/profile'
+    | '/seller/report'
+    | '/seller/stock'
     | '/_shop/'
     | '/admin/'
     | '/seller/'
@@ -695,6 +731,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SellerIndexRouteImport
       parentRoute: typeof SellerRoute
     }
+    '/seller/import': {
+      id: '/seller/import'
+      path: '/import'
+      fullPath: '/seller/import'
+      preLoaderRoute: typeof SellerImportRouteImport
+      parentRoute: typeof SellerRoute
+    }
     '/seller/money': {
       id: '/seller/money'
       path: '/money'
@@ -714,6 +757,20 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/seller/profile'
       preLoaderRoute: typeof SellerProfileRouteImport
+      parentRoute: typeof SellerRoute
+    }
+    '/seller/report': {
+      id: '/seller/report'
+      path: '/report'
+      fullPath: '/seller/report'
+      preLoaderRoute: typeof SellerReportRouteImport
+      parentRoute: typeof SellerRoute
+    }
+    '/seller/stock': {
+      id: '/seller/stock'
+      path: '/stock'
+      fullPath: '/seller/stock'
+      preLoaderRoute: typeof SellerStockRouteImport
       parentRoute: typeof SellerRoute
     }
     '/_shop/category/$slug': {
@@ -808,16 +865,22 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface SellerRouteChildren {
+  SellerImportRoute: typeof SellerImportRoute
   SellerMoneyRoute: typeof SellerMoneyRoute
   SellerProductsRoute: typeof SellerProductsRoute
   SellerProfileRoute: typeof SellerProfileRoute
+  SellerReportRoute: typeof SellerReportRoute
+  SellerStockRoute: typeof SellerStockRoute
   SellerIndexRoute: typeof SellerIndexRoute
 }
 
 const SellerRouteChildren: SellerRouteChildren = {
+  SellerImportRoute: SellerImportRoute,
   SellerMoneyRoute: SellerMoneyRoute,
   SellerProductsRoute: SellerProductsRoute,
   SellerProfileRoute: SellerProfileRoute,
+  SellerReportRoute: SellerReportRoute,
+  SellerStockRoute: SellerStockRoute,
   SellerIndexRoute: SellerIndexRoute,
 }
 

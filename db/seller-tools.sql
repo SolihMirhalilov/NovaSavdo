@@ -218,6 +218,26 @@ drop trigger if exists orders_stock_variants on public.orders;
 create trigger orders_stock_variants after update of status on public.orders
   for each row execute function public.order_status_stock_variants();
 
+-- Seller: the plain «Остаток» box stays for products without sizes on record; with sizes the count goes through
+-- «+»/«−» or the stocktake, so the total always matches the sizes.
+create or replace function public.seller_set_stock(_product uuid, _quantity integer) returns integer
+language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.is_product_seller(_product) or public.has_role(auth.uid(),'admin')) then raise exception 'forbidden'; end if;
+  if _quantity is null or _quantity < 0 or _quantity > 100000 then raise exception 'invalid_quantity'; end if;
+  if exists (select 1 from product_variants where product_id = _product)
+     and _quantity is distinct from (select quantity from inventory where product_id = _product) then
+    raise exception 'stock_by_size';
+  end if;
+  perform set_config('app.stock_reason', 'adjustment', true);
+  perform set_config('app.stock_note', 'Продавец', true);
+  insert into inventory(product_id, quantity) values (_product, _quantity)
+    on conflict (product_id) do update set quantity = excluded.quantity, updated_at = now();
+  return _quantity;
+end $$;
+revoke all on function public.seller_set_stock(uuid, integer) from public, anon;
+grant execute on function public.seller_set_stock(uuid, integer) to authenticated;
+
 -- Seller: low-stock threshold of the own shop.
 create or replace function public.seller_set_low_stock(_seller uuid, _threshold integer) returns integer
 language plpgsql security definer set search_path = public as $$

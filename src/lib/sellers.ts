@@ -32,6 +32,8 @@ export function sellerError(message: string): string {
     return "Аккаунт с такой почтой не найден. Пусть продавец сначала зарегистрируется на сайте.";
   if (message.includes("part_cancelled")) return "Заказ отменён, статус менять нельзя.";
   if (message.includes("part_not_found")) return "Часть заказа не найдена.";
+  if (message.includes("stock_by_size"))
+    return "Остаток этого товара ведётся по размерам: измените его на странице «Склад».";
   if (message.includes("invalid_quantity")) return "Остаток должен быть от 0 до 100 000.";
   if (message.includes("seller_not_found")) return "Продавец не найден.";
   if (message.includes("sellers_slug_key")) return "Такой адрес магазина уже занят.";

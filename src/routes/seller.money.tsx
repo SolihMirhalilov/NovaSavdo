@@ -9,6 +9,7 @@ import {
   type SellerBalance,
   type SellerPayout,
 } from "@/lib/sellers";
+import { showMoneyPage } from "@/lib/sellerTools";
 
 export const Route = createFileRoute("/seller/money")({ component: Page });
 
@@ -36,6 +37,28 @@ function Page() {
       setPayouts(p.data ?? []);
     })();
   }, [seller.id]);
+  if (!showMoneyPage(seller))
+    return (
+      <div className="max-w-2xl">
+        <PageHeader title="Деньги" />
+        <Card className="space-y-2 text-sm">
+          {seller.is_own ? (
+            <p>Это магазин Nuqta, расчётов с ним нет.</p>
+          ) : (
+            <>
+              <p>
+                До {seller.commission_free_until} у вас пробный период: покупатели платят вам
+                напрямую, на ваш Payme, Click или наличными, и комиссии нет.
+              </p>
+              <p className="text-muted-foreground">
+                Отмечайте оплату кнопкой «Оплачено» в заказе. Эта страница откроется, когда
+                закончится пробный период.
+              </p>
+            </>
+          )}
+        </Card>
+      </div>
+    );
   if (err) return <ErrorBox error={err} />;
   if (!payouts) return <Loading />;
   const n = (v: number | undefined) => formatUZS(Number(v ?? 0));

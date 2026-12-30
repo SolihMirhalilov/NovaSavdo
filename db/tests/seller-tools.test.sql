@@ -34,6 +34,8 @@ select pg_temp.fails($$select public.seller_stock_move((select id from products 
 with u as (update product_variants set stock=100 returning 1) select pg_temp.ok((select count(*) from u)=0, 'direct size edits change nothing');
 select pg_temp.ok((select count(*) from seller_stock_moves where product_id=(select id from products where slug='jacket'))=5, 'history: 3 stocktake rows + 2 moves');
 select pg_temp.ok((select created_by from seller_stock_moves where reason='incoming')='00000000-0000-0000-0000-0000000000c1', 'history keeps who changed it');
+select pg_temp.fails($$select public.seller_set_stock((select id from products where slug='jacket'), 50)$$, 'plain stock box refused once sizes are on record');
+select pg_temp.ok(public.seller_set_stock((select id from products where slug='pants'), 4)=4, 'plain stock box still works without sizes');
 select public.seller_set_low_stock((select id from sellers where slug='emeralds'), 3);
 reset role;
 select pg_temp.ok((select low_stock_threshold from sellers where slug='emeralds')=3, 'low stock threshold saved');

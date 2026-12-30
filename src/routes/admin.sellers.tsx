@@ -399,6 +399,8 @@ function Balances({ sellers }: { sellers: Seller[] }) {
       <p className="mb-3 max-w-2xl text-sm text-muted-foreground">
         «Продано» и «Комиссия» считаются по доставленным заказам. «К выплате» — то, что магазин
         заработал минус уже выплаченное. «В пути» — части заказов, которые ещё не доставлены.
+        «Получил сам» — заказы, которые покупатель оплатил магазину напрямую (магазин отметил
+        «Оплачено»): их Nuqta не выплачивает, а комиссия с них вычитается из «К выплате».
       </p>
       {err ? (
         <ErrorBox error={err} />
@@ -414,6 +416,7 @@ function Balances({ sellers }: { sellers: Seller[] }) {
               <Th>Выплачено</Th>
               <Th>К выплате</Th>
               <Th>В пути</Th>
+              <Th>Получил сам</Th>
               <Th />
             </tr>
           </thead>
@@ -426,6 +429,7 @@ function Balances({ sellers }: { sellers: Seller[] }) {
                 <Td>{n(b.paid)}</Td>
                 <Td className={Number(b.due) > 0 ? "font-bold text-primary" : ""}>{n(b.due)}</Td>
                 <Td className="text-muted-foreground">{n(b.pending_payout)}</Td>
+                <Td className="text-muted-foreground">{n(b.collected_by_shop)}</Td>
                 <Td>
                   <Btn variant="outline" onClick={() => setPay(b)}>
                     <Banknote className="h-4 w-4" />

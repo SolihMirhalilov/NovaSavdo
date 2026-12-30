@@ -1,6 +1,16 @@
 import type React from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { LogOut, Menu, Package, ShoppingBag, Store, Wallet } from "lucide-react";
+import {
+  BarChart3,
+  Boxes,
+  FileUp,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  Store,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field, Select } from "@/components/admin/ui";
@@ -9,6 +19,7 @@ import { Logo } from "@/components/shop/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { SellerContext, useSellerAccount } from "@/lib/sellers";
+import { showMoneyPage } from "@/lib/sellerTools";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/seller")({
@@ -21,7 +32,10 @@ export const Route = createFileRoute("/seller")({
 
 const nav = [
   { to: "/seller", label: "Заказы", icon: ShoppingBag },
-  { to: "/seller/products", label: "Товары и остатки", icon: Package },
+  { to: "/seller/products", label: "Товары", icon: Package },
+  { to: "/seller/stock", label: "Склад", icon: Boxes },
+  { to: "/seller/import", label: "Загрузка списком", icon: FileUp },
+  { to: "/seller/report", label: "Отчёт", icon: BarChart3 },
   { to: "/seller/money", label: "Деньги", icon: Wallet },
   { to: "/seller/profile", label: "Магазин", icon: Store },
 ] as const;
@@ -96,19 +110,22 @@ function SellerLayout() {
             )}
           </div>
           <nav className="space-y-0.5">
-            {nav.map(({ to, label, icon: I }) => (
-              <Link
-                key={to}
-                to={to}
-                onClick={() => setOpen(false)}
-                activeOptions={{ exact: to === "/seller" }}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
-                activeProps={{ className: "bg-sidebar-accent text-primary" }}
-              >
-                <I className="h-4 w-4" />
-                {label}
-              </Link>
-            ))}
+            {nav
+              // While a shop takes payment itself (trial), there is nothing to settle with Nuqta yet.
+              .filter((n) => n.to !== "/seller/money" || showMoneyPage(seller))
+              .map(({ to, label, icon: I }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setOpen(false)}
+                  activeOptions={{ exact: to === "/seller" }}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
+                  activeProps={{ className: "bg-sidebar-accent text-primary" }}
+                >
+                  <I className="h-4 w-4" />
+                  {label}
+                </Link>
+              ))}
           </nav>
         </aside>
         {open && (

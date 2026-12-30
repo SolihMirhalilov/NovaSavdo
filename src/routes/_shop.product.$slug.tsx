@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Heart, Minus, Plus, ShieldCheck, Truck, WandSparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackProductView } from "@/lib/track";
 import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
 import { ProductBadges } from "@/components/shop/ProductBadges";
@@ -45,6 +46,9 @@ function ProductView({ slug }: { slug: string }) {
   const categories = useStore((s) => s.categories);
   const favorites = useStore((s) => s.favorites);
   const p = products.find((x) => x.slug === slug);
+  useEffect(() => {
+    if (p?.id) trackProductView(p.id);
+  }, [p?.id]);
   const [img, setImg] = useState(0);
   const [qty, setQty] = useState(1);
   const mySizes = useStore((s) => s.mySizes);

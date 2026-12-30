@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Btn, Card, Field, PageHeader, errMsg } from "@/components/admin/ui";
 import { uploadImage } from "@/components/admin/upload";
 import { supabase } from "@/integrations/supabase/client";
+import { TelegramAlerts } from "@/components/seller/TelegramAlerts";
 import { sellerError, useCurrentSeller } from "@/lib/sellers";
 
 export const Route = createFileRoute("/seller/profile")({ component: Page });
@@ -109,6 +110,7 @@ function Page() {
           Статус и комиссию меняет администратор Nuqta.
         </p>
       </Card>
+      <TelegramAlerts sellerId={seller.id} />
     </div>
   );
 }

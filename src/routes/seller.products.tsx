@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -23,7 +23,7 @@ function Page() {
       supabase
         .from("products")
         .select(
-          "*, brands(name), product_images(id,url,sort_order), product_outfit_images(id,color,image_url), inventory(quantity)",
+          "*, brands(name), product_images(id,url,sort_order), product_outfit_images(id,color,image_url), inventory(quantity), product_variants(id)",
         )
         .eq("seller_id", seller.id)
         .order("created_at", { ascending: false }),
@@ -123,7 +123,13 @@ function Page() {
                 <Td>{r.sku}</Td>
                 <Td>{formatUZS(Number(r.price))}</Td>
                 <Td>
-                  <StockInput product={r.id} value={qty(r)} onSaved={() => void load()} />
+                  {(r as ProductRow & { product_variants?: unknown[] }).product_variants?.length ? (
+                    <Link to="/seller/stock" className="whitespace-nowrap text-primary underline">
+                      {qty(r)} шт. по размерам
+                    </Link>
+                  ) : (
+                    <StockInput product={r.id} value={qty(r)} onSaved={() => void load()} />
+                  )}
                 </Td>
                 <Td>
                   <Btn

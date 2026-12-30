@@ -58,6 +58,20 @@ begin
 end $$;
 revoke all on function public.seller_balances() from public, anon;
 grant execute on function public.seller_balances() to authenticated;
+-- Seller: set stock of an own product (logged like an admin adjustment).
+create or replace function public.seller_set_stock(_product uuid, _quantity integer) returns integer
+language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.is_product_seller(_product) or public.has_role(auth.uid(),'admin')) then raise exception 'forbidden'; end if;
+  if _quantity is null or _quantity < 0 or _quantity > 100000 then raise exception 'invalid_quantity'; end if;
+  perform set_config('app.stock_reason', 'adjustment', true);
+  perform set_config('app.stock_note', 'Продавец', true);
+  insert into inventory(product_id, quantity) values (_product, _quantity)
+    on conflict (product_id) do update set quantity = excluded.quantity, updated_at = now();
+  return _quantity;
+end $$;
+revoke all on function public.seller_set_stock(uuid, integer) from public, anon;
+grant execute on function public.seller_set_stock(uuid, integer) to authenticated;
 -- Sellers edit their own sizes/colours directly again, as db/sellers.sql allows.
 drop policy if exists "seller own rows" on public.product_variants;
 create policy "seller own rows" on public.product_variants for all to authenticated

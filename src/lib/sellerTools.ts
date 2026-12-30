@@ -327,10 +327,11 @@ export const IMPORT_TEMPLATE =
   "Куртка зимняя;450000;520000;;M, L, XL;Чёрный, Бежевый;6;Тёплая куртка на синтепоне;https://…/1.jpg https://…/2.jpg;\n";
 
 /**
- * The Telegram bot that sends shops their new orders (without «@»). Empty until the owner picks the bot:
- * the cabinet then shows the command to send instead of a ready link.
+ * The Telegram bot that posts shops' orders to their groups (without «@»), picked by the owner on 30 Dec.
+ * The bot patch in bots/nuqta-tg-bot must run on the worker that serves this bot.
+ * Empty: the admin shows only the command to send instead of a ready «startgroup» link.
  */
-export const SELLER_ALERT_BOT = "";
+export const SELLER_ALERT_BOT = "nuqtamarket_bot";
 
 /** The command the owner sends in a shop's Telegram group to connect it. */
 export function telegramGroupCommand(code: string, bot: string = SELLER_ALERT_BOT): string {

@@ -1696,7 +1696,19 @@ const DICT: Record<string, [string, string]> = {
 "Всё о партнёрстве": [
 "Hamkorlik haqida batafsil",
 "All about partnership"
-]
+],
+"Получать этапы в Telegram": [
+  "Bosqichlarni Telegramda olish",
+  "Get order updates in Telegram",
+],
+"Открываем Telegram…": [
+  "Telegram ochilmoqda…",
+  "Opening Telegram…",
+],
+"Не получилось подключить Telegram. Попробуйте ещё раз чуть позже.": [
+  "Telegramni ulab bo'lmadi. Birozdan keyin qayta urinib ko'ring.",
+  "Couldn't connect Telegram. Please try again a bit later.",
+],
 };
 
 export function tr(ru: string): string {

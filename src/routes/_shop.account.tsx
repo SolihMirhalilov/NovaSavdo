@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { GoogleSignInButton, GoogleSignInNote } from "@/components/shop/GoogleSignIn";
+import { OrderTelegramButton } from "@/components/shop/OrderTelegramButton";
 import {
   customerAvatar, customerName, fetchMyAccountOrders, fillProfile, loadServerProfile, mergeOrders, saveServerProfile, signOutCustomer, useCustomer,
 } from "@/lib/customerAuth";
@@ -151,6 +152,7 @@ function OrderCard({ order: o, onChanged }: { order: Order; onChanged?: () => vo
         );
       })}</ul>
       <p className={cn("mt-2 font-extrabold", cancelled && "text-muted-foreground line-through")}>{formatUZS(o.total)}</p>
+      {!cancelled && o.status !== "delivered" && <OrderTelegramButton orderId={o.id} phone={o.phone} className="mt-3" />}
       {cancelled && o.cancelledBy && <p className="mt-2 text-xs text-muted-foreground">{o.cancelledBy === "customer" ? tr("Вы отменили этот заказ.") : tr("Магазин отменил этот заказ.")}</p>}
       {canCustomerCancel(o.status) && (asking ? (
         <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">

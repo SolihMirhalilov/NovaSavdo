@@ -1010,6 +1010,12 @@ export type Database = {
           { foreignKeyName: "seller_members_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
         ]
       }
+      assembly_points: {
+        Row: { address: string; created_at: string; hours: string | null; id: string; is_active: boolean; landmark: string | null; map_url: string | null; name: string; phone: string | null; updated_at: string }
+        Insert: { address: string; created_at?: string; hours?: string | null; id?: string; is_active?: boolean; landmark?: string | null; map_url?: string | null; name: string; phone?: string | null; updated_at?: string }
+        Update: { address?: string; created_at?: string; hours?: string | null; id?: string; is_active?: boolean; landmark?: string | null; map_url?: string | null; name?: string; phone?: string | null; updated_at?: string }
+        Relationships: []
+      }
       seller_orders: {
         Row: { created_at: string; discount: number; id: string; items_count: number; order_id: string; seller_id: string; seller_note: string | null; status: string; status_changed_at: string | null; subtotal: number; total: number; updated_at: string; order_number: number | null; commission_percent: number; commission: number; payout: number; paid_at: string | null; paid_method: string | null; paid_by: string | null; notified_at: string | null }
         Insert: { created_at?: string; discount?: number; id?: string; items_count?: number; order_id: string; seller_id: string; seller_note?: string | null; status?: string; status_changed_at?: string | null; subtotal?: number; total?: number; updated_at?: string; order_number?: number | null; commission_percent?: number; commission?: number; payout?: number; paid_at?: string | null; paid_method?: string | null; paid_by?: string | null; notified_at?: string | null }

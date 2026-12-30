@@ -12,7 +12,7 @@ for (const [name, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     await page.goto("http://localhost:5173/sell", { waitUntil: "networkidle", timeout: 120000 });
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `preview-shots/${name}-uz.png`, fullPage: true });
-    await page.getByRole("button", { name: "RU", exact: true }).first().click();
+    await page.locator("select:visible").first().selectOption("ru");
     await page.waitForTimeout(2000);
     await page.screenshot({ path: `preview-shots/${name}-ru.png`, fullPage: true });
     await page.locator("#apply button[type=submit]").click();

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingFunction } from "@/lib/sellerPromo";
 import { storePhone } from "./contacts";
 import type { OutfitCountTier } from "./outfit";
 import { normalizeTiers, type QuantityTier } from "./quantityDiscount";
@@ -138,12 +139,20 @@ export async function fetchQuantityTiers(): Promise<QuantityTier[]> {
   return normalizeTiers((data ?? []).map((r) => ({ minimumQuantity: r.minimum_quantity, percent: r.discount_percentage })));
 }
 
-export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
-  const { data, error } = await supabase.rpc("place_order", {
-    _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items,
-  });
+type PlacedOrder = { id: string; number: number; total: number; quantityDiscountPercent?: number; itemCount?: number; promoApplied?: boolean };
+
+export async function placeOrder(input: { customerName: string; phone: string; address?: string; comment?: string; promo?: string; items: { productId: string; quantity: number; size?: string; color?: string; outfitGroupId?: string }[] }) {
+  const args = { _name: input.customerName, _phone: input.phone, _address: input.address ?? "", _comment: input.comment ?? "", _items: input.items };
+  // place_order_v2 adds shop look discounts and promo codes (db/seller-promo.sql). Until that file is run,
+  // orders without a code go through place_order as before; a code can't be used yet.
+  const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string; code?: string } | null }>;
+  const v2 = await rpc("place_order_v2", { ...args, _promo: input.promo || null });
+  if (!v2.error) return v2.data as PlacedOrder;
+  if (!isMissingFunction(v2.error)) throw new Error(v2.error.message);
+  if (input.promo) throw new Error("promo_unavailable");
+  const { data, error } = await supabase.rpc("place_order", args);
   if (error) throw new Error(error.message);
-  return data as { id: string; number: number; total: number; quantityDiscountPercent?: number; itemCount?: number };
+  return data as PlacedOrder;
 }
 
 /** Buyer cancels their own order; the server checks the phone and that it is not yet being prepared. */

@@ -3,6 +3,8 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { OrderSummary } from "@/components/shop/OrderSummary";
+import { PromoCodeField } from "@/components/shop/PromoCodeField";
+import { promoErrorKind, type PromoCheck } from "@/lib/sellerPromo";
 import { cartLines } from "@/lib/cart";
 import { checkoutSchema } from "@/lib/checkout";
 import { meta } from "@/lib/meta";
@@ -25,6 +27,7 @@ function Checkout() {
   const categories = useStore((s) => s.categories);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [promo, setPromo] = useState<{ code: string; check: PromoCheck } | null>(null);
   if (!lines.length) return <div className="py-20 text-center"><h1 className="text-xl font-bold">{tr("Корзина пуста")}</h1><Link to="/catalog" className="mt-3 inline-block text-primary">{tr("Перейти в каталог")}</Link></div>;
 
   // Clothes and shoes need a size before the order goes out; the cart is where it's picked.
@@ -44,10 +47,16 @@ function Checkout() {
     if (!r.success) { setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]))); return; }
     setErrors({}); setBusy(true);
     try {
-      const order = await orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined });
+      const order = await orderService.create({ ...r.data, address: r.data.address || undefined, comment: r.data.comment || undefined }, promo?.code);
       navigate({ to: "/order-success", search: { n: order.number } });
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
+      const promoKind = promoErrorKind(m);
+      if (promoKind) {
+        setPromo(null);
+        toast.error(promoKind === "not_for_cart" ? tr("Этот промокод не подходит к вещам в корзине. Уберите его и оформите заказ ещё раз.") : tr("Промокод уже не действует. Мы его убрали, оформите заказ ещё раз."));
+        return;
+      }
       toast.error(m.includes("out_of_stock") ? "Kechirasiz, ba'zi mahsulotlar omborda yetarli emas" : "Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.");
     } finally { setBusy(false); }
   };
@@ -60,6 +69,7 @@ function Checkout() {
           <Field name="customerName" label={tr("Имя *")} defaultValue={profile.name} error={errors.customerName} autoComplete="name" />
           <Field name="phone" label={tr("Телефон *")} type="tel" placeholder="+998 90 123 45 67" defaultValue={profile.phone} error={errors.phone} autoComplete="tel" />
           <Field name="address" label={tr("Адрес доставки")} defaultValue={profile.address} error={errors.address} autoComplete="street-address" />
+          <PromoCodeField lines={lines} value={promo} onChange={setPromo} />
           <label className="block space-y-1.5"><span className="text-sm font-semibold">{tr("Комментарий")}</span><textarea name="comment" rows={3} maxLength={500} className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-primary" /></label>
           <p className="rounded-xl bg-primary/5 p-3 text-sm text-muted-foreground">{tr("Онлайн-оплата не нужна. После оформления менеджер позвонит вам, чтобы подтвердить заказ и доставку.")}</p>
         </div>

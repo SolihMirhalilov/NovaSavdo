@@ -1,9 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const { rpc } = vi.hoisted(() => ({
+  rpc: vi.fn(() => ({
+    then: (_ok: unknown, fail: (e: unknown) => unknown) => fail(new Error("offline")),
+  })),
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from: vi.fn() } }));
 import { isShopSlug, logShopVisit, shopUrl } from "@/lib/shopPage";
 
 const memory = () => {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+  };
 };
 
 describe("shop link", () => {
@@ -22,9 +32,10 @@ describe("shop link", () => {
     expect(logShopVisit("xway", "page", s)).toBe(false);
     expect(logShopVisit("xway", "ref", s)).toBe(true);
     expect(logShopVisit("emeralds", "page", s)).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(3);
   });
   it("ignores bad slugs and works without storage", () => {
     expect(logShopVisit("<script>", "ref", memory())).toBe(false);
-    expect(logShopVisit("xway", "page", undefined)).toBe(false);
+    expect(logShopVisit("xway", "page", null)).toBe(false);
   });
 });

@@ -46,6 +46,7 @@ import { Route as SellerProductsRouteImport } from './routes/seller.products'
 import { Route as SellerProfileRouteImport } from './routes/seller.profile'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
+import { Route as ShopShopSlugRouteImport } from './routes/_shop.shop.$slug'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/_shop',
@@ -231,6 +232,11 @@ const ShopProductSlugRoute = ShopProductSlugRouteImport.update({
   path: '/product/$slug',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopShopSlugRoute = ShopShopSlugRouteImport.update({
+  id: '/shop/$slug',
+  path: '/shop/$slug',
+  getParentRoute: () => ShopRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/seller/': typeof SellerIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
   '/product/$slug': typeof ShopProductSlugRoute
+  '/shop/$slug': typeof ShopShopSlugRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof ShopAboutRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/seller': typeof SellerIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
   '/product/$slug': typeof ShopProductSlugRoute
+  '/shop/$slug': typeof ShopShopSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/seller/': typeof SellerIndexRoute
   '/_shop/category/$slug': typeof ShopCategorySlugRoute
   '/_shop/product/$slug': typeof ShopProductSlugRoute
+  '/_shop/shop/$slug': typeof ShopShopSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/seller/'
     | '/category/$slug'
     | '/product/$slug'
+    | '/shop/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/seller'
     | '/category/$slug'
     | '/product/$slug'
+    | '/shop/$slug'
   id:
     | '__root__'
     | '/_shop'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/seller/'
     | '/_shop/category/$slug'
     | '/_shop/product/$slug'
+    | '/_shop/shop/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -730,6 +742,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductSlugRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/_shop/shop/$slug': {
+      id: '/_shop/shop/$slug'
+      path: '/shop/$slug'
+      fullPath: '/shop/$slug'
+      preLoaderRoute: typeof ShopShopSlugRouteImport
+      parentRoute: typeof ShopRoute
+    }
   }
 }
 
@@ -748,6 +767,7 @@ interface ShopRouteChildren {
   ShopIndexRoute: typeof ShopIndexRoute
   ShopCategorySlugRoute: typeof ShopCategorySlugRoute
   ShopProductSlugRoute: typeof ShopProductSlugRoute
+  ShopShopSlugRoute: typeof ShopShopSlugRoute
 }
 
 const ShopRouteChildren: ShopRouteChildren = {
@@ -765,6 +785,7 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopIndexRoute: ShopIndexRoute,
   ShopCategorySlugRoute: ShopCategorySlugRoute,
   ShopProductSlugRoute: ShopProductSlugRoute,
+  ShopShopSlugRoute: ShopShopSlugRoute,
 }
 
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)

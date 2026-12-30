@@ -75,6 +75,10 @@ export interface OrderItem {
   outfitRuleId?: string;
   outfitDiscountPercent?: number;
   quantityDiscountPercent?: number;
+  /** Where the item is: in China, in cargo, delivered (set by the admin on the order). */
+  deliveryStage?: "china" | "cargo" | "delivered";
+  /** When it left China, YYYY-MM-DD. */
+  chinaDepartedAt?: string;
 }
 
 export interface Order {

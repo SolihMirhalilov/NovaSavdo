@@ -2,6 +2,26 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Принят": [
+"Qabul qilindi",
+"Received"
+],
+"Выкуплен в Китае": [
+"Xitoyda sotib olindi",
+"Bought in China"
+],
+"В карго": [
+"Kargoda",
+"In cargo"
+],
+"Этапы заказа": [
+"Buyurtma bosqichlari",
+"Order steps"
+],
+"в Ташкенте около {date}": [
+"Toshkentga taxminan {date}",
+"in Tashkent around {date}"
+],
 "Примерить на себе": [
 "O'zingizda kiyib ko'ring",
 "Try it on yourself"

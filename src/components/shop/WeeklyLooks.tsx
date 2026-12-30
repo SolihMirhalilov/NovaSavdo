@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { formatUZS } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { itemsWord, tr, trf } from "@/lib/tr";
-import { fetchWeeklyLooks, lookItemsParam, lookTitle, shownWeeklyLooks, type WeeklyLook } from "@/lib/weeklyLooks";
+import {
+  fetchWeeklyLooks,
+  lookItemsParam,
+  lookTitle,
+  shownWeeklyLooks,
+  type WeeklyLook,
+} from "@/lib/weeklyLooks";
 import { OutfitCanvas } from "./OutfitCanvas";
 
 /**
@@ -18,8 +24,14 @@ export function WeeklyLooks() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchWeeklyLooks().then((l) => { if (!cancelled) setLooks(l); }).catch(() => undefined);
-    return () => { cancelled = true; };
+    fetchWeeklyLooks()
+      .then((l) => {
+        if (!cancelled) setLooks(l);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const shown = shownWeeklyLooks(looks, products);
@@ -30,9 +42,16 @@ export function WeeklyLooks() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold sm:text-2xl">{tr("Образы недели")}</h2>
-          <p className="text-sm text-muted-foreground">{tr("Готовые луки из вещей разных магазинов. Поменяйте любую вещь и купите весь образ одним заказом.")}</p>
+          <p className="text-sm text-muted-foreground">
+            {tr(
+              "Готовые луки из вещей разных магазинов. Поменяйте любую вещь и купите весь образ одним заказом.",
+            )}
+          </p>
         </div>
-        <Link to="/create-your-look" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-primary sm:inline-flex">
+        <Link
+          to="/create-your-look"
+          className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-primary sm:inline-flex"
+        >
           {tr("Собрать свой")} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -40,14 +59,25 @@ export function WeeklyLooks() {
         {shown.map(({ look, items }) => {
           const total = items.reduce((s, i) => s + i.product.price, 0);
           return (
-            <article key={look.id} className="w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl border bg-card sm:w-auto">
-              <Link to="/create-your-look" search={{ items: lookItemsParam(items) }} className="block aspect-[10/11] bg-muted/50 p-3">
+            <article
+              key={look.id}
+              className="w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl border bg-card sm:w-auto"
+            >
+              <Link
+                to="/create-your-look"
+                search={{ items: lookItemsParam(items) }}
+                className="block aspect-[10/11] bg-muted/50 p-3"
+              >
                 <OutfitCanvas items={items} />
               </Link>
               <div className="space-y-2 p-4">
                 <h3 className="line-clamp-1 font-bold">{lookTitle(look, locale)}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {trf("{n} {items} · {sum}", { n: items.length, items: itemsWord(items.length), sum: formatUZS(total) })}
+                  {trf("{n} {items} · {sum}", {
+                    n: items.length,
+                    items: itemsWord(items.length),
+                    sum: formatUZS(total),
+                  })}
                 </p>
                 <Link
                   to="/create-your-look"

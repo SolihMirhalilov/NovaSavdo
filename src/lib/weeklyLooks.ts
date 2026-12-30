@@ -20,7 +20,8 @@ export const WEEKLY_LOOK_MAX_ITEMS = 8;
 /** A look with fewer pieces on sale than this is not a look any more, so it is hidden. */
 export const WEEKLY_LOOK_MIN_ITEMS = 2;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Product ids: uuids in the database, shorter hex ids in older seed data. Anything else is dropped. */
+const PRODUCT_ID = /^[0-9a-f][0-9a-f-]{7,35}$/i;
 
 /** Reads the items column, dropping anything that is not {productId, color?}; repeats count once. */
 export function parseLookItems(raw: unknown): WeeklyLookItem[] {
@@ -31,9 +32,13 @@ export function parseLookItems(raw: unknown): WeeklyLookItem[] {
     if (!it || typeof it !== "object") continue;
     const productId = (it as { productId?: unknown }).productId;
     const color = (it as { color?: unknown }).color;
-    if (typeof productId !== "string" || !UUID.test(productId) || seen.has(productId)) continue;
+    if (typeof productId !== "string" || !PRODUCT_ID.test(productId) || seen.has(productId))
+      continue;
     seen.add(productId);
-    out.push({ productId, color: typeof color === "string" && color.trim() ? color.trim().slice(0, 30) : undefined });
+    out.push({
+      productId,
+      color: typeof color === "string" && color.trim() ? color.trim().slice(0, 30) : undefined,
+    });
     if (out.length >= WEEKLY_LOOK_MAX_ITEMS) break;
   }
   return out;
@@ -64,7 +69,10 @@ export function lookTitle(look: WeeklyLook, locale: "ru" | "uz" | "en"): string 
 }
 
 /** The look's pieces that can be bought now, in the admin's order. */
-export function availableLookItems(look: WeeklyLook, products: Product[]): { product: Product; color?: string }[] {
+export function availableLookItems(
+  look: WeeklyLook,
+  products: Product[],
+): { product: Product; color?: string }[] {
   const byId = new Map(products.map((p) => [p.id, p]));
   return look.items.flatMap((it) => {
     const product = byId.get(it.productId);
@@ -85,7 +93,11 @@ export function shownWeeklyLooks(looks: WeeklyLook[], products: Product[]) {
 
 /** The builder's `items` search value: "id~colour,id". Colours lose the separators they can't carry. */
 export function lookItemsParam(items: { product: Product; color?: string }[]): string {
-  return items.map(({ product, color }) => (color ? `${product.id}~${color.replace(/[~,]/g, " ")}` : product.id)).join(",");
+  return items
+    .map(({ product, color }) =>
+      color ? `${product.id}~${color.replace(/[~,]/g, " ")}` : product.id,
+    )
+    .join(",");
 }
 
 /** Reads the builder's `items` search value back; anything malformed is skipped. */

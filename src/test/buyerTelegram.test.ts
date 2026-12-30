@@ -12,7 +12,9 @@ describe("order steps in Telegram", () => {
   });
 
   it("builds the start link only for a real code", () => {
-    expect(orderStartLink("0123456789abcdef", "nuqta_bot")).toBe("https://t.me/nuqta_bot?start=order_0123456789abcdef");
+    expect(orderStartLink("0123456789abcdef", "nuqta_bot")).toBe(
+      "https://t.me/nuqta_bot?start=order_0123456789abcdef",
+    );
     expect(orderStartLink("0123456789ABCDEF", "nuqta_bot")).toBeNull();
     expect(orderStartLink("abc", "nuqta_bot")).toBeNull();
     expect(orderStartLink("0123456789abcdef", "")).toBeNull();

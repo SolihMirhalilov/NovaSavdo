@@ -1,62 +1,195 @@
 {
  "live-360": {
-  "vw": 360,
-  "scrollWidth": 565,
-  "canvas": {
-   "left": 113,
-   "right": 453,
-   "width": 340
+  "start": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "A.block bg-muted",
+    "IMG.aspect-square w-full object-cover",
+    "DIV.space-y-1.5 p-2",
+    "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
+    "P.text-sm font-extrabold",
+    "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font-semibold "
+   ]
   },
-  "tryOn": {
-   "left": 113,
-   "right": 453,
-   "width": 340
+  "afterSwap": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
   },
-  "sizes": {
-   "left": 29,
-   "right": 536,
-   "width": 507
+  "afterPick": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
   },
-  "pastRightEdge": [
-   "SECTION.space-y-3 lg:sticky lg:top-36",
-   "DIV.relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-m",
-   "DIV.relative h-full w-full",
-   "IMG.absolute object-contain transition-all duration-200 drop-shadow-md ",
-   "BUTTON.mx-auto flex w-full max-w-[340px] items-center justify-center gap-2 rounded-2xl ",
-   "DIV.rounded-2xl border p-3",
-   "DIV.mb-3",
-   "DIV.rounded-xl bg-primary/5 p-2.5"
-  ],
+  "errors": []
+ },
+ "live-320": {
+  "start": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "A.block bg-muted",
+    "IMG.aspect-square w-full object-cover",
+    "DIV.space-y-1.5 p-2",
+    "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
+    "P.text-sm font-extrabold",
+    "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font-semibold "
+   ]
+  },
+  "afterSwap": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
+  "afterPick": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
   "errors": []
  },
  "branch-360": {
+  "start": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "A.block bg-muted",
+    "IMG.aspect-square w-full object-cover",
+    "DIV.space-y-1.5 p-2",
+    "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
+    "P.text-sm font-extrabold",
+    "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font-semibold "
+   ]
+  },
+  "afterSwap": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
+  "afterPick": {
+   "vw": 360,
+   "scrollWidth": 360,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
+  "errors": []
+ },
+ "branch-320": {
+  "start": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "A.block bg-muted",
+    "IMG.aspect-square w-full object-cover",
+    "DIV.space-y-1.5 p-2",
+    "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
+    "P.text-sm font-extrabold",
+    "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font-semibold "
+   ]
+  },
+  "afterSwap": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
+  "afterPick": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "sidewaysScroll": 0,
+   "past": [
+    "DIV.relative aspect-square bg-muted",
+    "IMG.h-full w-full object-contain p-1",
+    "DIV.p-1.5",
+    "P.line-clamp-1 text-[11px] font-medium",
+    "P.text-xs font-bold",
+    "DIV.relative aspect-square bg-muted"
+   ]
+  },
+  "errors": []
+ },
+ "branch-360/sell": {
   "vw": 360,
   "scrollWidth": 360,
-  "canvas": {
-   "left": 16,
-   "right": 344,
-   "width": 328
-  },
-  "tryOn": {
-   "left": 16,
-   "right": 344,
-   "width": 328
-  },
-  "sizes": {
-   "left": 29,
-   "right": 331,
-   "width": 302
-  },
-  "pastRightEdge": [
-   "ARTICLE.w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[16",
-   "A.block bg-muted",
-   "IMG.aspect-square w-full object-cover",
-   "DIV.space-y-1.5 p-2",
-   "A.line-clamp-2 min-h-8 text-xs font-medium leading-4 hover:text-primary",
-   "P.text-sm font-extrabold",
-   "BUTTON.flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font",
-   "ARTICLE.w-[140px] shrink-0 snap-start overflow-hidden rounded-xl border bg-card sm:w-[16"
-  ],
-  "errors": []
+  "sidewaysScroll": 0,
+  "past": []
+ },
+ "branch-360/sellers": {
+  "vw": 360,
+  "scrollWidth": 360,
+  "sidewaysScroll": 0,
+  "past": []
+ },
+ "branch-360/": {
+  "vw": 360,
+  "scrollWidth": 360,
+  "sidewaysScroll": 0,
+  "past": [
+   "A.relative block aspect-[3/4] overflow-hidden rounded-2xl bg-muted",
+   "IMG.h-full w-full object-cover transition duration-300 group-hover:scale-105",
+   "DIV.pointer-events-none flex flex-col items-start gap-1 absolute left-2 top-2",
+   "SPAN.inline-flex items-center gap-1 rounded-full font-bold uppercase tracking-wide shadow-sm px",
+   "SPAN.normal-case",
+   "BUTTON.absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full bg-background/80 b"
+  ]
  }
 }

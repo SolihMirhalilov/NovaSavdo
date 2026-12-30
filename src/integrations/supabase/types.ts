@@ -1056,6 +1056,42 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_looks: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          items: Json
+          sort_order: number
+          title_en: string | null
+          title_ru: string
+          title_uz: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          items?: Json
+          sort_order?: number
+          title_en?: string | null
+          title_ru: string
+          title_uz?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          items?: Json
+          sort_order?: number
+          title_en?: string | null
+          title_ru?: string
+          title_uz?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

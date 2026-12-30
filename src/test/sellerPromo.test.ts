@@ -2,7 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn() } }));
 
-import { cartHasShop, isMissingFunction, isPromoCodeShape, normalizePromoCode, promoErrorKind, promoSaving, promoUnitPrice } from "@/lib/sellerPromo";
+import {
+  cartHasShop,
+  isMissingFunction,
+  isPromoCodeShape,
+  normalizePromoCode,
+  promoErrorKind,
+  promoSaving,
+  promoUnitPrice,
+} from "@/lib/sellerPromo";
 
 const line = (sellerId: string | undefined, price: number, quantity = 1, unitPrice?: number) => ({
   product: { id: `p-${price}`, price, sellerId },
@@ -35,7 +43,9 @@ describe("shop promo codes", () => {
 
   it("tells a missing database function from other errors", () => {
     expect(isMissingFunction({ code: "PGRST202", message: "x" })).toBe(true);
-    expect(isMissingFunction({ message: "Could not find the function public.place_order_v2" })).toBe(true);
+    expect(
+      isMissingFunction({ message: "Could not find the function public.place_order_v2" }),
+    ).toBe(true);
     expect(isMissingFunction({ message: "out_of_stock:Куртка" })).toBe(false);
     expect(promoErrorKind("promo_not_for_cart")).toBe("not_for_cart");
     expect(promoErrorKind("promo_invalid")).toBe("invalid");

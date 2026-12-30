@@ -22,17 +22,27 @@ export function isPromoCodeShape(code: string): boolean {
   return /^[A-Z0-9]{4,20}$/.test(code);
 }
 
-type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<{ data: T | null; error: { message: string; code?: string } | null }>;
+type Rpc = <T>(
+  fn: string,
+  args: Record<string, unknown>,
+) => Promise<{ data: T | null; error: { message: string; code?: string } | null }>;
 const rpc = () => supabase.rpc.bind(supabase) as unknown as Rpc;
 
 /** Does this code work today? null when it doesn't (or the shop discounts are not set up yet). */
 export async function checkPromoCode(raw: string): Promise<PromoCheck | null> {
   const code = normalizePromoCode(raw);
   if (!isPromoCodeShape(code)) return null;
-  const { data, error } = await rpc()<{ seller_id: string; seller_name: string; seller_slug: string; percent: number }[]>("check_promo_code", { _code: code });
+  const { data, error } = await rpc()<
+    { seller_id: string; seller_name: string; seller_slug: string; percent: number }[]
+  >("check_promo_code", { _code: code });
   const row = !error && Array.isArray(data) ? data[0] : undefined;
   if (!row) return null;
-  return { sellerId: row.seller_id, sellerName: row.seller_name, sellerSlug: row.seller_slug, percent: Number(row.percent) };
+  return {
+    sellerId: row.seller_id,
+    sellerName: row.seller_name,
+    sellerSlug: row.seller_slug,
+    percent: Number(row.percent),
+  };
 }
 
 /** Same rounding as the server: round(price * (100 - X) / 100.0). */
@@ -51,7 +61,10 @@ export interface PromoLine {
  * What the code should save on this cart: the shop's lines only, and only where the code beats the price the
  * line already has (discounts never add up). 0 when the cart has nothing from that shop.
  */
-export function promoSaving(lines: PromoLine[], promo: Pick<PromoCheck, "sellerId" | "percent">): number {
+export function promoSaving(
+  lines: PromoLine[],
+  promo: Pick<PromoCheck, "sellerId" | "percent">,
+): number {
   let saving = 0;
   for (const l of lines) {
     if (l.product.sellerId !== promo.sellerId) continue;
@@ -68,9 +81,14 @@ export function cartHasShop(lines: PromoLine[], sellerId: string): boolean {
 }
 
 /** The database does not have place_order_v2 yet (db/seller-promo.sql not run). */
-export function isMissingFunction(error: { message?: string; code?: string } | null | undefined): boolean {
+export function isMissingFunction(
+  error: { message?: string; code?: string } | null | undefined,
+): boolean {
   if (!error) return false;
-  return error.code === "PGRST202" || /could not find the function|function .* does not exist/i.test(error.message ?? "");
+  return (
+    error.code === "PGRST202" ||
+    /could not find the function|function .* does not exist/i.test(error.message ?? "")
+  );
 }
 
 /** Which message to show for a refused code. */

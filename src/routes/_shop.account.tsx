@@ -1,11 +1,16 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
 import { toast } from "sonner";
+import { GoogleSignInButton, GoogleSignInNote } from "@/components/shop/GoogleSignIn";
+import {
+  customerAvatar, customerName, fetchMyAccountOrders, fillProfile, loadServerProfile, mergeOrders, saveServerProfile, signOutCustomer, useCustomer,
+} from "@/lib/customerAuth";
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 import { ORDER_STATUS, cancelErrorKind, canCustomerCancel } from "@/lib/orderStatus";
 import { orderService, profileService } from "@/lib/services";
-import { useStore } from "@/lib/store";
+import { getState, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { tr, trf } from "@/lib/tr";
 import type { Order } from "@/lib/types";
@@ -18,21 +23,88 @@ export const Route = createFileRoute("/_shop/account")({
 const tabs = [["orders", "Заказы"], ["profile", "Личные данные"], ["favorites", "Избранное"]] as const;
 type Tab = (typeof tabs)[number][0];
 
+const TEXT = {
+  signInTitle: { uz: "Hisobingizga kiring", ru: "Войдите в аккаунт", en: "Sign in to your account" },
+  signInLead: {
+    uz: "Google bilan kirsangiz, buyurtmalaringiz va ma'lumotlaringiz istalgan qurilmada saqlanadi. Hisob birinchi kirishda yaratiladi.",
+    ru: "Войдите через Google, и ваши заказы и данные будут доступны на любом устройстве. Аккаунт создаётся при первом входе.",
+    en: "Sign in with Google and your orders and details are available on any device. The account is created on your first sign-in.",
+  },
+  signedIn: { uz: "Siz kirgansiz", ru: "Вы вошли", en: "You're signed in" },
+  signOut: { uz: "Chiqish", ru: "Выйти", en: "Sign out" },
+  signedOut: { uz: "Hisobdan chiqdingiz", ru: "Вы вышли из аккаунта", en: "You've signed out" },
+  saveFailed: {
+    uz: "Ma'lumotlar shu qurilmada saqlandi, lekin hisobga saqlanmadi.",
+    ru: "Данные сохранены на этом устройстве, но не в аккаунте.",
+    en: "Saved on this device, but not to your account.",
+  },
+} as const;
+
 function Account() {
   const [tab, setTab] = useState<Tab>("orders");
+  const locale = useStore((s) => s.locale);
+  const t = (k: keyof typeof TEXT) => TEXT[k][locale] ?? TEXT[k].ru;
   const profile = useStore((s) => s.profile);
-  const orders = useStore((s) => s.orders).filter((o) => profile.phone && o.phone === profile.phone);
+  const localOrders = useStore((s) => s.orders).filter((o) => profile.phone && o.phone === profile.phone);
   const favCount = useStore((s) => s.favorites.length);
+  const { user, ready } = useCustomer();
+  const [accountOrders, setAccountOrders] = useState<Order[]>([]);
+  const orders = user ? mergeOrders(localOrders, accountOrders) : localOrders;
   useEffect(() => { void orderService.refreshStatuses(); }, []);
+
+  const userId = user?.id;
+  const reloadAccountOrders = useCallback(() => {
+    if (!userId) { setAccountOrders([]); return; }
+    fetchMyAccountOrders(userId).then(setAccountOrders).catch(() => { /* the device's own orders still show */ });
+  }, [userId]);
+  useEffect(() => { reloadAccountOrders(); }, [reloadAccountOrders]);
+  // After signing in, fill the empty profile fields on this device from the account (or the Google name).
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    loadServerProfile(user.id).catch(() => null).then((server) => {
+      if (!alive) return;
+      const current = getState().profile;
+      const filled = fillProfile(current, server, customerName(user));
+      if (filled.name !== current.name || filled.phone !== current.phone || filled.address !== current.address) profileService.save(filled);
+    });
+    return () => { alive = false; };
+  }, [user]);
+
+  const saveProfile = (p: { name: string; phone: string; address: string }) => {
+    profileService.save(p);
+    toast.success(tr("Сохранено"));
+    if (user) saveServerProfile(user.id, p, locale).catch(() => toast.error(t("saveFailed")));
+  };
+  const signOut = async () => {
+    await signOutCustomer();
+    toast.success(t("signedOut"));
+  };
+  const avatar = user ? customerAvatar(user) : null;
+
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-extrabold">{tr("Личный кабинет")}</h1><p className="text-sm text-muted-foreground">{profile.name ? `${profile.name}, ${profile.phone}` : tr("Вы покупаете как гость — регистрация не нужна. Данные сохраняются на этом устройстве.")}</p></div>
+      <div><h1 className="text-2xl font-extrabold">{tr("Личный кабинет")}</h1>{!user && <p className="text-sm text-muted-foreground">{profile.name ? `${profile.name}, ${profile.phone}` : tr("Вы покупаете как гость — регистрация не нужна. Данные сохраняются на этом устройстве.")}</p>}</div>
+      {ready && user && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border p-4">
+          {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full object-cover" /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 font-bold text-primary">{customerName(user).slice(0, 1).toUpperCase()}</span>}
+          <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground">{t("signedIn")}</p><p className="truncate font-semibold">{customerName(user)}</p>{user.email && user.email !== customerName(user) && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}</div>
+          <button type="button" onClick={() => void signOut()} className="flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" />{t("signOut")}</button>
+        </div>
+      )}
+      {ready && !user && (
+        <div className="max-w-md space-y-3 rounded-2xl border p-5">
+          <div><h2 className="text-lg font-bold">{t("signInTitle")}</h2><p className="text-sm text-muted-foreground">{t("signInLead")}</p></div>
+          <GoogleSignInButton next="/account" />
+          <GoogleSignInNote />
+        </div>
+      )}
       <div className="flex gap-2 overflow-x-auto">{tabs.map(([key, label]) => <button key={key} onClick={() => setTab(key)} className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-semibold", key === tab ? "bg-primary text-primary-foreground" : "bg-muted")}>{tr(label)}</button>)}</div>
       {tab === "orders" && (orders.length ? (
-        <ul className="space-y-3">{orders.map((o) => <OrderCard key={o.id} order={o} />)}</ul>
+        <ul className="space-y-3">{orders.map((o) => <OrderCard key={o.id} order={o} onChanged={reloadAccountOrders} />)}</ul>
       ) : <p className="rounded-2xl bg-muted p-8 text-center text-muted-foreground">{tr("Заказов пока нет.")}</p>)}
       {tab === "profile" && (
-        <form className="max-w-md space-y-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); profileService.save({ name: String(f.get("name")).slice(0, 80), phone: String(f.get("phone")).slice(0, 20), address: String(f.get("address")).slice(0, 300) }); toast.success(tr("Сохранено")); }}>
+        <form key={`${profile.name}|${profile.phone}|${profile.address}`} className="max-w-md space-y-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); saveProfile({ name: String(f.get("name")).slice(0, 80), phone: String(f.get("phone")).slice(0, 20), address: String(f.get("address")).slice(0, 300) }); }}>
           {([["name", tr("Имя"), profile.name], ["phone", tr("Телефон"), profile.phone], ["address", tr("Адрес"), profile.address]] as const).map(([n, l, v]) => <label key={n} className="block space-y-1"><span className="text-sm font-semibold">{l}</span><input name={n} defaultValue={v} className="w-full rounded-xl border px-4 py-2.5 text-sm" /></label>)}
           <button className="rounded-xl bg-primary px-5 py-2.5 font-semibold text-primary-foreground">{tr("Сохранить")}</button>
         </form>
@@ -42,7 +114,7 @@ function Account() {
   );
 }
 
-function OrderCard({ order: o }: { order: Order }) {
+function OrderCard({ order: o, onChanged }: { order: Order; onChanged?: () => void }) {
   const shopPhone = useStore((s) => s.settings.phone);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,7 +122,8 @@ function OrderCard({ order: o }: { order: Order }) {
   const cancel = async () => {
     setBusy(true);
     try {
-      await orderService.cancel(o.id);
+      await orderService.cancel(o.id, o);
+      onChanged?.();
       toast.success(trf("Заказ №{n} отменён", { n: o.number }));
     } catch (e) {
       const kind = cancelErrorKind(e instanceof Error ? e.message : String(e));

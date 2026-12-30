@@ -81,9 +81,10 @@ export const orderService = {
     void refreshCatalog();
     return order;
   },
-  /** Cancels one of this device's orders on the server, then marks it cancelled here. */
-  async cancel(orderId: string) {
-    const order = getState().orders.find((o) => o.id === orderId);
+  /** Cancels one of this device's (or the signed-in account's) orders on the server, then marks it cancelled here. */
+  async cancel(orderId: string, accountOrder?: Order) {
+    // An order placed while signed in on another device is not saved here; the account page passes it in.
+    const order = getState().orders.find((o) => o.id === orderId) ?? accountOrder;
     if (!order) throw new Error("order_not_found");
     await cancelMyOrder(order.id, order.phone);
     setState((st) => ({ orders: st.orders.map((o) => (o.id === orderId ? { ...o, status: "cancelled", cancelledBy: "customer" } : o)) }));

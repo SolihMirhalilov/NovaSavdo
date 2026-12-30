@@ -32,7 +32,8 @@ const DICT: Record<string, [string, string]> = {
 ],
 "Включая доставку {sum}": [
 "Shundan yetkazib berish: {sum}",
-"Including delivery {sum}",
+"Including delivery {sum}"
+],
 "Образы недели": [
 "Hafta obrazlari",
 "Looks of the week"
@@ -51,7 +52,8 @@ const DICT: Record<string, [string, string]> = {
 ],
 "{n} {items} · {sum}": [
 "{n} {items} · {sum}",
-"{n} {items} · {sum}",
+"{n} {items} · {sum}"
+],
 "Принят": [
 "Qabul qilindi",
 "Received"

@@ -168,6 +168,8 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* A too-wide block must never make the whole page scroll sideways (Telegram's in-app browser shows that as a cut-off page). */
+    overflow-x: clip;
   }
 }
 

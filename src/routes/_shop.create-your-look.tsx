@@ -194,8 +194,8 @@ function OutfitBuilder() {
         )}
       </div>
       <LookSuggestions products={products} categories={categories} selections={selections} preferMine={Boolean(initialProduct)} onUse={applyLook} />
-      <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <section className="space-y-3 lg:sticky lg:top-36" aria-label={tr("Предпросмотр образа")}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className="min-w-0 space-y-3 lg:sticky lg:top-36" aria-label={tr("Предпросмотр образа")}>
           <div ref={canvasRef} className="relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[380px]">
             {selected.length ? (
               <OutfitCanvas items={selected.map(({ selection, product }) => ({ product, color: selection.color }))} />

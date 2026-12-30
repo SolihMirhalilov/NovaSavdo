@@ -223,7 +223,7 @@ export function LookSuggestions({
 
       {look ? (
         <>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             <div className="relative">
               <LookCollage items={look.items} />
               <span className="absolute left-3 top-3 z-10 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm">

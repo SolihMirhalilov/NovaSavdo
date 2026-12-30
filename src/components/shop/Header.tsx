@@ -13,11 +13,15 @@ import { SearchBox } from "./SearchBox";
 import { SocialIconLinks } from "./SocialLinks";
 import { telHref } from "@/lib/contacts";
 import { tr } from "@/lib/tr";
+import { useCustomer } from "@/lib/customerAuth";
+import { useAuthText } from "./GoogleSignIn";
 
 export function Header() {
   const t = useT();
   const cartCount = useStore((s) => s.cart.reduce((a, c) => a + c.quantity, 0));
   const favCount = useStore((s) => s.favorites.length);
+  const { user } = useCustomer();
+  const authText = useAuthText();
   const settings = useStore((s) => s.settings);
   const locale = useStore((s) => s.locale);
   const roots = useStore((s) => s.categories).filter((c) => !c.parentId && c.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -58,7 +62,7 @@ export function Header() {
         </div>
         <nav className="hidden shrink-0 items-center gap-1 md:flex">
           <HeaderLink to="/create-your-look" icon={<WandSparkles className="h-5 w-5" />} label={tr("Образ")} />
-          <HeaderLink to="/account" icon={<User className="h-5 w-5" />} label={t("account")} />
+          <HeaderLink to="/account" icon={<User className="h-5 w-5" />} label={user ? authText("cabinet") : t("account")} />
           <HeaderLink to="/favorites" icon={<Heart className="h-5 w-5" />} label={t("favorites")} badge={favCount} />
           <HeaderLink to="/cart" icon={<ShoppingCart className="h-5 w-5" />} label={t("cart")} badge={cartCount} />
         </nav>

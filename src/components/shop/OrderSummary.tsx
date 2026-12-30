@@ -1,5 +1,6 @@
 import type React from "react";
 import { cartTotals, type CartLine } from "@/lib/cart";
+import { DELIVERY_DAYS, deliveryFee, missingForFreeDelivery } from "@/lib/delivery";
 import { formatUZS } from "@/lib/format";
 import type { QuantityDiscountSummary } from "@/lib/quantityDiscount";
 import { itemsWord, tr, trf } from "@/lib/tr";
@@ -16,6 +17,8 @@ export function OrderSummary({
   const t = cartTotals(lines);
   const qtySavings = quantity?.savings ?? 0;
   const otherDiscount = t.discount - qtySavings;
+  const fee = deliveryFee(t.total);
+  const missing = missingForFreeDelivery(t.total);
   return (
     <div className="space-y-3 rounded-2xl border p-5 lg:sticky lg:top-36">
       <h2 className="text-lg font-bold">{tr("Ваш заказ")}</h2>
@@ -43,10 +46,22 @@ export function OrderSummary({
           <span className="shrink-0 text-sale">−{formatUZS(qtySavings)}</span>
         </div>
       )}
+      <div className="flex justify-between text-sm" data-testid="delivery-row">
+        <span className="text-muted-foreground">{tr("Доставка")}</span>
+        <span className={fee ? undefined : "font-semibold text-teal"}>{fee ? formatUZS(fee) : tr("Бесплатно")}</span>
+      </div>
       <div className="flex justify-between border-t pt-3 text-lg font-extrabold">
         <span>{tr("Итого")}</span>
-        <span>{formatUZS(t.total)}</span>
+        <span>{formatUZS(t.total + fee)}</span>
       </div>
+      {missing > 0 && (
+        <p className="rounded-xl bg-primary/5 p-3 text-sm font-semibold" data-testid="free-delivery-hint">
+          {trf("Добавьте ещё на {sum}, и доставка будет бесплатной", { sum: formatUZS(missing) })}
+        </p>
+      )}
+      <p className="text-base font-bold" data-testid="delivery-days">
+        {trf("Срок доставки: {min}–{max} дней", DELIVERY_DAYS)}
+      </p>
       {quantity && <QuantityHint quantity={quantity} />}
       <p className="text-xs text-muted-foreground">
         {tr("Оплата при получении. Онлайн-оплата не требуется.")}

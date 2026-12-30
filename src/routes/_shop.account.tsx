@@ -139,7 +139,8 @@ function OrderCard({ order: o, onChanged }: { order: Order; onChanged?: () => vo
       <div className="flex flex-wrap items-center justify-between gap-2"><b className={cn(cancelled && "text-muted-foreground")}>{tr("Заказ №")}{o.number}</b><span className={cn("rounded-full px-3 py-1 text-xs font-semibold", cancelled ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}>{tr(ORDER_STATUS[o.status] ?? o.status)}</span></div>
       <p className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleString("ru-RU")}</p>
       <ul className={cn("mt-2 text-sm", cancelled && "text-muted-foreground line-through")}>{o.items.map((i) => <li key={i.productId + i.size + i.color}>{i.name}{[i.color, i.size].filter(Boolean).map((v) => ` · ${v}`).join("")} × {i.quantity}</li>)}</ul>
-      <p className={cn("mt-2 font-extrabold", cancelled && "text-muted-foreground line-through")}>{formatUZS(o.total)}</p>
+      <p className={cn("mt-2 font-extrabold", cancelled && "text-muted-foreground line-through")}>{formatUZS(o.total + (o.deliveryFee ?? 0))}</p>
+      {o.deliveryFee !== undefined && <p className="text-xs text-muted-foreground">{o.deliveryFee ? trf("Включая доставку {sum}", { sum: formatUZS(o.deliveryFee) }) : tr("Доставка бесплатная")}</p>}
       {cancelled && o.cancelledBy && <p className="mt-2 text-xs text-muted-foreground">{o.cancelledBy === "customer" ? tr("Вы отменили этот заказ.") : tr("Магазин отменил этот заказ.")}</p>}
       {canCustomerCancel(o.status) && (asking ? (
         <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">

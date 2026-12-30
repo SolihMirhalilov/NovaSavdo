@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ProductRail } from "@/components/shop/ProductCard";
 import { ProductBadges } from "@/components/shop/ProductBadges";
 import { isBadgeSpecKey } from "@/lib/badges";
+import { DELIVERY_DAYS, DELIVERY_FEE, FREE_DELIVERY_FROM } from "@/lib/delivery";
 import { formatUZS } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { isLookSpecKey } from "@/lib/lookGenerator";
@@ -14,7 +15,7 @@ import { pickSize, rememberable, sizeOptions } from "@/lib/sizes";
 import { SizeChips } from "@/components/shop/SizePicker";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { tr } from "@/lib/tr";
+import { tr, trf } from "@/lib/tr";
 
 /** Why the price is lower than the crossed-out one, under the price on the product page. */
 const DISCOUNT_NOTE = "Почему дешевле: мы не берём товар через третьи и четвёртые руки, работаем без перекупщиков и посредников и везём его под заказ, без склада.";
@@ -101,6 +102,7 @@ function ProductView({ slug }: { slug: string }) {
           {p.variants.colors.length > 0 && <Opt title={`${tr("Цвет")}: ${color ?? ""}`} values={p.variants.colors} value={color} onChange={setColor} />}
           {sizing && <SizeChips options={sizing} value={size} onChange={chooseSize} invalid={sizeError} />}
           <p className={cn("text-sm font-semibold", p.stock > 0 ? "text-teal" : "text-sale")}>{p.stock > 0 ? tr("Под заказ") : t("outOfStock")}</p>
+          {p.stock > 0 && <p className="-mt-2 text-lg font-extrabold" data-testid="delivery-days">{trf("Доставка за {min}–{max} дней", DELIVERY_DAYS)}</p>}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-xl border">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3" aria-label={tr("Меньше")}><Minus className="h-4 w-4" /></button>
@@ -111,7 +113,7 @@ function ProductView({ slug }: { slug: string }) {
             <button onClick={() => favoritesService.toggle(p.id)} className="rounded-xl border p-3" aria-label={tr("Избранное")}><Heart className={cn("h-5 w-5", fav && "fill-sale text-sale")} /></button>
           </div>
           <div className="grid gap-2 rounded-2xl bg-muted p-4 text-sm">
-            <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" />{tr("Доставка по Ташкенту и регионам")}</span>
+            <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" />{trf("Доставка по Ташкенту {fee}, от {free} бесплатно", { fee: formatUZS(DELIVERY_FEE), free: formatUZS(FREE_DELIVERY_FROM) })}</span>
             <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />{tr("Оплата при получении — менеджер позвонит для подтверждения")}</span>
           </div>
           <div><h2 className="mb-2 font-bold">{tr("Описание")}</h2><p className="text-sm leading-relaxed text-muted-foreground">{p.description}</p></div>

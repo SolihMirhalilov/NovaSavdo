@@ -85,7 +85,10 @@ export interface Order {
   address?: string;
   comment?: string;
   items: OrderItem[];
+  /** Goods after discounts; what the buyer pays is total + deliveryFee. */
   total: number;
+  /** Delivery the buyer pays on top; missing on orders saved before the delivery rule. */
+  deliveryFee?: number;
   status: OrderStatus;
   /** Who cancelled it, when the server says it is cancelled. */
   cancelledBy?: "customer" | "admin";

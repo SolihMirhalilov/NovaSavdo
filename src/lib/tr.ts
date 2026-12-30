@@ -2,6 +2,38 @@ import { getState } from "./store";
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Доставка": [
+"Yetkazib berish",
+"Delivery"
+],
+"Бесплатно": [
+"Bepul",
+"Free"
+],
+"Доставка бесплатная": [
+"Yetkazib berish bepul",
+"Free delivery"
+],
+"Добавьте ещё на {sum}, и доставка будет бесплатной": [
+"Yana {sum}lik mahsulot qo'shing, yetkazib berish bepul bo'ladi",
+"Add {sum} more and delivery is free"
+],
+"Срок доставки: {min}–{max} дней": [
+"Yetkazib berish muddati: {min}–{max} kun",
+"Delivery time: {min}–{max} days"
+],
+"Доставка за {min}–{max} дней": [
+"{min}–{max} kunda yetkaziladi",
+"Delivered in {min}–{max} days"
+],
+"Доставка по Ташкенту {fee}, от {free} бесплатно": [
+"Toshkent bo'ylab yetkazib berish {fee}, {free}dan bepul",
+"Delivery in Tashkent {fee}, free from {free}"
+],
+"Включая доставку {sum}": [
+"Shundan yetkazib berish: {sum}",
+"Including delivery {sum}"
+],
 "Примерить на себе": [
 "O'zingizda kiyib ko'ring",
 "Try it on yourself"

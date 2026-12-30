@@ -60,12 +60,26 @@ function Page() {
           )}
           <OrderTracking order={open} onChange={() => void load()} />
           <QuantityDiscountLine items={open.order_items} />
-          <p className="text-right text-base font-bold">Jami: {formatUZS(Number(open.total))}</p>
+          <DeliveryLines order={open} />
           <form onSubmit={(e) => { e.preventDefault(); void saveNote(open, String(new FormData(e.currentTarget).get("note") ?? "")); }} className="space-y-2">
             <Area label="Ichki izoh" name="note" defaultValue={open.internal_note ?? ""} /><div className="flex justify-end"><Btn type="submit">Saqlash</Btn></div>
           </form>
         </div>}
       </Modal>
+    </div>
+  );
+}
+
+/** Goods, delivery and what the buyer pays. delivery_fee comes from db/delivery-fee.sql; older orders have 0. */
+function DeliveryLines({ order }: { order: O }) {
+  const raw = (order as O & { delivery_fee?: number | string | null }).delivery_fee;
+  const fee = raw === null || raw === undefined ? 0 : Number(raw);
+  const goods = Number(order.total);
+  if (!fee) return <p className="text-right text-base font-bold">Jami: {formatUZS(goods)}{raw !== null && raw !== undefined && <span className="block text-xs font-normal text-muted-foreground">Доставка бесплатная</span>}</p>;
+  return (
+    <div className="space-y-0.5 text-right">
+      <p className="text-xs text-muted-foreground">Товары: {formatUZS(goods)} · Доставка: {formatUZS(fee)}</p>
+      <p className="text-base font-bold">К оплате: {formatUZS(goods + fee)}</p>
     </div>
   );
 }

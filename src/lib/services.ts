@@ -1,3 +1,4 @@
+import { deliveryFee } from "./delivery";
 import { addToCart, cartLines, changeSize, setQuantity } from "./cart";
 import { applyQuantityDiscount } from "./quantityDiscount";
 import type { MySizes, SizeKind } from "./sizes";
@@ -73,7 +74,7 @@ export const orderService = {
       outfitRuleId: l.outfitRuleId, outfitDiscountPercent: l.outfitDiscountPercent, quantityDiscountPercent: l.quantityDiscountPercent,
     }));
     const res = await placeOrder({ ...input, items });
-    const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), status: "new", createdAt: new Date().toISOString() };
+    const order: Order = { id: res.id, number: res.number, ...input, items, total: Number(res.total), deliveryFee: deliveryFee(Number(res.total)), status: "new", createdAt: new Date().toISOString() };
     setState((st) => ({
       orders: [order, ...st.orders], cart: [],
       profile: { name: input.customerName, phone: input.phone, address: input.address ?? st.profile.address },

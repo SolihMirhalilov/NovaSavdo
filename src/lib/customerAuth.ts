@@ -165,6 +165,8 @@ interface ServerOrderRow {
   address: string | null;
   comment: string | null;
   total: number | string;
+  /** Present once db/delivery-fee.sql has run. */
+  delivery_fee?: number | string | null;
   status: string;
   cancelled_by?: string | null;
   created_at: string;
@@ -180,6 +182,7 @@ export function mapServerOrder(r: ServerOrderRow): Order {
     address: r.address ?? undefined,
     comment: r.comment ?? undefined,
     total: Number(r.total),
+    deliveryFee: r.delivery_fee === null || r.delivery_fee === undefined ? undefined : Number(r.delivery_fee),
     status: r.status as OrderStatus,
     cancelledBy: r.cancelled_by === "customer" || r.cancelled_by === "admin" ? r.cancelled_by : undefined,
     createdAt: r.created_at,

@@ -2,10 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Order steps in Telegram (db/buyer-telegram.sql, bots/nuqta-tg-bot/buyer-patch.mjs).
- * The bot's username without «@». Empty until the owner names the bot: the button stays hidden.
+ * The bot's username without «@» (the owner named @nuqtamarket_bot). Empty hides the button.
  * Shops use the same bot (SELLER_ALERT_BOT in src/lib/sellerTools.ts), so both should get the same name.
  */
-export const BUYER_BOT = "";
+export const BUYER_BOT = "nuqtamarket_bot";
 
 const CODE = /^[a-f0-9]{16}$/;
 

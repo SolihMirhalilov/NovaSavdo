@@ -1,3 +1,4 @@
+import type { ItemStageRow } from "./orderStages";
 import { supabase } from "@/integrations/supabase/client";
 import { storePhone } from "./contacts";
 import type { OutfitCountTier } from "./outfit";
@@ -150,6 +151,13 @@ export async function placeOrder(input: { customerName: string; phone: string; a
 export async function cancelMyOrder(orderId: string, phone: string) {
   const { error } = await supabase.rpc("cancel_my_order", { _order: orderId, _phone: phone });
   if (error) throw new Error(error.message);
+}
+
+/** Where each item of this device's orders is. [] when db/order-stages.sql has not run yet. */
+export async function fetchMyOrderItemStages(ids: string[], phone: string): Promise<ItemStageRow[]> {
+  const { data, error } = await (supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: ItemStageRow[] | null; error: { message: string } | null }>)("my_order_item_stages", { _ids: ids, _phone: phone });
+  if (error) return [];
+  return data ?? [];
 }
 
 /** Current status of orders saved on this device. */

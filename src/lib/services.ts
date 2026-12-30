@@ -4,7 +4,8 @@ import { applyQuantityDiscount } from "./quantityDiscount";
 import type { MySizes, SizeKind } from "./sizes";
 import { uid } from "./format";
 import { getState, refreshCatalog, setState } from "./store";
-import { cancelMyOrder, fetchMyOrderStatuses, logSearch, placeOrder } from "./db";
+import { cancelMyOrder, fetchMyOrderItemStages, fetchMyOrderStatuses, logSearch, placeOrder } from "./db";
+import { mergeItemStages } from "./orderStages";
 import { mergeOrderStatuses } from "./orderStatus";
 import type { CartItem, Category, HomeWidget, Order, Product, Promotion, StoreSettings, CustomerProfile, Locale } from "./types";
 
@@ -101,6 +102,10 @@ export const orderService = {
         const current = getState().orders;
         const orders = mergeOrderStatuses(current, fresh);
         if (orders !== current) setState(() => ({ orders }));
+        const stages = await fetchMyOrderItemStages(ids, phone);
+        const now = getState().orders;
+        const withStages = mergeItemStages(now, stages);
+        if (withStages !== now) setState(() => ({ orders: withStages }));
       } catch {
         /* status refresh is optional */
       }

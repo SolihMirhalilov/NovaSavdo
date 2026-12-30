@@ -1,3 +1,4 @@
+import { isDeliveryStage } from "./orderStages";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -170,7 +171,7 @@ interface ServerOrderRow {
   status: string;
   cancelled_by?: string | null;
   created_at: string;
-  order_items?: { product_id: string | null; name: string; price: number | string; quantity: number; size: string | null; color: string | null }[] | null;
+  order_items?: { product_id: string | null; name: string; price: number | string; quantity: number; size: string | null; color: string | null; delivery_stage?: string | null; china_departed_at?: string | null }[] | null;
 }
 
 export function mapServerOrder(r: ServerOrderRow): Order {
@@ -193,6 +194,8 @@ export function mapServerOrder(r: ServerOrderRow): Order {
       quantity: i.quantity,
       size: i.size ?? undefined,
       color: i.color ?? undefined,
+      deliveryStage: isDeliveryStage(i.delivery_stage) ? i.delivery_stage : undefined,
+      chinaDepartedAt: i.china_departed_at ?? undefined,
     })),
   };
 }
@@ -216,7 +219,11 @@ export function mergeOrders(local: Order[], server: Order[]): Order[] {
   for (const o of server) {
     const mine = byId.get(o.id);
     // Keep the device copy's item details (discounts) but take the server's status.
-    byId.set(o.id, mine ? { ...mine, status: o.status, cancelledBy: o.cancelledBy } : o);
+    // Item stages come from the server too, matched by product, size and colour.
+    byId.set(o.id, mine ? { ...mine, status: o.status, cancelledBy: o.cancelledBy, items: mine.items.map((i) => {
+      const s = o.items.find((x) => x.productId === i.productId && (x.size ?? "") === (i.size ?? "") && (x.color ?? "") === (i.color ?? ""));
+      return s ? { ...i, deliveryStage: s.deliveryStage, chinaDepartedAt: s.chinaDepartedAt } : i;
+    }) } : o);
   }
   return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

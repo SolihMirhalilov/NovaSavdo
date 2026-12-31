@@ -8,7 +8,7 @@ import { fetchOutfitCountTiers, quoteOutfit, type OutfitQuote } from "@/lib/db";
 import { formatUZS } from "@/lib/format";
 import { uid } from "@/lib/format";
 import { meta } from "@/lib/meta";
-import { addToOutfit, colorSwatch, outfitColorOptions, groupOutfitProducts, nextTier, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
+import { addToOutfit, colorSwatch, outfitQuoteItems, outfitColorOptions, groupOutfitProducts, nextTier, outfitImage, outfitTotal, setOutfitColor, type OutfitCountTier, type OutfitSelection } from "@/lib/outfit";
 import { LookSuggestions } from "@/components/shop/LookSuggestions";
 import { OutfitCanvas } from "@/components/shop/OutfitCanvas";
 import { TryOnDialog } from "@/components/shop/TryOnDialog";
@@ -83,7 +83,10 @@ function OutfitBuilder() {
   useEffect(() => {
     if (!selected.length) { setQuote(null); setQuoteError(false); return; }
     let cancelled = false;
-    quoteOutfit(selected.map(({ selection }) => ({ productId: selection.productId, color: selection.color, size: selection.size, quantity: 1 })))
+    const picks = selected.map(({ selection }) => selection);
+    quoteOutfit(outfitQuoteItems(selected))
+      // The check may stand in a size or color the shopper hasn't picked yet: keep their own picks on the priced items.
+      .then((q) => ({ ...q, items: q.items.map((item, i) => ({ ...item, color: picks[i]?.color ?? item.color, size: picks[i]?.size })) }))
       .then((q) => { if (!cancelled) { setQuote(q); setQuoteError(false); } })
       .catch(() => { if (!cancelled) { setQuote(null); setQuoteError(true); } });
     return () => { cancelled = true; };

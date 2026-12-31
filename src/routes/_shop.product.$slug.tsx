@@ -12,7 +12,8 @@ import { seedProducts } from "@/lib/seed";
 import { cartService, favoritesService, sizeService } from "@/lib/services";
 import { pickSize, rememberable, sizeOptions } from "@/lib/sizes";
 import { SizeChips } from "@/components/shop/SizePicker";
-import { useStore } from "@/lib/store";
+import { useCatalogStatus, useStore } from "@/lib/store";
+import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
 
@@ -35,30 +36,49 @@ export const Route = createFileRoute("/_shop/product/$slug")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
+  const status = useCatalogStatus();
+  const p = useStore((s) => s.products.find((x) => x.slug === slug));
+  // The catalog arrives after the first paint: show a placeholder, not "not found", until it has loaded.
+  if (!p && status === "loading") return <ProductSkeleton />;
+  if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   // Keyed by slug: moving from one product to another starts with fresh state (photo 1, the shopper's own size, first color).
-  return <ProductView key={slug} slug={slug} />;
+  // Mounted only once the product is known, so the first color and the shopper's own size come from real data.
+  return <ProductView key={slug} p={p} />;
 }
 
-function ProductView({ slug }: { slug: string }) {
+function ProductSkeleton() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 md:gap-10" aria-busy="true" aria-label={tr("Загрузка…")}>
+      <div className="aspect-[3/4] animate-pulse rounded-3xl bg-muted" />
+      <div className="space-y-4 pt-2">
+        <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-4/5 animate-pulse rounded bg-muted" />
+        <div className="h-7 w-1/3 animate-pulse rounded bg-muted" />
+        <div className="h-24 animate-pulse rounded-2xl bg-muted" />
+        <div className="h-12 animate-pulse rounded-2xl bg-muted" />
+      </div>
+    </div>
+  );
+}
+
+function ProductView({ p }: { p: Product }) {
   const t = useT();
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
   const favorites = useStore((s) => s.favorites);
-  const p = products.find((x) => x.slug === slug);
   const [img, setImg] = useState(0);
   const [qty, setQty] = useState(1);
   const mySizes = useStore((s) => s.mySizes);
-  const sizing = p ? sizeOptions(p, categories) : null;
+  const sizing = sizeOptions(p, categories);
   const [size, setSize] = useState<string | undefined>(() => pickSize(sizing, mySizes));
   const [sizeError, setSizeError] = useState(false);
-  const [color, setColor] = useState<string | undefined>(p?.variants.colors[0]);
+  const [color, setColor] = useState<string | undefined>(p.variants.colors[0]);
   const chooseSize = (value: string) => {
     setSize(value);
     setSizeError(false);
     if (sizing && rememberable(sizing, value)) sizeService.setMine(sizing.kind, value);
   };
   const addToCart = () => {
-    if (!p) return;
     if (sizing && !size) {
       setSizeError(true);
       toast.error(tr("Выберите размер"));
@@ -68,7 +88,6 @@ function ProductView({ slug }: { slug: string }) {
     cartService.add({ productId: p.id, quantity: qty, size, color });
     toast.success(tr("Товар добавлен в корзину"));
   };
-  if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   const specRows = Object.entries(p.specs ?? {}).filter(([k, v]) => !isLookSpecKey(k) && !isBadgeSpecKey(k) && v !== null && v !== undefined && String(v).trim() !== "");
   const cat = categories.find((c) => c.id === p.categoryId);
   // Never point the main photo at a missing index (e.g. after the photo list changes).

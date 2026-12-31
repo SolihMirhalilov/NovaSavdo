@@ -1039,6 +1039,10 @@ const DICT: Record<string, [string, string]> = {
 "Mahsulotlarni yuklab bo'lmadi",
 "Couldn't load products"
 ],
+"Загрузка…": [
+"Yuklanmoqda…",
+"Loading…"
+],
 "Попробовать снова": [
 "Qayta urinish",
 "Try again"

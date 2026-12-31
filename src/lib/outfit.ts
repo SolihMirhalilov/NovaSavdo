@@ -54,7 +54,12 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
 ];
 
 export function guessCategory(product: Product): string {
-  const text = product.name.toLowerCase();
+  return guessOutfitCategory(product.name);
+}
+
+/** The name-based guess on its own, so the admin form can suggest a look category for a product that has none. */
+export function guessOutfitCategory(name: string): string {
+  const text = name.toLowerCase();
   for (const [category, words] of CATEGORY_KEYWORDS) {
     if (words.some((w) => text.includes(w))) return category;
   }

@@ -1057,6 +1057,14 @@ export type Database = {
           { foreignKeyName: "seller_stock_moves_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
         ]
       }
+      activity_log: {
+        Row: { action: string; actor: string | null; actor_email: string | null; actor_kind: string; at: string; changes: Json; entity: string; id: number; row_id: string | null; seller_id: string | null; title: string | null }
+        Insert: { action: string; actor?: string | null; actor_email?: string | null; actor_kind?: string; at?: string; changes?: Json; entity: string; id?: number; row_id?: string | null; seller_id?: string | null; title?: string | null }
+        Update: { action?: string; actor?: string | null; actor_email?: string | null; actor_kind?: string; at?: string; changes?: Json; entity?: string; id?: number; row_id?: string | null; seller_id?: string | null; title?: string | null }
+        Relationships: [
+          { foreignKeyName: "activity_log_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
       seller_telegram: {
         Row: { chat_id: number; linked_at: string; seller_id: string; last_report_on: string | null }
         Insert: { chat_id: number; linked_at?: string; seller_id: string; last_report_on?: string | null }

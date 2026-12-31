@@ -9,6 +9,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { formatUZS } from "@/lib/format";
 import { BADGES, BADGE_KEY, CARD_BADGE_LIMIT, parseBadges, withBadges, type BadgeId } from "@/lib/badges";
 import { LOOK_GENDER_KEY, LOOK_SEASON_KEY, LOOK_STYLE_KEY, guessSeasonsFromName, guessStylesFromName, parseSeasons, parseStyles, type LookSeason, type LookStyle } from "@/lib/lookGenerator";
+import { guessOutfitCategory } from "@/lib/outfit";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/products")({ component: Page });
@@ -88,7 +89,11 @@ function Page() {
             <tr key={r.id}>
               <Td><img src={[...r.product_images].sort((a, b) => a.sort_order - b.sort_order)[0]?.url ?? "/placeholder.svg"} alt="" className="h-10 w-10 rounded object-cover" /></Td>
               <Td className="max-w-64 truncate font-medium">{r.name_ru}</Td><Td>{r.sku}</Td><Td>{formatUZS(Number(r.price))}</Td><Td>{qty(r)}</Td>
-              <Td>{r.is_active ? <span className="text-success">Faol</span> : <span className="text-muted-foreground">Yashirin</span>}</Td>
+              <Td>
+                {r.is_active ? <span className="text-success">Faol</span> : <span className="text-muted-foreground">Yashirin</span>}
+                {/* The look discount (quote_outfit) counts an item only by its saved look category, so an empty one quietly loses the discount. */}
+                {r.outfit_enabled && !r.outfit_category && <span className="mt-0.5 block text-xs text-destructive">Obraz kategoriyasi tanlanmagan</span>}
+              </Td>
               <Td className="whitespace-nowrap"><Btn variant="ghost" onClick={() => setEdit(r)} aria-label="Tahrirlash"><Pencil className="h-4 w-4" /></Btn><Btn variant="ghost" onClick={() => del(r)} aria-label="O'chirish"><Trash2 className="h-4 w-4" /></Btn></Td>
             </tr>
           ))}
@@ -105,7 +110,9 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
   const [outfitImages, setOutfitImages] = useState<Record<string, string>>(
     Object.fromEntries((row?.product_outfit_images ?? []).map((i) => [i.color, i.image_url])),
   );
-  const [outfitCategory, setOutfitCategory] = useState(row?.outfit_category ?? "");
+  // A product already in the look builder without a look category gets the site's name-based guess filled in, for the admin to check.
+  const suggestedCategory = row?.outfit_enabled && !row.outfit_category ? guessOutfitCategory(row.name_ru) : "";
+  const [outfitCategory, setOutfitCategory] = useState(row?.outfit_category || suggestedCategory);
   const [outfitPosition, setOutfitPosition] = useState(row?.outfit_default_position ?? "auto");
   const [outfitScale, setOutfitScale] = useState(row?.outfit_default_scale ?? 1);
   const [outfitLayer, setOutfitLayer] = useState(row?.outfit_layer_priority ?? 0);
@@ -141,6 +148,8 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
     const f = new FormData(e.currentTarget); const g = (k: string) => String(f.get(k) ?? "").trim();
     const price = Number(g("price")), old = g("old_price") ? Number(g("old_price")) : null, stock = Math.max(0, Math.floor(Number(g("stock") || 0)));
     if (!(price > 0)) { toast.error("Narx noto'g'ri"); return; }
+    // Without a look category the server can't count the item toward a look discount, though the site still shows it in the builder.
+    if (f.get("outfit_enabled") === "on" && !outfitCategory) { toast.error("Obraz kategoriyasini tanlang: busiz obraz chegirmasi ishlamaydi"); return; }
     setBusy(true);
     try {
       let brand_id: string | null = null;
@@ -249,9 +258,12 @@ function Editor({ row, cats, onClose, onSaved }: { row: Row | null; cats: Cat[];
             </Select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Select label="Obraz kategoriyasi" value={outfitCategory} onChange={(e) => setOutfitCategory(e.target.value)}>
-              {OUTFIT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-            </Select>
+            <div>
+              <Select label="Obraz kategoriyasi" value={outfitCategory} onChange={(e) => setOutfitCategory(e.target.value)}>
+                {OUTFIT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </Select>
+              {suggestedCategory && outfitCategory === suggestedCategory && <p className="mt-1 text-xs text-muted-foreground">Nomiga qarab taklif qilindi, tekshirib saqlang</p>}
+            </div>
             <Select label="Joylashuvi" value={outfitPosition} onChange={(e) => setOutfitPosition(e.target.value)}>
               {OUTFIT_POSITIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </Select>

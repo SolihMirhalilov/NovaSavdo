@@ -12,7 +12,7 @@ import { seedProducts } from "@/lib/seed";
 import { cartService, favoritesService, sizeService } from "@/lib/services";
 import { pickSize, rememberable, sizeOptions } from "@/lib/sizes";
 import { SizeChips } from "@/components/shop/SizePicker";
-import { useCatalogStatus, useStore } from "@/lib/store";
+import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tr } from "@/lib/tr";
@@ -40,6 +40,8 @@ function ProductPage() {
   const p = useStore((s) => s.products.find((x) => x.slug === slug));
   // The catalog arrives after the first paint: show a placeholder, not "not found", until it has loaded.
   if (!p && status === "loading") return <ProductSkeleton />;
+  // A failed catalog load is not a missing product: offer to try again.
+  if (!p && status === "error") return <div className="py-20 text-center"><p className="font-semibold">{tr("Не удалось загрузить товары")}</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">{tr("Попробовать снова")}</button></div>;
   if (!p) return <div className="py-20 text-center"><h1 className="text-2xl font-bold">{tr("Товар не найден")}</h1><Link to="/catalog" className="mt-4 inline-block text-primary">{tr("В каталог")}</Link></div>;
   // Keyed by slug: moving from one product to another starts with fresh state (photo 1, the shopper's own size, first color).
   // Mounted only once the product is known, so the first color and the shopper's own size come from real data.

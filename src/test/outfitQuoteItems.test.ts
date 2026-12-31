@@ -24,3 +24,12 @@ describe("outfitQuoteItems", () => {
     expect(items[0].color).toBe("Oq");
   });
 });
+
+describe("guessOutfitCategory", () => {
+  it("guesses the look category from a product name, as the builder does", async () => {
+    const { guessOutfitCategory } = await import("@/lib/outfit");
+    expect(guessOutfitCategory("Утепленные зимние брюки-джоггеры на меху шерпа")).toBe("bottoms");
+    expect(guessOutfitCategory("Утепленная зимняя куртка унисекс")).toBe("outerwear");
+    expect(guessOutfitCategory("Мужские дышащие кроссовки для спорта")).toBe("shoes");
+  });
+});

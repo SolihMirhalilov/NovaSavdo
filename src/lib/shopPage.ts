@@ -6,6 +6,10 @@ export interface ShopInfo {
   name: string;
   slug: string;
   logo?: string;
+  cover?: string;
+  description?: string;
+  instagram?: string;
+  tgChannel?: string;
 }
 
 const SLUG = /^[a-z0-9-]{2,40}$/;
@@ -18,14 +22,22 @@ export function fetchShops(): Promise<ShopInfo[]> {
   cache ??= (async () => {
     const { data, error } = await supabase
       .from("sellers")
-      .select("id, name, slug, logo, status")
+      .select("id, name, slug, logo, status, cover, description, instagram, tg_channel")
       .eq("status", "active");
-    if (error) return [];
+    if (error) {
+      // Before db/seller-signup.sql the profile columns are missing: fall back to the basic ones.
+      const basic = await supabase.from("sellers").select("id, name, slug, logo, status").eq("status", "active");
+      return (basic.data ?? []).map((s) => ({ id: s.id, name: s.name, slug: s.slug, logo: s.logo ?? undefined }));
+    }
     return (data ?? []).map((s) => ({
       id: s.id,
       name: s.name,
       slug: s.slug,
       logo: s.logo ?? undefined,
+      cover: s.cover ?? undefined,
+      description: s.description ?? undefined,
+      instagram: s.instagram ?? undefined,
+      tgChannel: s.tg_channel ?? undefined,
     }));
   })();
   return cache;

@@ -16,6 +16,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field, Select } from "@/components/admin/ui";
 import { GoogleSignInButton } from "@/components/shop/GoogleSignIn";
+import { SellerApply } from "@/components/seller/SellerApply";
+import { ProfileReminder } from "@/components/seller/ProfileReminder";
 import { Logo } from "@/components/shop/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,23 +67,7 @@ function SellerLayout() {
   if (!session) return <Login />;
   // Only shops linked to this account can be picked; the saved choice is just a preference.
   const seller = sellers.find((s) => s.id === pick) ?? sellers[0];
-  if (!seller)
-    return (
-      <div className="grid min-h-screen place-items-center p-4 text-center">
-        <div className="max-w-sm space-y-3">
-          <h1 className="text-xl font-bold">{tr("Кабинет продавца")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {trf(
-              "Аккаунт {email} не привязан к магазину. Обратитесь к администратору Nuqta, чтобы он добавил эту почту.",
-              { email: session.user.email ?? "" },
-            )}
-          </p>
-          <Btn variant="outline" onClick={() => supabase.auth.signOut()}>
-            {tr("Выйти")}
-          </Btn>
-        </div>
-      </div>
-    );
+  if (!seller) return <SellerApply email={session.user.email ?? ""} onApproved={reload} />;
   const choose = (id: string) => {
     localStorage.setItem(PICK_KEY, id);
     setPick(id);
@@ -162,6 +148,7 @@ function SellerLayout() {
             </div>
           </header>
           <main className="min-w-0 flex-1 p-4 md:p-6">
+            <ProfileReminder seller={seller} />
             <Outlet key={seller.id} />
           </main>
         </div>
@@ -203,7 +190,7 @@ function Login() {
           </Btn>
         </form>
         <p className="text-xs text-muted-foreground">
-          {tr("Доступ открывает администратор Nuqta после привязки вашей почты к магазину.")}
+          {tr("Нет магазина в Nuqta? Войдите через Google и заполните заявку: после одобрения здесь откроется ваш кабинет.")}
         </p>
       </div>
     </div>

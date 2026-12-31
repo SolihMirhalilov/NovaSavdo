@@ -95,7 +95,7 @@ export function validateApplication(v: ApplicationInput): ApplicationErrors {
 }
 
 export type SubmitResult =
-  { ok: true } | { ok: false; reason: "too_many" | "busy" | "invalid" | "network" };
+  { ok: true } | { ok: false; reason: "too_many" | "busy" | "invalid" | "network" | "already_seller" };
 
 /** Sends the application. The database checks it again and limits repeats. */
 export async function submitApplication(
@@ -122,6 +122,7 @@ export async function submitApplication(
     });
     if (!r.error) return { ok: true };
     const m = r.error.message;
+    if (m.includes("already_seller")) return { ok: false, reason: "already_seller" };
     if (m.includes("too_many")) return { ok: false, reason: "too_many" };
     if (m.includes("busy")) return { ok: false, reason: "busy" };
     if (m.includes("invalid_")) return { ok: false, reason: "invalid" };

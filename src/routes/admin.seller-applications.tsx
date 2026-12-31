@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, Phone } from "lucide-react";
+import { Check, ExternalLink, Mail, Phone, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Empty, ErrorBox, Loading, PageHeader, Select } from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { telHref } from "@/lib/contacts";
+import { applicationError } from "@/lib/sellerSignup";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_LABEL,
@@ -80,8 +82,8 @@ function Page() {
         }
       />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        Магазины оставляют заявку на странице /sell. Позвоните, отметьте статус, а подключённый
-        магазин добавьте в разделе «Продавцы». Первые {SELLER_TERMS.freeShops} магазинов работают{" "}
+        Магазины оставляют заявку на странице /sell, войдя через Google. Позвоните, затем нажмите
+        «Одобрить»: магазин создастся сам, и продавцу откроется кабинет с тем же аккаунтом. Первые {SELLER_TERMS.freeShops} магазинов работают{" "}
         {SELLER_TERMS.freeMonths} месяца без комиссии, потом {SELLER_TERMS.commissionPercent}%.
       </p>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -111,7 +113,7 @@ function Page() {
       ) : (
         <div className="grid gap-3">
           {shown.map((r) => (
-            <Card key={r.id} row={r} onUpdate={(p) => void update(r, p)} />
+            <Card key={r.id} row={r} onUpdate={(p) => void update(r, p)} onDecided={() => void load()} />
           ))}
         </div>
       )}
@@ -119,14 +121,60 @@ function Page() {
   );
 }
 
+/** Three months from today: the free period of the first shops. */
+function freeUntilDefault(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() + SELLER_TERMS.freeMonths);
+  return d.toISOString().slice(0, 10);
+}
+
 function Card({
   row,
   onUpdate,
+  onDecided,
 }: {
   row: Row;
   onUpdate: (p: Partial<Pick<Row, "status" | "admin_note">>) => void;
+  onDecided: () => void;
 }) {
   const [note, setNote] = useState(row.admin_note ?? "");
+  const [mode, setMode] = useState<"" | "approve" | "reject">("");
+  const [commission, setCommission] = useState(String(SELLER_TERMS.commissionPercent));
+  const [freeUntil, setFreeUntil] = useState(freeUntilDefault());
+  const [busy, setBusy] = useState(false);
+  const approve = async () => {
+    setBusy(true);
+    const r = await supabase.rpc("admin_approve_seller_application", {
+      _id: row.id,
+      _commission: Number(commission),
+      _free_until: freeUntil || null,
+    });
+    setBusy(false);
+    if (r.error) {
+      toast.error(applicationError(r.error.message));
+      return;
+    }
+    toast.success(
+      row.user_id
+        ? "Магазин создан, кабинет продавца открыт для его аккаунта"
+        : "Магазин создан. Аккаунта у заявки нет: привяжите почту в разделе «Продавцы»",
+    );
+    window.dispatchEvent(new Event("seller-applications-changed"));
+    onDecided();
+  };
+  const reject = async () => {
+    setBusy(true);
+    const r = await supabase.rpc("admin_reject_seller_application", { _id: row.id, _note: note.trim() || null });
+    setBusy(false);
+    if (r.error) {
+      toast.error(applicationError(r.error.message));
+      return;
+    }
+    toast.success("Заявка отклонена");
+    window.dispatchEvent(new Event("seller-applications-changed"));
+    onDecided();
+  };
+  const open = !row.seller_id && row.status !== "rejected";
   const status = row.status as ApplicationStatus;
   const cats = row.categories
     .map((c) => SELLER_CATEGORY_LABEL[c as SellerCategory]?.ru ?? c)
@@ -155,7 +203,11 @@ function Card({
           </p>
         </div>
         <div className="w-44">
-          <Select value={status} onChange={(e) => onUpdate({ status: e.target.value })}>
+          <Select
+            value={status}
+            disabled={!!row.seller_id}
+            onChange={(e) => onUpdate({ status: e.target.value })}
+          >
             {APPLICATION_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {APPLICATION_STATUS_LABEL[s]}
@@ -179,6 +231,19 @@ function Card({
               <Phone className="h-3.5 w-3.5" />
               {row.phone}
             </a>
+          </dd>
+        </div>
+        <div>
+          <dt className="inline text-muted-foreground">Аккаунт: </dt>
+          <dd className="inline">
+            {row.email ? (
+              <span className="inline-flex items-center gap-1 font-medium">
+                <Mail className="h-3.5 w-3.5" />
+                {row.email}
+              </span>
+            ) : (
+              <span className="text-muted-foreground">нет (заявка без входа)</span>
+            )}
           </dd>
         </div>
         {row.instagram && (
@@ -232,7 +297,7 @@ function Card({
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <label className="min-w-56 flex-1 space-y-1">
           <span className="text-xs font-semibold text-muted-foreground">
-            Заметка (видите только вы)
+            Заметка (продавец увидит её, если заявку отклонят)
           </span>
           <input
             value={note}
@@ -249,6 +314,78 @@ function Card({
           Сохранить
         </Btn>
       </div>
+      {row.seller_id && (
+        <p className="mt-3 rounded-lg bg-emerald-500/10 p-2 text-sm">
+          Магазин создан.{" "}
+          <Link to="/admin/sellers" className="font-semibold text-primary hover:underline">
+            Открыть «Продавцы»
+          </Link>
+        </p>
+      )}
+      {open && (
+        <div className="mt-3 border-t pt-3">
+          {mode === "approve" ? (
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground">Комиссия, %</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={commission}
+                  onChange={(e) => setCommission(e.target.value)}
+                  className="h-10 w-24 rounded-lg border bg-background px-3 text-sm"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground">Без комиссии до</span>
+                <input
+                  type="date"
+                  value={freeUntil}
+                  onChange={(e) => setFreeUntil(e.target.value)}
+                  className="h-10 rounded-lg border bg-background px-3 text-sm"
+                />
+              </label>
+              <Btn disabled={busy} onClick={() => void approve()}>
+                <Check className="h-4 w-4" />
+                Создать магазин
+              </Btn>
+              <Btn variant="ghost" onClick={() => setMode("")}>
+                Отмена
+              </Btn>
+              {!row.user_id && (
+                <p className="w-full text-xs text-muted-foreground">
+                  У этой заявки нет аккаунта: после создания привяжите почту продавца в разделе «Продавцы».
+                </p>
+              )}
+            </div>
+          ) : mode === "reject" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Причина из поля «Заметка» будет видна продавцу.
+              </span>
+              <Btn variant="danger" disabled={busy} onClick={() => void reject()}>
+                <X className="h-4 w-4" />
+                Отклонить
+              </Btn>
+              <Btn variant="ghost" onClick={() => setMode("")}>
+                Отмена
+              </Btn>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Btn onClick={() => setMode("approve")}>
+                <Check className="h-4 w-4" />
+                Одобрить
+              </Btn>
+              <Btn variant="outline" onClick={() => setMode("reject")}>
+                <X className="h-4 w-4" />
+                Отклонить
+              </Btn>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

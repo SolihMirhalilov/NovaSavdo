@@ -954,6 +954,10 @@ export type Database = {
       seller_applications: {
         Row: {
           admin_note: string | null
+          email: string | null
+          notified_at: string | null
+          seller_id: string | null
+          user_id: string | null
           categories: string[]
           comment: string | null
           contact_name: string
@@ -970,6 +974,10 @@ export type Database = {
         }
         Insert: {
           admin_note?: string | null
+          email?: string | null
+          notified_at?: string | null
+          seller_id?: string | null
+          user_id?: string | null
           categories?: string[]
           comment?: string | null
           contact_name: string
@@ -986,6 +994,10 @@ export type Database = {
         }
         Update: {
           admin_note?: string | null
+          email?: string | null
+          notified_at?: string | null
+          seller_id?: string | null
+          user_id?: string | null
           categories?: string[]
           comment?: string | null
           contact_name?: string
@@ -1072,9 +1084,9 @@ export type Database = {
         Relationships: []
       }
       sellers: {
-        Row: { commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
-        Insert: { commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
-        Update: { commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Row: { cover: string | null; description: string | null; instagram: string | null; tg_channel: string | null; commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
+        Insert: { cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Update: { cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
         Relationships: []
       }
       store_settings: {
@@ -1256,6 +1268,38 @@ export type Database = {
         Returns: Json
       }
       quote_outfit: { Args: { _items: Json }; Returns: Json }
+      my_seller_application: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_note: string | null
+          comment: string | null
+          contact_name: string
+          created_at: string
+          id: string
+          instagram: string | null
+          phone: string
+          seller_id: string | null
+          shop_name: string
+          status: string
+          telegram: string | null
+        }[]
+      }
+      submit_my_seller_application: {
+        Args: { _comment: string | null; _contact_name: string; _instagram: string | null; _locale: string; _phone: string; _shop_name: string; _telegram: string | null }
+        Returns: string
+      }
+      admin_approve_seller_application: {
+        Args: { _id: string; _commission?: number; _free_until?: string | null }
+        Returns: string
+      }
+      admin_reject_seller_application: {
+        Args: { _id: string; _note: string | null }
+        Returns: undefined
+      }
+      seller_update_shop: {
+        Args: { _seller: string; _name: string; _logo: string | null; _cover: string | null; _phone: string | null; _telegram: string | null; _instagram: string | null; _tg_channel: string | null; _description: string | null }
+        Returns: undefined
+      }
       submit_seller_application: {
         Args: {
           _categories: string[]

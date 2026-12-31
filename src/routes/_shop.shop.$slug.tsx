@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Store, WandSparkles } from "lucide-react";
+import { ChevronRight, Send, Store, WandSparkles } from "lucide-react";
+import { InstagramIcon } from "@/components/shop/SocialLinks";
 import { useEffect, useState } from "react";
 import { ProductGrid } from "@/components/shop/ProductCard";
 import { fetchShops, logShopVisit, type ShopInfo } from "@/lib/shopPage";
@@ -75,6 +76,14 @@ function ShopPage() {
         <ChevronRight className="h-3 w-3" />
         <span>{tr("Магазины")}</span>
       </nav>
+      {shop.cover && (
+        <div
+          className="h-32 rounded-3xl bg-muted bg-cover bg-center sm:h-48"
+          style={{ backgroundImage: `url(${shop.cover})` }}
+          role="img"
+          aria-label={shop.name}
+        />
+      )}
       <header className="flex flex-wrap items-center gap-4 rounded-3xl border bg-card p-5">
         {shop.logo ? (
           <img src={shop.logo} alt="" className="h-16 w-16 rounded-2xl object-cover" />
@@ -91,6 +100,31 @@ function ShopPage() {
               { n: items.length },
             )}
           </p>
+          {shop.description && <p className="mt-2 whitespace-pre-line text-sm">{shop.description}</p>}
+          {(shop.instagram || shop.tgChannel) && (
+            <div className="mt-2 flex flex-wrap gap-2 text-sm">
+              {shop.instagram && (
+                <a
+                  href={`https://instagram.com/${shop.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 hover:bg-muted"
+                >
+                  <InstagramIcon className="h-4 w-4" />@{shop.instagram}
+                </a>
+              )}
+              {shop.tgChannel && (
+                <a
+                  href={`https://t.me/${shop.tgChannel}`}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 hover:bg-muted"
+                >
+                  <Send className="h-4 w-4" />@{shop.tgChannel}
+                </a>
+              )}
+            </div>
+          )}
         </div>
         {forLook && (
           <Link

@@ -2,7 +2,9 @@ import type React from "react";
 import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Check, Megaphone, Percent, Phone, Send, Store, Truck } from "lucide-react";
+import { GoogleSignInButton } from "@/components/shop/GoogleSignIn";
 import { normalizePhone } from "@/lib/checkout";
+import { useCustomer } from "@/lib/customerAuth";
 import { storePhone, telHref } from "@/lib/contacts";
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
@@ -226,6 +228,28 @@ const TEXT = {
     en: "Thank you! We'll call {phone}, go through the terms and answer your questions.",
   },
   toShop: { ru: "Перейти в магазин", uz: "Do'konga o'tish", en: "Go to the shop" },
+  signInTitle: {
+    ru: "Сначала войдите через Google",
+    uz: "Avval Google orqali kiring",
+    en: "First, sign in with Google",
+  },
+  signInText: {
+    ru: "Заявка привяжется к этому аккаунту. Когда мы её одобрим, с этим же аккаунтом откроется ваш кабинет продавца: товары, склад, заказы и отчёт.",
+    uz: "Ariza shu akkauntga bog'lanadi. Uni tasdiqlaganimizda, shu akkaunt bilan sotuvchi kabinetingiz ochiladi: tovarlar, ombor, buyurtmalar va hisobot.",
+    en: "Your application is tied to this account. Once we approve it, your seller cabinet opens with the same account: items, stock, orders and reports.",
+  },
+  account: { ru: "Аккаунт: {email}", uz: "Akkaunt: {email}", en: "Account: {email}" },
+  doneAccount: {
+    ru: "После одобрения кабинет откроется по кнопке ниже. Там же видно, на каком этапе заявка.",
+    uz: "Tasdiqlangandan keyin kabinet pastdagi tugma orqali ochiladi. Ariza qaysi bosqichda ekanini ham o'sha yerda ko'rasiz.",
+    en: "Once approved, the cabinet opens from the button below. You can also see there where your application stands.",
+  },
+  toCabinet: { ru: "Кабинет продавца", uz: "Sotuvchi kabineti", en: "Seller cabinet" },
+  fail_already_seller: {
+    ru: "Этот аккаунт уже привязан к магазину. Откройте кабинет продавца.",
+    uz: "Bu akkaunt allaqachon do'konga bog'langan. Sotuvchi kabinetini oching.",
+    en: "This account already has a shop. Open the seller cabinet.",
+  },
 } satisfies Record<string, L>;
 type Key = keyof typeof TEXT;
 
@@ -416,6 +440,7 @@ const EMPTY: ApplicationInput = {
 
 function ApplicationForm() {
   const { locale, t } = useText();
+  const { user, ready } = useCustomer();
   const [v, setV] = useState<ApplicationInput>(EMPTY);
   const [errors, setErrors] = useState<ApplicationErrors>({});
   const [busy, setBusy] = useState(false);
@@ -462,23 +487,36 @@ function ApplicationForm() {
         </span>
         <h2 className="text-2xl font-extrabold">{t("doneTitle")}</h2>
         <p className="text-muted-foreground">{t("doneText", { phone: normalizePhone(v.phone) })}</p>
+        <p className="text-muted-foreground">{t("doneAccount")}</p>
         <Link
-          to="/"
+          to="/seller"
           className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-accent-foreground"
         >
-          {t("toShop")} <ArrowRight className="h-4 w-4" />
+          {t("toCabinet")} <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
     );
   }
 
   const err = (f: ApplicationField) => (errors[f] ? t(`err_${f}` as Key) : undefined);
+  if (!ready || !user)
+    return (
+      <section id="apply" className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+        <h2 className="text-2xl font-extrabold">{t("formTitle")}</h2>
+        <div className="space-y-2 rounded-xl bg-muted/50 p-4">
+          <h3 className="font-bold">{t("signInTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{t("signInText")}</p>
+        </div>
+        {ready && <GoogleSignInButton next="/sell#apply" className="w-full" />}
+      </section>
+    );
   return (
     <section id="apply" className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="space-y-1">
           <h2 className="text-2xl font-extrabold">{t("formTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("formLead")}</p>
+          <p className="text-xs text-muted-foreground">{t("account", { email: user.email ?? "" })}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input

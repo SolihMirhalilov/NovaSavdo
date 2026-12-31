@@ -13,6 +13,162 @@ const currentLocale = (): Locale => renderLocale ?? getState().locale;
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Стать продавцом Nuqta": [
+"Nuqta sotuvchisi bo'lish",
+"Become a Nuqta seller"
+],
+"Заявка «{shop}» на проверке": [
+"«{shop}» arizasi ko'rib chiqilmoqda",
+"Your application for «{shop}» is being reviewed"
+],
+"Администратор Nuqta проверит её и откроет кабинет. Эта страница откроет его сама, когда заявку одобрят.": [
+"Nuqta administratori uni tekshirib, kabinetni ochadi. Ariza tasdiqlanganda bu sahifa kabinetni o'zi ochadi.",
+"A Nuqta admin will review it and open your cabinet. This page opens it by itself once the application is approved."
+],
+"Изменить заявку": [
+"Arizani o'zgartirish",
+"Edit application"
+],
+"Заявку отклонили": [
+"Ariza rad etildi",
+"Your application was declined"
+],
+"Можно исправить данные и отправить заявку ещё раз.": [
+"Ma'lumotlarni tuzatib, arizani qayta yuborishingiz mumkin.",
+"You can correct the details and apply again."
+],
+"Заполните заявку. После одобрения здесь откроется кабинет: товары, склад, заказы и отчёт.": [
+"Arizani to'ldiring. Tasdiqlangach, shu yerda kabinet ochiladi: tovarlar, ombor, buyurtmalar va hisobot.",
+"Fill in the application. Once approved, your cabinet opens here: items, stock, orders and reports."
+],
+"Название магазина *": [
+"Do'kon nomi *",
+"Shop name *"
+],
+"Ваше имя *": [
+"Ismingiz *",
+"Your name *"
+],
+"Нужен Instagram или Telegram магазина.": [
+"Do'konning Instagram yoki Telegram sahifasi kerak.",
+"The shop's Instagram or Telegram is required."
+],
+"Что продаёте": [
+"Nima sotasiz",
+"What you sell"
+],
+"Аккаунт: {email}": [
+"Akkaunt: {email}",
+"Account: {email}"
+],
+"Отправляем…": [
+"Yuborilmoqda…",
+"Sending…"
+],
+"Отправить заявку": [
+"Arizani yuborish",
+"Send application"
+],
+"Заявка отправлена": [
+"Ariza yuborildi",
+"Application sent"
+],
+"Нет магазина в Nuqta? Войдите через Google и заполните заявку: после одобрения здесь откроется ваш кабинет.": [
+"Nuqta'da do'koningiz yo'qmi? Google orqali kiring va ariza to'ldiring: tasdiqlangach, shu yerda kabinetingiz ochiladi.",
+"No shop on Nuqta yet? Sign in with Google and fill in an application: once approved, your cabinet opens here."
+],
+"Заполните профиль магазина.": [
+"Do'kon profilini to'ldiring.",
+"Complete your shop profile."
+],
+"Не хватает: {list}. Покупатели видят это на странице магазина.": [
+"Yetishmayapti: {list}. Xaridorlar buni do'kon sahifasida ko'radi.",
+"Missing: {list}. Buyers see this on your shop page."
+],
+"логотип": [
+"logotip",
+"logo"
+],
+"описание": [
+"tavsif",
+"description"
+],
+"Instagram или Telegram-канал": [
+"Instagram yoki Telegram kanal",
+"Instagram or Telegram channel"
+],
+"Обложка": [
+"Muqova",
+"Cover"
+],
+"Telegram для связи": [
+"Aloqa uchun Telegram",
+"Telegram for contact"
+],
+"Описание магазина": [
+"Do'kon tavsifi",
+"Shop description"
+],
+"Что продаёте, для кого, откуда товар, как быстро отправляете": [
+"Nima sotasiz, kim uchun, tovar qayerdan, qanchalik tez jo'natasiz",
+"What you sell, for whom, where it comes from, how fast you ship"
+],
+"Страница магазина →": [
+"Do'kon sahifasi →",
+"Shop page →"
+],
+"Сначала войдите в аккаунт.": [
+"Avval akkauntga kiring.",
+"Sign in first."
+],
+"Этот аккаунт уже привязан к магазину.": [
+"Bu akkaunt allaqachon do'konga bog'langan.",
+"This account already has a shop."
+],
+"Название магазина: от 2 до 60 символов.": [
+"Do'kon nomi: 2 dan 60 belgigacha.",
+"Shop name: 2 to 60 characters."
+],
+"Имя: от 2 до 60 символов.": [
+"Ism: 2 dan 60 belgigacha.",
+"Name: 2 to 60 characters."
+],
+"Проверьте номер телефона.": [
+"Telefon raqamini tekshiring.",
+"Check the phone number."
+],
+"Проверьте Instagram: только латиница, цифры, точка и _.": [
+"Instagramni tekshiring: faqat lotin harflari, raqamlar, nuqta va _.",
+"Check Instagram: Latin letters, digits, dot and _ only."
+],
+"Проверьте Telegram: от 3 до 32 латинских букв, цифр или _.": [
+"Telegramni tekshiring: 3 dan 32 tagacha lotin harfi, raqam yoki _.",
+"Check Telegram: 3 to 32 Latin letters, digits or _."
+],
+"Укажите Instagram или Telegram магазина.": [
+"Do'konning Instagram yoki Telegram sahifasini kiriting.",
+"Enter the shop's Instagram or Telegram."
+],
+"Описание: не больше 1000 символов.": [
+"Tavsif: 1000 belgidan oshmasin.",
+"Description: up to 1000 characters."
+],
+"Комментарий: не больше 500 символов.": [
+"Izoh: 500 belgidan oshmasin.",
+"Comment: up to 500 characters."
+],
+"Слишком много заявок за день. Попробуйте завтра.": [
+"Bir kunda juda ko'p ariza. Ertaga urinib ko'ring.",
+"Too many applications today. Try tomorrow."
+],
+"Сейчас много заявок. Попробуйте через час.": [
+"Hozir arizalar ko'p. Bir soatdan keyin urinib ko'ring.",
+"Many applications right now. Try in an hour."
+],
+"Заявка не найдена или уже одобрена.": [
+"Ariza topilmadi yoki allaqachon tasdiqlangan.",
+"Application not found or already approved."
+],
 "Доставка": [
 "Yetkazib berish",
 "Delivery"

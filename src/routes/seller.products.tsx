@@ -7,6 +7,7 @@ import { ProductEditor, qty, type Cat, type ProductRow } from "@/components/admi
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
 import { sellerError, useCurrentSeller } from "@/lib/sellers";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/seller/products")({ component: Page });
 
@@ -47,10 +48,10 @@ function Page() {
   const toggle = async (r: ProductRow) => {
     const res = await supabase.from("products").update({ is_active: !r.is_active }).eq("id", r.id);
     if (res.error) {
-      toast.error(sellerError(res.error.message));
+      toast.error(tr(sellerError(res.error.message)));
       return;
     }
-    toast.success(r.is_active ? "Товар скрыт" : "Товар на сайте");
+    toast.success(r.is_active ? tr("Товар скрыт") : tr("Товар на сайте"));
     void load();
   };
   const list = (rows ?? []).filter(
@@ -61,11 +62,11 @@ function Page() {
   return (
     <div>
       <PageHeader
-        title="Товары и остатки"
+        title={tr("Товары и остатки")}
         actions={
           <Btn onClick={() => setEdit("new")}>
             <Plus className="h-4 w-4" />
-            Добавить товар
+            {tr("Добавить товар")}
           </Btn>
         }
       />
@@ -73,7 +74,7 @@ function Page() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Название или артикул…"
+          placeholder={tr("Название или артикул…")}
           className="w-full max-w-sm rounded-lg border bg-background px-3 py-2 text-sm"
         />
         <label className="flex items-center gap-2 text-sm">
@@ -82,7 +83,7 @@ function Page() {
             checked={onlyHidden}
             onChange={(e) => setOnlyHidden(e.target.checked)}
           />
-          Только скрытые
+          {tr("Только скрытые")}
         </label>
       </div>
       {err ? (
@@ -91,18 +92,22 @@ function Page() {
         <Loading />
       ) : !list.length ? (
         <Empty
-          text={rows.length ? "Ничего не найдено" : "Товаров пока нет. Нажмите «Добавить товар»."}
+          text={
+            rows.length
+              ? tr("Ничего не найдено")
+              : tr("Товаров пока нет. Нажмите «Добавить товар».")
+          }
         />
       ) : (
         <Table>
           <thead>
             <tr>
               <Th />
-              <Th>Название</Th>
-              <Th>Артикул</Th>
-              <Th>Цена</Th>
-              <Th>Остаток</Th>
-              <Th>На сайте</Th>
+              <Th>{tr("Название")}</Th>
+              <Th>{tr("Артикул")}</Th>
+              <Th>{tr("Цена")}</Th>
+              <Th>{tr("Остаток")}</Th>
+              <Th>{tr("На сайте")}</Th>
               <Th />
             </tr>
           </thead>
@@ -125,7 +130,7 @@ function Page() {
                 <Td>
                   {(r as ProductRow & { product_variants?: unknown[] }).product_variants?.length ? (
                     <Link to="/seller/stock" className="whitespace-nowrap text-primary underline">
-                      {qty(r)} шт. по размерам
+                      {trf("{count} шт. по размерам", { count: qty(r) })}
                     </Link>
                   ) : (
                     <StockInput product={r.id} value={qty(r)} onSaved={() => void load()} />
@@ -135,23 +140,23 @@ function Page() {
                   <Btn
                     variant="ghost"
                     onClick={() => void toggle(r)}
-                    aria-label={r.is_active ? "Скрыть" : "Показать"}
+                    aria-label={r.is_active ? tr("Скрыть") : tr("Показать")}
                   >
                     {r.is_active ? (
                       <>
                         <Eye className="h-4 w-4" />
-                        Да
+                        {tr("Да")}
                       </>
                     ) : (
                       <>
                         <EyeOff className="h-4 w-4" />
-                        Скрыт
+                        {tr("Скрыт")}
                       </>
                     )}
                   </Btn>
                 </Td>
                 <Td>
-                  <Btn variant="ghost" onClick={() => setEdit(r)} aria-label="Изменить">
+                  <Btn variant="ghost" onClick={() => setEdit(r)} aria-label={tr("Изменить")}>
                     <Pencil className="h-4 w-4" />
                   </Btn>
                 </Td>
@@ -196,11 +201,11 @@ function StockInput({
     }
     const r = await supabase.rpc("seller_set_stock", { _product: product, _quantity: n });
     if (r.error) {
-      toast.error(sellerError(r.error.message));
+      toast.error(tr(sellerError(r.error.message)));
       setV(String(value));
       return;
     }
-    toast.success("Остаток сохранён");
+    toast.success(tr("Остаток сохранён"));
     onSaved();
   };
   return (
@@ -215,7 +220,7 @@ function StockInput({
         if (e.key === "Enter") (e.target as HTMLInputElement).blur();
       }}
       className="w-20 rounded-lg border bg-background px-2 py-1 text-sm"
-      aria-label="Остаток"
+      aria-label={tr("Остаток")}
     />
   );
 }

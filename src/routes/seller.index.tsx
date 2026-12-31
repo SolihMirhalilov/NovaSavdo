@@ -15,6 +15,7 @@ import {
   type SellerOrder,
 } from "@/lib/sellers";
 import { PAY_METHODS, payMethodLabel, toolsError } from "@/lib/sellerTools";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/seller/")({ component: Page });
 
@@ -75,15 +76,19 @@ function Page() {
   return (
     <div>
       <PageHeader
-        title="Заказы"
+        title={tr("Заказы")}
         actions={
           <div className="w-52">
-            <Select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Фильтр">
-              <option value="open">В работе</option>
-              <option value="all">Все</option>
+            <Select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label={tr("Фильтр")}
+            >
+              <option value="open">{tr("В работе")}</option>
+              <option value="all">{tr("Все")}</option>
               {PART_STATUSES.map((k) => (
                 <option key={k} value={k}>
-                  {partLabel(k)}
+                  {tr(partLabel(k))}
                 </option>
               ))}
             </Select>
@@ -93,7 +98,10 @@ function Page() {
       <AssemblyPointCard />
       {waiting > 0 && (
         <p className="mb-3 rounded-xl bg-primary/10 p-3 text-sm font-medium text-primary">
-          Новых заказов: {waiting}. Подтвердите их и привезите вещи в точку сборки в течение 24 часов.
+          {trf(
+            "Новых заказов: {count}. Подтвердите их и привезите вещи в точку сборки в течение 24 часов.",
+            { count: waiting },
+          )}
         </p>
       )}
       {err ? (
@@ -101,7 +109,7 @@ function Page() {
       ) : !parts ? (
         <Loading />
       ) : !shown.length ? (
-        <Empty text="Заказов нет" />
+        <Empty text={tr("Заказов нет")} />
       ) : (
         <div className="space-y-3">
           {shown.map((p) => (
@@ -141,17 +149,17 @@ function PartCard({
     });
     setBusy(false);
     if (r.error) {
-      toast.error(toolsError(r.error.message));
+      toast.error(tr(toolsError(r.error.message)));
       return;
     }
-    toast.success(on ? "Отмечено: покупатель оплатил" : "Отметка об оплате снята");
+    toast.success(on ? tr("Отмечено: покупатель оплатил") : tr("Отметка об оплате снята"));
     onChange();
   };
   const o = part.orders;
   const set = async (status: string) => {
     let note: string | null = null;
     if (status === "rejected") {
-      note = prompt("Что случилось? Например: нет размера M, будет через 3 дня");
+      note = prompt(tr("Что случилось? Например: нет размера M, будет через 3 дня"));
       if (note === null) return;
     }
     setBusy(true);
@@ -162,10 +170,10 @@ function PartCard({
     });
     setBusy(false);
     if (r.error) {
-      toast.error(sellerError(r.error.message));
+      toast.error(tr(sellerError(r.error.message)));
       return;
     }
-    toast.success(partLabel(status));
+    toast.success(tr(partLabel(status)));
     onChange();
   };
   const closed = part.status === "cancelled";
@@ -173,7 +181,9 @@ function PartCard({
     <div className={`rounded-2xl border bg-card p-4 ${closed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="text-lg font-bold">Заказ #{o?.number ?? part.order_number ?? "—"}</div>
+          <div className="text-lg font-bold">
+            {trf("Заказ #{number}", { number: o?.number ?? part.order_number ?? "—" })}
+          </div>
           <div className="text-xs text-muted-foreground">
             {new Date(o?.created_at ?? part.created_at).toLocaleString()}
           </div>
@@ -181,7 +191,7 @@ function PartCard({
         <span
           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${partClass(part.status)}`}
         >
-          {partLabel(part.status)}
+          {tr(partLabel(part.status))}
         </span>
       </div>
       <ul className="mt-3 space-y-1 text-sm">
@@ -198,19 +208,26 @@ function PartCard({
       </ul>
       <div className="mt-2 flex justify-end gap-3 border-t pt-2 text-sm">
         {Number(part.discount) > 0 && (
-          <span className="text-muted-foreground">скидка −{formatUZS(Number(part.discount))}</span>
+          <span className="text-muted-foreground">
+            {trf("скидка −{sum}", { sum: formatUZS(Number(part.discount)) })}
+          </span>
         )}
-        <span className="font-bold">Итого: {formatUZS(Number(part.total))}</span>
+        <span className="font-bold">
+          {trf("Итого: {sum}", { sum: formatUZS(Number(part.total)) })}
+        </span>
       </div>
       {Number(part.commission) > 0 && (
         <div className="text-right text-xs text-muted-foreground">
-          Комиссия {Number(part.commission_percent)}%: −{formatUZS(Number(part.commission))} · вам{" "}
-          {formatUZS(Number(part.payout))}
+          {trf("Комиссия {percent}%: −{sum} · вам {payout}", {
+            percent: Number(part.commission_percent),
+            sum: formatUZS(Number(part.commission)),
+            payout: formatUZS(Number(part.payout)),
+          })}
         </div>
       )}
       {o && (
         <div className="mt-2 text-sm text-muted-foreground">
-          Покупатель: {o.customer_name} ·{" "}
+          {tr("Покупатель:")} {o.customer_name} ·{" "}
           <a className="text-primary" href={`tel:${o.phone}`}>
             {o.phone}
           </a>
@@ -218,12 +235,16 @@ function PartCard({
           {o.comment ? ` · «${o.comment}»` : ""}
         </div>
       )}
-      {part.seller_note && <div className="mt-1 text-sm">Ваш комментарий: {part.seller_note}</div>}
+      {part.seller_note && (
+        <div className="mt-1 text-sm">
+          {tr("Ваш комментарий:")} {part.seller_note}
+        </div>
+      )}
       {!own &&
         (part.paid_at ? (
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              Оплачено · {payMethodLabel(part.paid_method)}
+              {tr("Оплачено")} · {tr(payMethodLabel(part.paid_method))}
             </span>
             <span className="text-xs text-muted-foreground">
               {new Date(part.paid_at).toLocaleString()}
@@ -234,28 +255,28 @@ function PartCard({
               className="text-xs text-muted-foreground underline"
               onClick={() => void paid(false)}
             >
-              снять отметку
+              {tr("снять отметку")}
             </button>
           </div>
         ) : (
           !closed &&
           part.status !== "rejected" && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Покупатель заплатил вам?</span>
+              <span className="text-muted-foreground">{tr("Покупатель заплатил вам?")}</span>
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
-                aria-label="Способ оплаты"
+                aria-label={tr("Способ оплаты")}
                 className="h-9 rounded-lg border bg-background px-2 text-sm"
               >
                 {PAY_METHODS.map((m) => (
                   <option key={m.key} value={m.key}>
-                    {m.label}
+                    {tr(m.label)}
                   </option>
                 ))}
               </select>
               <Btn variant="outline" disabled={busy} onClick={() => void paid(true)}>
-                Оплачено
+                {tr("Оплачено")}
               </Btn>
             </div>
           )
@@ -264,7 +285,7 @@ function PartCard({
         <div className="mt-3 flex flex-wrap gap-2">
           {part.status !== "confirmed" && part.status !== "handed_over" && (
             <Btn disabled={busy} onClick={() => void set("confirmed")}>
-              Подтвердить
+              {tr("Подтвердить")}
             </Btn>
           )}
           {part.status !== "handed_over" && (
@@ -273,7 +294,7 @@ function PartCard({
               variant={part.status === "confirmed" ? "primary" : "outline"}
               onClick={() => void set("handed_over")}
             >
-              Передан на склад
+              {tr("Передан на склад")}
             </Btn>
           )}
           {part.status !== "rejected" && part.status !== "handed_over" && (
@@ -283,12 +304,12 @@ function PartCard({
               className="text-destructive"
               onClick={() => void set("rejected")}
             >
-              Нет в наличии
+              {tr("Нет в наличии")}
             </Btn>
           )}
           {(part.status === "handed_over" || part.status === "rejected") && (
             <Btn disabled={busy} variant="ghost" onClick={() => void set("confirmed")}>
-              Вернуть в «Подтверждён»
+              {tr("Вернуть в «Подтверждён»")}
             </Btn>
           )}
         </div>

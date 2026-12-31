@@ -25,6 +25,7 @@ import {
   toolsError,
   type StockOption,
 } from "@/lib/sellerTools";
+import { tr, trf } from "@/lib/tr";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/seller/stock")({ component: Page });
@@ -125,36 +126,39 @@ function Page() {
   );
 
   const saveThreshold = async () => {
-    const t = prompt("Предупреждать, когда остаётся столько штук или меньше:", String(threshold));
+    const t = prompt(
+      tr("Предупреждать, когда остаётся столько штук или меньше:"),
+      String(threshold),
+    );
     if (t === null) return;
     const n = Number(t.trim());
     if (!Number.isInteger(n) || n < 0 || n > 1000) {
-      toast.error("Введите число от 0 до 1000");
+      toast.error(tr("Введите число от 0 до 1000"));
       return;
     }
     const r = await supabase.rpc("seller_set_low_stock", { _seller: seller.id, _threshold: n });
     if (r.error) {
-      toast.error(toolsError(r.error.message));
+      toast.error(tr(toolsError(r.error.message)));
       return;
     }
-    toast.success(`Предупреждение при остатке ${n} шт. и меньше`);
+    toast.success(trf("Предупреждение при остатке {count} шт. и меньше", { count: n }));
     reload();
   };
 
   return (
     <div>
       <PageHeader
-        title="Склад"
+        title={tr("Склад")}
         actions={
           <div className="flex gap-2">
             <Btn variant={tab === "stock" ? "primary" : "outline"} onClick={() => setTab("stock")}>
-              Остатки
+              {tr("Остатки")}
             </Btn>
             <Btn
               variant={tab === "history" ? "primary" : "outline"}
               onClick={() => setTab("history")}
             >
-              История
+              {tr("История")}
             </Btn>
           </div>
         }
@@ -169,8 +173,10 @@ function Page() {
           className="mb-3 flex w-full items-center gap-2 rounded-xl bg-amber-500/15 p-3 text-left text-sm font-medium text-amber-800 dark:text-amber-200"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          Заканчивается товаров на сайте: {lowCount}. Пополните остаток или скройте товар, чтобы
-          покупатель не заказал то, чего нет.
+          {trf(
+            "Заканчивается товаров на сайте: {count}. Пополните остаток или скройте товар, чтобы покупатель не заказал то, чего нет.",
+            { count: lowCount },
+          )}
         </button>
       )}
       {err ? (
@@ -185,7 +191,7 @@ function Page() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Поиск по названию или артикулу"
+              placeholder={tr("Поиск по названию или артикулу")}
               className="h-10 min-w-0 flex-1 rounded-xl border bg-background px-3 text-sm"
             />
             <label className="flex items-center gap-2 text-sm">
@@ -194,18 +200,18 @@ function Page() {
                 checked={onlyLow}
                 onChange={(e) => setOnlyLow(e.target.checked)}
               />
-              Только заканчивается
+              {tr("Только заканчивается")}
             </label>
             <button
               type="button"
               className="text-sm text-primary underline"
               onClick={() => void saveThreshold()}
             >
-              Порог: {threshold} шт.
+              {trf("Порог: {count} шт.", { count: threshold })}
             </button>
           </div>
           {!shown.length ? (
-            <Empty text={onlyLow ? "Всего хватает" : "Товаров нет"} />
+            <Empty text={onlyLow ? tr("Всего хватает") : tr("Товаров нет")} />
           ) : (
             <div className="space-y-3">
               {shown.map(({ p, opts, tracked, low }) => (
@@ -217,18 +223,20 @@ function Page() {
                     <div>
                       <div className="font-semibold">{p.name_ru}</div>
                       <div className="text-xs text-muted-foreground">
-                        {p.sku} · всего {total(p)} шт.{!p.is_active ? " · скрыт" : ""}
+                        {p.sku} · {trf("всего {count} шт.", { count: total(p) })}
+                        {!p.is_active ? ` · ${tr("скрыт")}` : ""}
                       </div>
                     </div>
                     <Btn variant="outline" onClick={() => setCount(p)}>
                       <ClipboardList className="mr-1 h-4 w-4" />
-                      Пересчёт
+                      {tr("Пересчёт")}
                     </Btn>
                   </div>
                   {!tracked && (
                     <p className="mt-2 text-xs text-muted-foreground">
-                      Остаток по размерам ещё не заведён. Нажмите «Пересчёт» и впишите, сколько штук
-                      каждого размера и цвета лежит у вас.
+                      {tr(
+                        "Остаток по размерам ещё не заведён. Нажмите «Пересчёт» и впишите, сколько штук каждого размера и цвета лежит у вас.",
+                      )}
                     </p>
                   )}
                   <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -243,7 +251,7 @@ function Page() {
                           )}
                         >
                           <div className="min-w-0">
-                            <div className="truncate text-sm">{optionLabel(o)}</div>
+                            <div className="truncate text-sm">{tr(optionLabel(o))}</div>
                             <div
                               className={cn(
                                 "text-lg font-bold",
@@ -251,13 +259,15 @@ function Page() {
                               )}
                             >
                               {tracked ? (qty ?? 0) : "—"}
-                              {warn && <span className="ml-1 text-xs font-medium">мало</span>}
+                              {warn && (
+                                <span className="ml-1 text-xs font-medium">{tr("мало")}</span>
+                              )}
                             </div>
                           </div>
                           <div className="flex gap-1">
                             <button
                               type="button"
-                              aria-label={`Убавить ${optionLabel(o)}`}
+                              aria-label={trf("Убавить {option}", { option: tr(optionLabel(o)) })}
                               className="grid h-10 w-10 place-items-center rounded-full border text-destructive disabled:opacity-40"
                               disabled={!tracked || !qty}
                               onClick={() => setMove({ p, o, sign: -1 })}
@@ -266,7 +276,7 @@ function Page() {
                             </button>
                             <button
                               type="button"
-                              aria-label={`Добавить ${optionLabel(o)}`}
+                              aria-label={trf("Добавить {option}", { option: tr(optionLabel(o)) })}
                               className="grid h-10 w-10 place-items-center rounded-full border text-emerald-700 dark:text-emerald-300"
                               onClick={() => (tracked ? setMove({ p, o, sign: 1 }) : setCount(p))}
                             >
@@ -279,7 +289,7 @@ function Page() {
                   </div>
                   {!tracked && low > 0 && (
                     <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                      Всего осталось {total(p)} шт.
+                      {trf("Всего осталось {count} шт.", { count: total(p) })}
                     </p>
                   )}
                 </div>
@@ -333,7 +343,7 @@ function MoveDialog({
   const save = async () => {
     const n = parseMoveQty(qty);
     if (!n) {
-      toast.error("Количество: целое число от 1");
+      toast.error(tr("Количество: целое число от 1"));
       return;
     }
     setBusy(true);
@@ -347,44 +357,49 @@ function MoveDialog({
     });
     setBusy(false);
     if (r.error) {
-      toast.error(toolsError(r.error.message));
+      toast.error(tr(toolsError(r.error.message)));
       return;
     }
-    toast.success(`${optionLabel(o)}: теперь ${r.data?.[0]?.variant_quantity ?? ""} шт.`);
+    toast.success(
+      trf("{option}: теперь {count} шт.", {
+        option: tr(optionLabel(o)),
+        count: r.data?.[0]?.variant_quantity ?? "",
+      }),
+    );
     onDone();
   };
   return (
     <Modal
       open
       onClose={onClose}
-      title={`${sign > 0 ? "Добавить" : "Убрать"}: ${p.name_ru}, ${optionLabel(o)}`}
+      title={`${sign > 0 ? tr("Добавить") : tr("Убрать")}: ${p.name_ru}, ${tr(optionLabel(o))}`}
     >
       <div className="space-y-3">
-        <Select label="Причина" value={reason} onChange={(e) => setReason(e.target.value)}>
+        <Select label={tr("Причина")} value={reason} onChange={(e) => setReason(e.target.value)}>
           {reasons.map((r) => (
             <option key={r.key} value={r.key}>
-              {r.label}
+              {tr(r.label)}
             </option>
           ))}
         </Select>
         <Field
-          label="Сколько штук"
+          label={tr("Сколько штук")}
           inputMode="numeric"
           value={qty}
           onChange={(e) => setQty(e.target.value)}
         />
         <Field
-          label="Комментарий (необязательно)"
+          label={tr("Комментарий (необязательно)")}
           value={note}
           maxLength={300}
           onChange={(e) => setNote(e.target.value)}
         />
         <div className="flex justify-end gap-2">
           <Btn variant="outline" onClick={onClose}>
-            Отмена
+            {tr("Отмена")}
           </Btn>
           <Btn disabled={busy} onClick={() => void save()}>
-            Сохранить
+            {tr("Сохранить")}
           </Btn>
         </div>
       </div>
@@ -414,31 +429,33 @@ function CountDialog({ p, onClose, onDone }: { p: Prod; onClose: () => void; onD
       quantity: Number(vals[optionKey(o)]),
     }));
     if (rows.some((r) => !Number.isInteger(r.quantity) || r.quantity < 0 || r.quantity > 100000)) {
-      toast.error("Везде нужно целое число от 0");
+      toast.error(tr("Везде нужно целое число от 0"));
       return;
     }
     setBusy(true);
     const r = await supabase.rpc("seller_stock_count", { _product: p.id, _rows: rows });
     setBusy(false);
     if (r.error) {
-      toast.error(toolsError(r.error.message));
+      toast.error(tr(toolsError(r.error.message)));
       return;
     }
-    toast.success(`Пересчёт сохранён: всего ${r.data} шт.`);
+    toast.success(trf("Пересчёт сохранён: всего {count} шт.", { count: r.data ?? "" }));
     onDone();
   };
   const sum = opts.reduce((s, o) => s + (Number(vals[optionKey(o)]) || 0), 0);
   return (
-    <Modal open onClose={onClose} title={`Пересчёт: ${p.name_ru}`}>
+    <Modal open onClose={onClose} title={trf("Пересчёт: {name}", { name: p.name_ru })}>
       <p className="mb-3 text-sm text-muted-foreground">
-        Впишите, сколько штук лежит у вас сейчас. Остаток на сайте станет суммой: {sum} шт. (было{" "}
-        {total(p)}).
+        {trf(
+          "Впишите, сколько штук лежит у вас сейчас. Остаток на сайте станет суммой: {sum} шт. (было {was}).",
+          { sum, was: total(p) },
+        )}
       </p>
       <div className="grid max-h-[50vh] gap-2 overflow-y-auto sm:grid-cols-2">
         {opts.map((o) => (
           <Field
             key={optionKey(o)}
-            label={optionLabel(o)}
+            label={tr(optionLabel(o))}
             inputMode="numeric"
             value={vals[optionKey(o)] ?? "0"}
             onChange={(e) =>
@@ -449,10 +466,10 @@ function CountDialog({ p, onClose, onDone }: { p: Prod; onClose: () => void; onD
       </div>
       <div className="mt-3 flex justify-end gap-2">
         <Btn variant="outline" onClick={onClose}>
-          Отмена
+          {tr("Отмена")}
         </Btn>
         <Btn disabled={busy} onClick={() => void save()}>
-          Сохранить
+          {tr("Сохранить")}
         </Btn>
       </div>
     </Modal>
@@ -460,23 +477,23 @@ function CountDialog({ p, onClose, onDone }: { p: Prod; onClose: () => void; onD
 }
 
 function History({ moves, me }: { moves: Move[]; me: string | null }) {
-  if (!moves.length) return <Empty text="Изменений пока нет" />;
+  if (!moves.length) return <Empty text={tr("Изменений пока нет")} />;
   const who = (m: Move) =>
     m.reason.startsWith("order")
-      ? "сайт"
+      ? tr("сайт")
       : m.created_by === me
-        ? "вы"
-        : "другой сотрудник или Nuqta";
+        ? tr("вы")
+        : tr("другой сотрудник или Nuqta");
   return (
     <div className="overflow-x-auto rounded-2xl border bg-card">
       <table className="w-full text-sm">
         <thead className="border-b bg-muted/50">
           <tr className="text-left text-xs uppercase text-muted-foreground">
-            <th className="px-3 py-2">Когда</th>
-            <th className="px-3 py-2">Товар</th>
-            <th className="px-3 py-2">Изменение</th>
-            <th className="px-3 py-2">Причина</th>
-            <th className="px-3 py-2">Кто</th>
+            <th className="px-3 py-2">{tr("Когда")}</th>
+            <th className="px-3 py-2">{tr("Товар")}</th>
+            <th className="px-3 py-2">{tr("Изменение")}</th>
+            <th className="px-3 py-2">{tr("Причина")}</th>
+            <th className="px-3 py-2">{tr("Кто")}</th>
           </tr>
         </thead>
         <tbody>
@@ -487,7 +504,7 @@ function History({ moves, me }: { moves: Move[]; me: string | null }) {
               </td>
               <td className="px-3 py-2">
                 {m.products?.name_ru ?? "—"}
-                <div className="text-xs text-muted-foreground">{optionLabel(m)}</div>
+                <div className="text-xs text-muted-foreground">{tr(optionLabel(m))}</div>
               </td>
               <td className="whitespace-nowrap px-3 py-2">
                 <span
@@ -500,7 +517,7 @@ function History({ moves, me }: { moves: Move[]; me: string | null }) {
                 → {m.quantity_after}
               </td>
               <td className="px-3 py-2">
-                {moveLabel(m.reason)}
+                {tr(moveLabel(m.reason))}
                 {m.note && <div className="text-xs text-muted-foreground">{m.note}</div>}
               </td>
               <td className="px-3 py-2 text-muted-foreground">{who(m)}</td>

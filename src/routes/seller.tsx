@@ -21,12 +21,14 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { SellerContext, useSellerAccount } from "@/lib/sellers";
 import { showMoneyPage } from "@/lib/sellerTools";
+import { useStore } from "@/lib/store";
+import { setRenderLocale, tr, trf } from "@/lib/tr";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/seller")({
   ssr: false,
   head: () => ({
-    meta: [{ title: "Кабинет продавца — Nuqta" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: tr("Кабинет продавца — Nuqta") }, { name: "robots", content: "noindex" }],
   }),
   component: SellerLayout,
 });
@@ -45,6 +47,9 @@ const nav = [
 const PICK_KEY = "nuqta.seller.current";
 
 function SellerLayout() {
+  const locale = useStore((s) => s.locale);
+  // Same as the shop layout: every tr() below uses the language of this render.
+  setRenderLocale(locale);
   const { session, sellers, loading, reload } = useSellerAccount();
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState("");
@@ -53,7 +58,9 @@ function SellerLayout() {
   }, []);
   if (loading)
     return (
-      <div className="grid min-h-screen place-items-center text-muted-foreground">Загрузка…</div>
+      <div className="grid min-h-screen place-items-center text-muted-foreground">
+        {tr("Загрузка…")}
+      </div>
     );
   if (!session) return <Login />;
   // Only shops linked to this account can be picked; the saved choice is just a preference.
@@ -62,13 +69,15 @@ function SellerLayout() {
     return (
       <div className="grid min-h-screen place-items-center p-4 text-center">
         <div className="max-w-sm space-y-3">
-          <h1 className="text-xl font-bold">Кабинет продавца</h1>
+          <h1 className="text-xl font-bold">{tr("Кабинет продавца")}</h1>
           <p className="text-sm text-muted-foreground">
-            Аккаунт {session.user.email} не привязан к магазину. Обратитесь к администратору Nuqta,
-            чтобы он добавил эту почту.
+            {trf(
+              "Аккаунт {email} не привязан к магазину. Обратитесь к администратору Nuqta, чтобы он добавил эту почту.",
+              { email: session.user.email ?? "" },
+            )}
           </p>
           <Btn variant="outline" onClick={() => supabase.auth.signOut()}>
-            Выйти
+            {tr("Выйти")}
           </Btn>
         </div>
       </div>
@@ -79,7 +88,7 @@ function SellerLayout() {
   };
   return (
     <SellerContext.Provider value={{ seller, reload }}>
-      <div className="flex min-h-screen bg-muted/40">
+      <div key={locale} className="flex min-h-screen bg-muted/40">
         <aside
           className={cn(
             "fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r bg-sidebar p-3 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
@@ -94,7 +103,7 @@ function SellerLayout() {
               <Select
                 value={seller.id}
                 onChange={(e) => choose(e.target.value)}
-                aria-label="Магазин"
+                aria-label={tr("Магазин")}
               >
                 {sellers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -107,7 +116,7 @@ function SellerLayout() {
             )}
             {seller.status === "paused" && (
               <p className="mt-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
-                Магазин приостановлен администратором. Товары не видны покупателям.
+                {tr("Магазин приостановлен администратором. Товары не видны покупателям.")}
               </p>
             )}
           </div>
@@ -125,7 +134,7 @@ function SellerLayout() {
                   activeProps={{ className: "bg-sidebar-accent text-primary" }}
                 >
                   <I className="h-4 w-4" />
-                  {label}
+                  {tr(label)}
                 </Link>
               ))}
           </nav>
@@ -138,16 +147,16 @@ function SellerLayout() {
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background px-4">
-            <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Меню">
+            <button className="md:hidden" onClick={() => setOpen(true)} aria-label={tr("Меню")}>
               <Menu className="h-5 w-5" />
             </button>
             <Link to="/" className="text-sm text-primary">
-              Открыть магазин →
+              {tr("Открыть магазин →")}
             </Link>
             <div className="flex min-w-0 items-center gap-3">
               <ThemeToggle />
               <span className="truncate text-sm text-muted-foreground">{session.user.email}</span>
-              <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label="Выйти">
+              <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label={tr("Выйти")}>
                 <LogOut className="h-4 w-4" />
               </Btn>
             </div>
@@ -178,23 +187,23 @@ function Login() {
     <div className="grid min-h-screen place-items-center bg-muted/40 p-4">
       <div className="w-full max-w-sm space-y-4 rounded-2xl border bg-background p-6">
         <Logo />
-        <h1 className="text-xl font-bold">Кабинет продавца</h1>
+        <h1 className="text-xl font-bold">{tr("Кабинет продавца")}</h1>
         <GoogleSignInButton next="/seller" className="w-full" />
         <form onSubmit={submit} className="space-y-3 border-t pt-4">
-          <Field label="Почта" name="email" type="email" required autoComplete="email" />
+          <Field label={tr("Почта")} name="email" type="email" required autoComplete="email" />
           <Field
-            label="Пароль"
+            label={tr("Пароль")}
             name="password"
             type="password"
             required
             autoComplete="current-password"
           />
           <Btn type="submit" disabled={busy} className="w-full">
-            Войти
+            {tr("Войти")}
           </Btn>
         </form>
         <p className="text-xs text-muted-foreground">
-          Доступ открывает администратор Nuqta после привязки вашей почты к магазину.
+          {tr("Доступ открывает администратор Nuqta после привязки вашей почты к магазину.")}
         </p>
       </div>
     </div>

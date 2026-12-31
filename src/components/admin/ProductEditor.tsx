@@ -25,6 +25,7 @@ import {
   type LookStyle,
 } from "@/lib/lookGenerator";
 import { nextSellerSku, sellerError, type Seller } from "@/lib/sellers";
+import { tr } from "@/lib/tr";
 
 export type ProductRow = {
   id: string;
@@ -312,7 +313,7 @@ export function ProductEditor({
     } catch (e) {
       const m = errMsg(e);
       toast.error(
-        m.includes("duplicate") ? "Bu SKU allaqachon mavjud" : seller ? sellerError(m) : m,
+        m.includes("duplicate") ? "Bu SKU allaqachon mavjud" : seller ? tr(sellerError(m)) : m,
       );
     }
     setBusy(false);

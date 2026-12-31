@@ -4,6 +4,7 @@ import { Card, Empty, ErrorBox, Loading, PageHeader } from "@/components/admin/u
 import { supabase } from "@/integrations/supabase/client";
 import { formatUZS } from "@/lib/format";
 import { useCurrentSeller } from "@/lib/sellers";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/seller/report")({ component: Page });
 
@@ -41,62 +42,76 @@ function Page() {
   const conv = r.views ? ((r.items_sold / r.views) * 100).toFixed(1) : null;
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Отчёт" />
+      <PageHeader title={tr("Отчёт")} />
       {!r.is_own && r.free_until && (
         <Card className="mb-4 text-sm">
           {r.days_left && r.days_left > 0 ? (
             <>
-              <div className="text-2xl font-bold">{r.days_left} дн.</div>
+              <div className="text-2xl font-bold">{trf("{count} дн.", { count: r.days_left })}</div>
               <div className="text-muted-foreground">
-                осталось бесплатного периода, до {r.free_until}. Потом комиссия Nuqta{" "}
-                {Number(r.commission_percent)}% с продаж.
+                {trf(
+                  "осталось бесплатного периода, до {date}. Потом комиссия Nuqta {percent}% с продаж.",
+                  { date: r.free_until, percent: Number(r.commission_percent) },
+                )}
               </div>
             </>
           ) : (
             <div>
-              Бесплатный период закончился {r.free_until}. Комиссия {Number(r.commission_percent)}%.
+              {trf("Бесплатный период закончился {date}. Комиссия {percent}%.", {
+                date: r.free_until,
+                percent: Number(r.commission_percent),
+              })}
             </div>
           )}
         </Card>
       )}
-      <p className="mb-3 text-sm text-muted-foreground">С {r.since} по сегодня.</p>
+      <p className="mb-3 text-sm text-muted-foreground">
+        {trf("С {date} по сегодня.", { date: r.since })}
+      </p>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Просмотры товаров" value={n(r.views)} />
+        <Stat label={tr("Просмотры товаров")} value={n(r.views)} />
         <Stat
-          label="Показы в образах"
+          label={tr("Показы в образах")}
           value={n(r.look_shows)}
-          hint="Сколько раз ваши вещи были в подобранных образах"
+          hint={tr("Сколько раз ваши вещи были в подобранных образах")}
         />
         <Stat
-          label="Сохранили образ"
+          label={tr("Сохранили образ")}
           value={n(r.saved_looks)}
-          hint="Покупатели сохранили образ с вашей вещью"
+          hint={tr("Покупатели сохранили образ с вашей вещью")}
         />
         <Stat
-          label="Заказы"
+          label={tr("Заказы")}
           value={n(r.orders)}
-          hint={r.orders_cancelled ? `ещё отменено: ${r.orders_cancelled}` : undefined}
+          hint={
+            r.orders_cancelled
+              ? trf("ещё отменено: {count}", { count: r.orders_cancelled })
+              : undefined
+          }
         />
         <Stat
-          label="Продано вещей"
+          label={tr("Продано вещей")}
           value={n(r.items_sold)}
-          hint={conv ? `${conv}% от просмотров` : undefined}
+          hint={conv ? trf("{percent}% от просмотров", { percent: conv }) : undefined}
         />
-        <Stat label="Выручка" value={formatUZS(Number(r.revenue))} />
-        <Stat label="Товаров на сайте" value={`${n(r.products_active)} из ${n(r.products)}`} />
+        <Stat label={tr("Выручка")} value={formatUZS(Number(r.revenue))} />
+        <Stat
+          label={tr("Товаров на сайте")}
+          value={trf("{n} из {total}", { n: n(r.products_active), total: n(r.products) })}
+        />
       </div>
-      <h2 className="mb-2 font-semibold">Лучшие товары</h2>
+      <h2 className="mb-2 font-semibold">{tr("Лучшие товары")}</h2>
       {!r.top.length ? (
-        <Empty text="Пока нет просмотров и заказов" />
+        <Empty text={tr("Пока нет просмотров и заказов")} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr>
-                <th className="px-3 py-2">Товар</th>
-                <th className="px-3 py-2">Просмотры</th>
-                <th className="px-3 py-2">В образах</th>
-                <th className="px-3 py-2">Продано</th>
+                <th className="px-3 py-2">{tr("Товар")}</th>
+                <th className="px-3 py-2">{tr("Просмотры")}</th>
+                <th className="px-3 py-2">{tr("В образах")}</th>
+                <th className="px-3 py-2">{tr("Продано")}</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +128,7 @@ function Page() {
         </div>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        Просмотры и показы в образах считаются с момента запуска этого отчёта.
+        {tr("Просмотры и показы в образах считаются с момента запуска этого отчёта.")}
       </p>
     </div>
   );

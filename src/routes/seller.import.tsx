@@ -15,6 +15,7 @@ import {
   toolsError,
   type ImportRow,
 } from "@/lib/sellerTools";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/seller/import")({ component: Page });
 
@@ -30,7 +31,7 @@ const ERRORS: Record<string, string> = {
   unknown_category: "нет такой категории",
   no_category: "нужна категория: укажите в строке или выберите выше",
 };
-const errText = (e: string) => ERRORS[e] ?? "строка не подошла";
+const errText = (e: string) => tr(ERRORS[e] ?? "строка не подошла");
 
 function Page() {
   const { seller } = useCurrentSeller();
@@ -59,17 +60,21 @@ function Page() {
         : parseCsv(await f.text());
       const { rows: parsed, missing } = rowsFromTable(table);
       if (missing.length) {
-        toast.error(`В файле нет колонок: ${missing.join(", ")}. Скачайте шаблон.`);
+        toast.error(
+          trf("В файле нет колонок: {columns}. Скачайте шаблон.", {
+            columns: missing.map(tr).join(", "),
+          }),
+        );
         return;
       }
       if (!parsed.length) {
-        toast.error("В файле нет строк с товарами");
+        toast.error(tr("В файле нет строк с товарами"));
         return;
       }
       setFileName(f.name);
       setRows(parsed);
     } catch {
-      toast.error("Не получилось прочитать файл. Сохраните его как .xlsx или .csv.");
+      toast.error(tr("Не получилось прочитать файл. Сохраните его как .xlsx или .csv."));
     }
   };
 
@@ -83,13 +88,14 @@ function Page() {
     });
     setBusy(false);
     if (r.error) {
-      toast.error(toolsError(r.error.message));
+      toast.error(tr(toolsError(r.error.message)));
       return false;
     }
     const res = r.data as unknown as Result;
     setResult(res);
-    if (res.created) toast.success(`Добавлено товаров: ${res.created}`);
-    if (res.errors.length) toast.error(`Не добавлено строк: ${res.errors.length}`);
+    if (res.created) toast.success(trf("Добавлено товаров: {count}", { count: res.created }));
+    if (res.errors.length)
+      toast.error(trf("Не добавлено строк: {count}", { count: res.errors.length }));
     return res.errors.length === 0;
   };
 
@@ -112,16 +118,21 @@ function Page() {
     URL.revokeObjectURL(url);
   };
 
+  // The link sits inside the sentence, so the translation marks its place with {link}.
+  const hiddenNote = tr(
+    "Без галочки товары появятся скрытыми в разделе {link}: проверьте фото и цену и включите их сами.",
+  ).split("{link}");
+
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Загрузка списком" />
+      <PageHeader title={tr("Загрузка списком")} />
       <Card className="mb-4 grid gap-3 sm:grid-cols-2">
         <Select
-          label="Категория, если в строке не указана"
+          label={tr("Категория, если в строке не указана")}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="">Не выбрана</option>
+          <option value="">{tr("Не выбрана")}</option>
           {cats.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name_ru}
@@ -130,30 +141,31 @@ function Page() {
         </Select>
         <label className="flex items-end gap-2 pb-2 text-sm">
           <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
-          Сразу показать на сайте (товары с ценой)
+          {tr("Сразу показать на сайте (товары с ценой)")}
         </label>
         <p className="text-xs text-muted-foreground sm:col-span-2">
-          Без галочки товары появятся скрытыми в разделе{" "}
+          {hiddenNote[0]}
           <Link to="/seller/products" className="text-primary underline">
-            Товары
+            {tr("Товары")}
           </Link>
-          : проверьте фото и цену и включите их сами.
+          {hiddenNote[1]}
         </p>
       </Card>
 
       <Card className="mb-4 space-y-3">
         <div className="flex items-center gap-2 font-semibold">
           <FileUp className="h-4 w-4" />
-          Файл Excel или CSV
+          {tr("Файл Excel или CSV")}
         </div>
         <p className="text-sm text-muted-foreground">
-          Одна строка — один товар. Нужны колонки «Название» и «Цена». Размеры и цвета через
-          запятую, фото — ссылками через пробел. До 300 строк за раз.
+          {tr(
+            "Одна строка — один товар. Нужны колонки «Название» и «Цена». Размеры и цвета через запятую, фото — ссылками через пробел. До 300 строк за раз.",
+          )}
         </p>
         <div className="flex flex-wrap gap-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm hover:bg-muted">
             <FileUp className="h-4 w-4" />
-            {fileName || "Выбрать файл"}
+            {fileName || tr("Выбрать файл")}
             <input
               type="file"
               accept=".xlsx,.csv,text/csv"
@@ -166,7 +178,7 @@ function Page() {
           </label>
           <Btn variant="outline" onClick={downloadTemplate}>
             <Download className="h-4 w-4" />
-            Шаблон
+            {tr("Шаблон")}
           </Btn>
         </div>
         {rows && (
@@ -176,12 +188,12 @@ function Page() {
                 <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-2 py-1.5">#</th>
-                    <th className="px-2 py-1.5">Название</th>
-                    <th className="px-2 py-1.5">Цена</th>
-                    <th className="px-2 py-1.5">Размеры</th>
-                    <th className="px-2 py-1.5">Цвета</th>
-                    <th className="px-2 py-1.5">Остаток</th>
-                    <th className="px-2 py-1.5">Фото</th>
+                    <th className="px-2 py-1.5">{tr("Название")}</th>
+                    <th className="px-2 py-1.5">{tr("Цена")}</th>
+                    <th className="px-2 py-1.5">{tr("Размеры")}</th>
+                    <th className="px-2 py-1.5">{tr("Цвета")}</th>
+                    <th className="px-2 py-1.5">{tr("Остаток")}</th>
+                    <th className="px-2 py-1.5">{tr("Фото")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -218,10 +230,10 @@ function Page() {
                   setResult(null);
                 }}
               >
-                Очистить
+                {tr("Очистить")}
               </Btn>
               <Btn disabled={busy || rows.length > 300} onClick={() => void send(rows)}>
-                Добавить {rows.length} товаров
+                {trf("Добавить {count} товаров", { count: rows.length })}
               </Btn>
             </div>
           </>
@@ -231,14 +243,15 @@ function Page() {
       <Card className="space-y-3">
         <div className="flex items-center gap-2 font-semibold">
           <Instagram className="h-4 w-4" />
-          Ссылки на посты Instagram
+          {tr("Ссылки на посты Instagram")}
         </div>
         <p className="text-sm text-muted-foreground">
-          Вставьте ссылки на посты, по одной в строке. Для каждой появится скрытый черновик со
-          ссылкой на пост: допишите название и цену, добавьте фото и включите товар.
+          {tr(
+            "Вставьте ссылки на посты, по одной в строке. Для каждой появится скрытый черновик со ссылкой на пост: допишите название и цену, добавьте фото и включите товар.",
+          )}
         </p>
         <Area
-          label="Ссылки"
+          label={tr("Ссылки")}
           rows={5}
           value={links}
           onChange={(e) => setLinks(e.target.value)}
@@ -246,29 +259,31 @@ function Page() {
         />
         <div className="flex items-center justify-between gap-2 text-sm">
           <span className="text-muted-foreground">
-            Найдено ссылок: {fromLinks.length}
-            {fromLinks.length > 0 && !category && ". Выберите категорию выше."}
+            {trf("Найдено ссылок: {count}", { count: fromLinks.length })}
+            {fromLinks.length > 0 && !category && `. ${tr("Выберите категорию выше.")}`}
           </span>
           <Btn
             disabled={busy || !fromLinks.length || fromLinks.length > 300 || !category}
             onClick={() => void send(igRows).then((ok) => ok && setLinks(""))}
           >
-            Создать черновики
+            {tr("Создать черновики")}
           </Btn>
         </div>
       </Card>
 
       {result && (
         <Card className="mt-4 text-sm">
-          Добавлено: {result.created}.{" "}
+          {trf("Добавлено: {count}.", { count: result.created })}{" "}
           {result.errors.length
-            ? `Не добавлено строк: ${result.errors.length} (подсвечены красным).`
-            : "Ошибок нет."}
+            ? trf("Не добавлено строк: {count} (подсвечены красным).", {
+                count: result.errors.length,
+              })
+            : tr("Ошибок нет.")}
           {result.created > 0 && (
             <>
               {" "}
               <Link to="/seller/products" className="text-primary underline">
-                Открыть товары
+                {tr("Открыть товары")}
               </Link>
             </>
           )}

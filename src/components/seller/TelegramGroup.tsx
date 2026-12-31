@@ -9,6 +9,7 @@ import {
   telegramGroupLink,
   toolsError,
 } from "@/lib/sellerTools";
+import { tr, trf } from "@/lib/tr";
 
 const useLinked = (sellerId: string) => {
   const [linked, setLinked] = useState<string | null | undefined>(undefined);
@@ -34,16 +35,20 @@ export function TelegramGroupStatus({ sellerId }: { sellerId: string }) {
     <Card className="mt-4 space-y-1 text-sm">
       <div className="flex items-center gap-2 font-semibold">
         <Bell className="h-4 w-4" />
-        Группа заказов в Telegram
+        {tr("Группа заказов в Telegram")}
       </div>
       {linked ? (
         <p>
-          Подключена {new Date(linked).toLocaleDateString()}. Каждый новый заказ приходит в группу с
-          кнопками «Привёз на склад» и «Нет в наличии», а в 21:00 приходит отчёт за день.
+          {trf(
+            "Подключена {date}. Каждый новый заказ приходит в группу с кнопками «Привёз на склад» и «Нет в наличии», а в 21:00 приходит отчёт за день.",
+            { date: new Date(linked).toLocaleDateString() },
+          )}
         </p>
       ) : (
         <p className="text-muted-foreground">
-          Пока не подключена. Группу для вашего магазина создаёт и подключает администратор Nuqta.
+          {tr(
+            "Пока не подключена. Группу для вашего магазина создаёт и подключает администратор Nuqta.",
+          )}
         </p>
       )}
     </Card>

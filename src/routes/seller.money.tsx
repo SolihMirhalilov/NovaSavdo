@@ -10,6 +10,7 @@ import {
   type SellerPayout,
 } from "@/lib/sellers";
 import { showMoneyPage } from "@/lib/sellerTools";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/seller/money")({ component: Page });
 
@@ -40,19 +41,22 @@ function Page() {
   if (!showMoneyPage(seller))
     return (
       <div className="max-w-2xl">
-        <PageHeader title="Деньги" />
+        <PageHeader title={tr("Деньги")} />
         <Card className="space-y-2 text-sm">
           {seller.is_own ? (
-            <p>Это магазин Nuqta, расчётов с ним нет.</p>
+            <p>{tr("Это магазин Nuqta, расчётов с ним нет.")}</p>
           ) : (
             <>
               <p>
-                До {seller.commission_free_until} у вас пробный период: покупатели платят вам
-                напрямую, на ваш Payme, Click или наличными, и комиссии нет.
+                {trf(
+                  "До {date} у вас пробный период: покупатели платят вам напрямую, на ваш Payme, Click или наличными, и комиссии нет.",
+                  { date: seller.commission_free_until ?? "" },
+                )}
               </p>
               <p className="text-muted-foreground">
-                Отмечайте оплату кнопкой «Оплачено» в заказе. Эта страница откроется, когда
-                закончится пробный период.
+                {tr(
+                  "Отмечайте оплату кнопкой «Оплачено» в заказе. Эта страница откроется, когда закончится пробный период.",
+                )}
               </p>
             </>
           )}
@@ -64,23 +68,25 @@ function Page() {
   const n = (v: number | undefined) => formatUZS(Number(v ?? 0));
   return (
     <div>
-      <PageHeader title="Деньги" />
+      <PageHeader title={tr("Деньги")} />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        Комиссия Nuqta: {commissionLabel(seller)}. Ставка фиксируется в заказе в день покупки.
-        Деньги за заказ становятся вашими, когда покупатель получил весь заказ.
+        {trf(
+          "Комиссия Nuqta: {rate}. Ставка фиксируется в заказе в день покупки. Деньги за заказ становятся вашими, когда покупатель получил весь заказ.",
+          { rate: tr(commissionLabel(seller)) },
+        )}
       </p>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="К выплате сейчас" value={n(balance?.due)} strong />
-        <Stat label="Уже выплачено" value={n(balance?.paid)} />
-        <Stat label="В пути (заказ ещё не доставлен)" value={n(balance?.pending_payout)} />
+        <Stat label={tr("К выплате сейчас")} value={n(balance?.due)} strong />
+        <Stat label={tr("Уже выплачено")} value={n(balance?.paid)} />
+        <Stat label={tr("В пути (заказ ещё не доставлен)")} value={n(balance?.pending_payout)} />
         <Stat
-          label="Продано / комиссия"
+          label={tr("Продано / комиссия")}
           value={`${n(balance?.earned_total)} / ${n(balance?.earned_commission)}`}
         />
       </div>
-      <h2 className="mb-2 font-semibold">Выплаты</h2>
+      <h2 className="mb-2 font-semibold">{tr("Выплаты")}</h2>
       {!payouts.length ? (
-        <Empty text="Выплат пока не было" />
+        <Empty text={tr("Выплат пока не было")} />
       ) : (
         <ul className="space-y-2">
           {payouts.map((p) => (

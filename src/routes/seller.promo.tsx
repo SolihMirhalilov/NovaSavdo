@@ -17,6 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { isPromoCodeShape, normalizePromoCode } from "@/lib/sellerPromo";
 import { sellerError, useCurrentSeller } from "@/lib/sellers";
+import { tr, trf } from "@/lib/tr";
 import type { Database } from "@/integrations/supabase/types";
 
 type PromoCode = Database["public"]["Tables"]["seller_promo_codes"]["Row"];
@@ -64,17 +65,17 @@ function Page() {
   if (!codes) return <Loading />;
   return (
     <div>
-      <PageHeader title="Скидки" />
+      <PageHeader title={tr("Скидки")} />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        Скидки касаются только ваших вещей и идут из вашей части: выплата считается с цены после
-        скидки. Если у вещи уже есть скидка сайта, покупатель получает большую из двух, они не
-        складываются.
+        {tr(
+          "Скидки касаются только ваших вещей и идут из вашей части: выплата считается с цены после скидки. Если у вещи уже есть скидка сайта, покупатель получает большую из двух, они не складываются.",
+        )}
       </p>
       <LookDiscount sellerId={seller.id} value={look} onSaved={setLook} />
       <NewCode sellerId={seller.id} onAdded={() => void load()} />
-      <h2 className="mb-2 mt-6 font-semibold">Промокоды</h2>
+      <h2 className="mb-2 mt-6 font-semibold">{tr("Промокоды")}</h2>
       {!codes.length ? (
-        <Empty text="Промокодов пока нет" />
+        <Empty text={tr("Промокодов пока нет")} />
       ) : (
         <CodesTable codes={codes} onChanged={() => void load()} />
       )}
@@ -103,32 +104,34 @@ function LookDiscount({
     });
     setBusy(false);
     if (error) {
-      toast.error(sellerError(error.message));
+      toast.error(tr(sellerError(error.message)));
       return;
     }
     onSaved(draft);
-    toast.success(draft.percent ? "Скидка на образ сохранена" : "Скидка на образ выключена");
+    toast.success(
+      draft.percent ? tr("Скидка на образ сохранена") : tr("Скидка на образ выключена"),
+    );
   };
   return (
     <Card className="mb-4 max-w-2xl">
-      <h2 className="font-semibold">Скидка на образ</h2>
+      <h2 className="font-semibold">{tr("Скидка на образ")}</h2>
       <p className="mb-3 text-sm text-muted-foreground">
-        Когда покупатель берёт вашу вещь в образе из нескольких вещей.
+        {tr("Когда покупатель берёт вашу вещь в образе из нескольких вещей.")}
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <Select
-          label="Скидка"
+          label={tr("Скидка")}
           value={draft.percent}
           onChange={(e) => setDraft({ ...draft, percent: Number(e.target.value) })}
         >
           {LOOK_PERCENTS.map((p) => (
             <option key={p} value={p}>
-              {p ? `${p}%` : "Нет"}
+              {p ? `${p}%` : tr("Нет")}
             </option>
           ))}
         </Select>
         <Select
-          label="Вещей в образе от"
+          label={tr("Вещей в образе от")}
           value={draft.minItems}
           onChange={(e) => setDraft({ ...draft, minItems: Number(e.target.value) })}
         >
@@ -142,7 +145,7 @@ function LookDiscount({
           disabled={busy || (draft.percent === value.percent && draft.minItems === value.minItems)}
           onClick={() => void save()}
         >
-          {busy ? "Сохраняем…" : "Сохранить"}
+          {busy ? tr("Сохраняем…") : tr("Сохранить")}
         </Btn>
       </div>
     </Card>
@@ -178,34 +181,34 @@ function NewCode({ sellerId, onAdded }: { sellerId: string; onAdded: () => void 
     if (error) {
       toast.error(
         error.message.includes("code_taken")
-          ? "Такой промокод уже есть. Придумайте другой."
+          ? tr("Такой промокод уже есть. Придумайте другой.")
           : error.message.includes("too_many_codes")
-            ? "У магазина уже 200 промокодов."
-            : sellerError(error.message),
+            ? tr("У магазина уже 200 промокодов.")
+            : tr(sellerError(error.message)),
       );
       return;
     }
-    toast.success(`Промокод ${clean} создан`);
+    toast.success(trf("Промокод {code} создан", { code: clean }));
     setCode("");
     setMaxUses("");
     onAdded();
   };
   return (
     <Card className="max-w-2xl">
-      <h2 className="font-semibold">Новый промокод</h2>
+      <h2 className="font-semibold">{tr("Новый промокод")}</h2>
       <p className="mb-3 text-sm text-muted-foreground">
-        Латинские буквы и цифры, от 4 до 20. Действует только на ваши вещи.
+        {tr("Латинские буквы и цифры, от 4 до 20. Действует только на ваши вещи.")}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
-          label="Код"
+          label={tr("Код")}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="INSTA10"
           maxLength={24}
         />
         <Field
-          label="Скидка, %"
+          label={tr("Скидка, %")}
           type="number"
           min={1}
           max={50}
@@ -213,14 +216,14 @@ function NewCode({ sellerId, onAdded }: { sellerId: string; onAdded: () => void 
           onChange={(e) => setPercent(e.target.value)}
         />
         <Field
-          label="Действует до"
+          label={tr("Действует до")}
           type="date"
           min={plusDays(0)}
           value={ends}
           onChange={(e) => setEnds(e.target.value)}
         />
         <Field
-          label="Сколько раз можно использовать (пусто — без ограничения)"
+          label={tr("Сколько раз можно использовать (пусто — без ограничения)")}
           type="number"
           min={1}
           value={maxUses}
@@ -228,7 +231,7 @@ function NewCode({ sellerId, onAdded }: { sellerId: string; onAdded: () => void 
         />
       </div>
       <Btn className="mt-3" disabled={!ok || busy} onClick={() => void add()}>
-        {busy ? "Создаём…" : "Создать промокод"}
+        {busy ? tr("Создаём…") : tr("Создать промокод")}
       </Btn>
     </Card>
   );
@@ -242,7 +245,7 @@ function CodesTable({ codes, onChanged }: { codes: PromoCode[]; onChanged: () =>
       _active: !c.is_active,
     });
     if (error) {
-      toast.error(sellerError(error.message));
+      toast.error(tr(sellerError(error.message)));
       return;
     }
     onChanged();
@@ -251,11 +254,11 @@ function CodesTable({ codes, onChanged }: { codes: PromoCode[]; onChanged: () =>
     <Table>
       <thead>
         <tr>
-          <Th>Код</Th>
-          <Th>Скидка</Th>
-          <Th>До</Th>
-          <Th>Использован</Th>
-          <Th>Статус</Th>
+          <Th>{tr("Код")}</Th>
+          <Th>{tr("Скидка")}</Th>
+          <Th>{tr("До")}</Th>
+          <Th>{tr("Использован")}</Th>
+          <Th>{tr("Статус")}</Th>
           <Th />
         </tr>
       </thead>
@@ -264,25 +267,26 @@ function CodesTable({ codes, onChanged }: { codes: PromoCode[]; onChanged: () =>
           const used = c.max_uses !== null && c.uses >= c.max_uses;
           const over = c.ends_at < today;
           const state = !c.is_active
-            ? "Выключен"
+            ? tr("Выключен")
             : over
-              ? "Срок вышел"
+              ? tr("Срок вышел")
               : used
-                ? "Использован"
-                : "Работает";
+                ? tr("Использован")
+                : tr("Работает");
           return (
             <tr key={c.id} className="border-t">
               <Td className="font-mono font-semibold">{c.code}</Td>
               <Td>{c.percent}%</Td>
               <Td>{new Date(`${c.ends_at}T00:00:00`).toLocaleDateString("ru-RU")}</Td>
               <Td>
-                {c.uses}
-                {c.max_uses !== null ? ` из ${c.max_uses}` : ""}
+                {c.max_uses !== null
+                  ? trf("{n} из {total}", { n: c.uses, total: c.max_uses })
+                  : c.uses}
               </Td>
               <Td>{state}</Td>
               <Td>
                 <Btn variant="outline" onClick={() => void toggle(c)}>
-                  {c.is_active ? "Выключить" : "Включить"}
+                  {c.is_active ? tr("Выключить") : tr("Включить")}
                 </Btn>
               </Td>
             </tr>

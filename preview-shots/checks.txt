@@ -1,0 +1,46 @@
+== vitest
+ [32m✓[39m src/test/tryOn.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/test/customerAuth.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/test/quantityDiscount.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/test/homeSections.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/badges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/test/outfitPngImport.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/orderStatus.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/sellerApplication.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/outfitQuoteItems.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/adminAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/storeHydration.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/test/app-routing.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 153[2mms[22m[39m
+ [32m✓[39m src/test/adminErrorText.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/test/lookGenerator.test.ts [2m([22m[2m53 tests[22m[2m)[22m[33m 6738[2mms[22m[39m
+     [33m[2m✓[22m[39m has looks for every men's occasion without a budget [33m 1227[2mms[22m[39m
+     [33m[2m✓[22m[39m always gives looks or a reason [33m 1135[2mms[22m[39m
+     [33m[2m✓[22m[39m only uses colours the order check accepts and fits the builder [33m 1317[2mms[22m[39m
+     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 472[2mms[22m[39m
+     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 483[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 381[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 355[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 543[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m      Tests [22m [1m[32m177 passed[39m[22m[90m (177)[39m
+[2m   Start at [22m 17:33:40
+[2m   Duration [22m 7.91s[2m (transform 1.31s, setup 1.81s, import 2.92s, tests 7.06s, environment 6.43s)[22m
+
+exit 0
+== tsc
+src/test/outfitQuoteItems.test.ts(14,12): error TS2532: Object is possibly 'undefined'.
+src/test/outfitQuoteItems.test.ts(24,12): error TS2532: Object is possibly 'undefined'.
+exit 2
+== build
+exit 0
+
+[32m✓ built in 459ms[39m
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`

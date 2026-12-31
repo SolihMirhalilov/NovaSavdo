@@ -1,0 +1,26 @@
+{
+ "live-product-fast": {
+  "notFoundSeen": true,
+  "colorLine": ""
+ },
+ "live-product-slow": {
+  "notFoundSeen": true,
+  "colorLine": ""
+ },
+ "live-look": {
+  "errorShown": true,
+  "totalBlock": "lamli va «C» logotipli\n\nKulrang (Gray)\nO'lcham:\nTanlash\nS\nM\nL\nXL\nXXL\n89 000 so'm\n\nErkaklar krossovkasi\n\nQora-kulrang\nO'lcham:\nTanlash\n39\n40\n41\n42\n43\n44\n45\n46\n109 000 so'm\n\nRyukzak\n\nQora\n\n185 000 so'm\nJami\n651 000 so'm\n\nObraz chegirmasini tekshirib bo'lmadi — summa chegirmasiz ko'rsatilgan.\n\nObrazni savatga qo'shish\nUst"
+ },
+ "branch-product-fast": {
+  "notFoundSeen": false,
+  "colorLine": "Qora"
+ },
+ "branch-product-slow": {
+  "notFoundSeen": false,
+  "colorLine": "Qora"
+ },
+ "branch-look": {
+  "errorShown": false,
+  "totalBlock": "lamli va «C» logotipli\n\nKulrang (Gray)\nO'lcham:\nTanlash\nS\nM\nL\nXL\nXXL\n89 000 so'm\n\nErkaklar krossovkasi\n\nQora-kulrang\nO'lcham:\nTanlash\n39\n40\n41\n42\n43\n44\n45\n46\n109 000 so'm\n\nRyukzak\n\nQora\n\n185 000 so'm\nJami\n651 000 so'm\nObrazni savatga qo'shish\nUstki kiyim 22\nErkaklar trenddagi qalinlashtirilgan zamonaviy kurtka-bomberi\n"
+ }
+}

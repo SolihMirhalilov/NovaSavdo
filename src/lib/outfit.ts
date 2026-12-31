@@ -54,7 +54,12 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
 ];
 
 export function guessCategory(product: Product): string {
-  const text = product.name.toLowerCase();
+  return guessOutfitCategory(product.name);
+}
+
+/** The name-based guess on its own, so the admin form can suggest a look category for a product that has none. */
+export function guessOutfitCategory(name: string): string {
+  const text = name.toLowerCase();
   for (const [category, words] of CATEGORY_KEYWORDS) {
     if (words.some((w) => text.includes(w))) return category;
   }
@@ -511,4 +516,21 @@ export function nextTier(tiers: OutfitCountTier[], count: number, currentPercent
   return tiers
     .filter((tier) => tier.minimumQuantity > count && tier.percent > currentPercent)
     .sort((a, b) => a.minimumQuantity - b.minimumQuantity || b.percent - a.percent)[0];
+}
+
+/**
+ * Items for the look price check (quote_outfit). The price doesn't depend on the size, but the server refuses an item
+ * of a product with its own size list until a size from that list is given. So while the shopper hasn't picked one yet,
+ * the check uses the product's first size, and the first color when none is set, to show the real look discount early.
+ * The cart still takes the shopper's own picks.
+ */
+export function outfitQuoteItems(
+  selected: { selection: { productId: string; color?: string; size?: string }; product: { variants: { sizes: string[]; colors: string[] } } }[],
+): { productId: string; color?: string; size?: string; quantity: number }[] {
+  return selected.map(({ selection, product }) => {
+    const ownSizes = product.variants.sizes.map((s) => s.trim()).filter(Boolean);
+    const size = selection.size && (!ownSizes.length || ownSizes.includes(selection.size)) ? selection.size : ownSizes[0] ?? selection.size;
+    const color = selection.color || product.variants.colors[0];
+    return { productId: selection.productId, color, size, quantity: 1 };
+  });
 }

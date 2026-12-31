@@ -36,6 +36,8 @@ const PERSISTED = ["cart", "favorites", "searchHistory", "profile", "locale", "o
 export let catalogStatus: "loading" | "ready" | "error" = "loading";
 export async function refreshCatalog() {
   const { fetchCatalog, fetchQuantityTiers } = await import("./db");
+  // A retry after a failed load shows as loading again, so pages show their placeholder and not the error.
+  if (catalogStatus === "error") { catalogStatus = "loading"; listeners.forEach((l) => l()); }
   try {
     const c = await fetchCatalog(state.locale);
     catalogStatus = "ready";

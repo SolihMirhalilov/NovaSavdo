@@ -1132,6 +1132,10 @@ const DICT: Record<string, [string, string]> = {
 "Mahsulotlarni yuklab bo'lmadi",
 "Couldn't load products"
 ],
+"Загрузка…": [
+"Yuklanmoqda…",
+"Loading…"
+],
 "Попробовать снова": [
 "Qayta urinish",
 "Try again"
@@ -2062,7 +2066,6 @@ const DICT: Record<string, [string, string]> = {
 "Выключить": ["O'chirish", "Switch off"],
 "Включить": ["Yoqish", "Switch on"],
 "Магазин": ["Do'kon", "Shop"],
-"Загрузка…": ["Yuklanmoqda…", "Loading…"],
 "Логотип": ["Logotip", "Logo"],
 "Название *": ["Nomi *", "Name *"],
 "Префикс артикула:": ["Artikul prefiksi:", "SKU prefix:"],

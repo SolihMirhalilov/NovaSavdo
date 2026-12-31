@@ -1,3 +1,4 @@
+import { guessOutfitCategory } from "@/lib/outfit";
 import { Upload, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -135,7 +136,10 @@ export function ProductEditor({
   const [outfitImages, setOutfitImages] = useState<Record<string, string>>(
     Object.fromEntries((row?.product_outfit_images ?? []).map((i) => [i.color, i.image_url])),
   );
-  const [outfitCategory, setOutfitCategory] = useState(row?.outfit_category ?? "");
+  // A product already in the look builder without a look category gets the site's name-based guess filled in, for the admin to check.
+  const suggestedCategory =
+    row?.outfit_enabled && !row.outfit_category ? guessOutfitCategory(row.name_ru) : "";
+  const [outfitCategory, setOutfitCategory] = useState(row?.outfit_category || suggestedCategory);
   const [outfitPosition, setOutfitPosition] = useState(row?.outfit_default_position ?? "auto");
   const [outfitScale, setOutfitScale] = useState(row?.outfit_default_scale ?? 1);
   const [outfitLayer, setOutfitLayer] = useState(row?.outfit_layer_priority ?? 0);
@@ -204,6 +208,11 @@ export function ProductEditor({
       stock = Math.max(0, Math.floor(Number(g("stock") || 0)));
     if (!(price > 0)) {
       toast.error("Narx noto'g'ri");
+      return;
+    }
+    // Without a look category the server can't count the item toward a look discount, though the site still shows it in the builder.
+    if (f.get("outfit_enabled") === "on" && !outfitCategory) {
+      toast.error("Obraz kategoriyasini tanlang: busiz obraz chegirmasi ishlamaydi");
       return;
     }
     setBusy(true);
@@ -571,17 +580,24 @@ export function ProductEditor({
             </Select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Select
-              label="Obraz kategoriyasi"
-              value={outfitCategory}
-              onChange={(e) => setOutfitCategory(e.target.value)}
-            >
-              {OUTFIT_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </Select>
+            <div>
+              <Select
+                label="Obraz kategoriyasi"
+                value={outfitCategory}
+                onChange={(e) => setOutfitCategory(e.target.value)}
+              >
+                {OUTFIT_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+              {suggestedCategory && outfitCategory === suggestedCategory && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Nomiga qarab taklif qilindi, tekshirib saqlang
+                </p>
+              )}
+            </div>
             <Select
               label="Joylashuvi"
               value={outfitPosition}

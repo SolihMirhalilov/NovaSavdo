@@ -223,6 +223,12 @@ function Page() {
                   ) : (
                     <span className="text-muted-foreground">Yashirin</span>
                   )}
+                  {/* The look discount (quote_outfit) counts an item only by its saved look category, so an empty one quietly loses the discount. */}
+                  {r.outfit_enabled && !r.outfit_category && (
+                    <span className="mt-0.5 block text-xs text-destructive">
+                      Obraz kategoriyasi tanlanmagan
+                    </span>
+                  )}
                 </Td>
                 <Td className="whitespace-nowrap">
                   <Btn variant="ghost" onClick={() => setEdit(r)} aria-label="Tahrirlash">

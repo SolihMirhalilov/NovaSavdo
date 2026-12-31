@@ -174,7 +174,7 @@ function Card({
     window.dispatchEvent(new Event("seller-applications-changed"));
     onDecided();
   };
-  const open = !row.seller_id && row.status !== "rejected";
+  const open = !row.seller_id && (row.status === "new" || row.status === "contacted");
   const status = row.status as ApplicationStatus;
   const cats = row.categories
     .map((c) => SELLER_CATEGORY_LABEL[c as SellerCategory]?.ru ?? c)

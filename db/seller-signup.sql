@@ -117,6 +117,7 @@ begin
   select * into a from seller_applications where id = _id for update;
   if not found then raise exception 'not_found'; end if;
   if a.seller_id is not null then return a.seller_id; end if;
+  if a.status not in ('new','contacted') then raise exception 'not_found'; end if;
   if _commission is null or _commission < 0 or _commission > 100 then raise exception 'invalid_commission'; end if;
 
   v_base := translate(lower(a.shop_name),

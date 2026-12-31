@@ -11,7 +11,7 @@ describe("outfitQuoteItems", () => {
 
   it("keeps the shopper's own size when the product has it", () => {
     const items = outfitQuoteItems([{ selection: { productId: "a", color: "Qora", size: "M" }, product: product(["S", "M"], ["Qora"]) }]);
-    expect(items[0].size).toBe("M");
+    expect(items[0]?.size).toBe("M");
   });
 
   it("keeps a size from the general list for a product without its own sizes", () => {
@@ -21,7 +21,7 @@ describe("outfitQuoteItems", () => {
 
   it("stands in the first color when none is set", () => {
     const items = outfitQuoteItems([{ selection: { productId: "a" }, product: product([], ["Oq", "Qora"]) }]);
-    expect(items[0].color).toBe("Oq");
+    expect(items[0]?.color).toBe("Oq");
   });
 });
 

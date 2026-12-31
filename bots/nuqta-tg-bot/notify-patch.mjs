@@ -20,6 +20,11 @@ const edits = [
       ctx.waitUntil(linkSellerChat(env, startSeller[1], chatId).catch((e) => console.log("seller link failed", String(e))));
       return new Response("ok");
     }
+    // «/menu» in a shop's group (or a private chat that isn't the owner's): the seller's buttons.
+    if (!allowed.includes(String(chatId)) && /^\\/(menu|menyu)(@\\w+)?$/i.test(String(update.message?.text || "").trim())) {
+      ctx.waitUntil(sellerMenu(env, chatId).catch((e) => console.log("seller menu failed", String(e))));
+      return new Response("ok");
+    }
     if (update.message?.migrate_to_chat_id) {
       ctx.waitUntil(
         sb(env).rest("rpc/bot_move_seller_chat", { method: "POST", body: JSON.stringify({ _from: chatId, _to: update.message.migrate_to_chat_id }) })
@@ -50,9 +55,27 @@ async function linkSellerChat(env, code, chatId) {
     body: JSON.stringify({ _code: code, _chat: chatId }),
   });
   const text = name
-    ? \`✅ Готово. Сюда будут приходить новые заказы магазина «\${esc(name)}» с кнопками «Привёз на склад» и «Нет в наличии», а в 21:00 — отчёт за день.\`
-    : "Ссылка устарела или уже использована. Откройте кабинет продавца и нажмите «Подключить Telegram» ещё раз.";
+    ? \`✅ Tayyor. «\${esc(name)}» do'konining yangi buyurtmalari shu yerga «Omborga olib keldim» va «Mavjud emas» tugmalari bilan keladi, soat 21:00 da esa kunlik hisobot. Menyu: /menu\`
+    : "Havola eskirgan yoki ishlatib bo'lingan. Sotuvchi kabinetini oching va «Telegramni ulash» tugmasini yana bosing.";
   await tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML" });
+  if (name) await sellerMenu(env, chatId);
+}
+
+// The seller's four buttons. They open the cabinet on the site, where the shop signs in.
+async function sellerMenu(env, chatId) {
+  const site = String(env.SITE_URL || "").replace(/\\/+$/, "");
+  if (!site) return;
+  const btn = (text, path) => ({ text, url: site + path });
+  await tg(env, "sendMessage", {
+    chat_id: chatId,
+    text: "Sotuvchi menyusi:",
+    reply_markup: {
+      inline_keyboard: [
+        [btn("📦 Buyurtmalar", "/seller"), btn("🏬 Ombor", "/seller/stock")],
+        [btn("📊 Sotuvlar", "/seller/report"), btn("➕ Tovar qo'shish", "/seller/products")],
+      ],
+    },
+  });
 }
 
 async function sendSellerOrders(env) {
@@ -66,14 +89,14 @@ async function sendSellerOrders(env) {
       const opt = [i.size, i.color].filter(Boolean).join(", ");
       return \`• \${esc(i.name)}\${opt ? \` (\${esc(opt)})\` : ""} × \${i.quantity}\`;
     });
-    const text = [\`🛍 Новый заказ #\${r.order_number} — \${esc(r.seller_name)}\`, "", ...lines, "", \`Сумма: \${fmt(Number(r.total))} сум\`];
-    if (r.buyer_name) text.push(\`Покупатель: \${esc(r.buyer_name)}\`);
-    if (!r.is_own) text.push("Привезите вещь на склад Nuqta в течение 24 часов.");
-    if (site) text.push(\`Кабинет: \${site}/seller\`);
+    const text = [\`🛍 Yangi buyurtma #\${r.order_number} — \${esc(r.seller_name)}\`, "", ...lines, "", \`Summa: \${fmt(Number(r.total))} so'm\`];
+    if (r.buyer_name) text.push(\`Xaridor: \${esc(r.buyer_name)}\`);
+    if (!r.is_own) text.push("Mahsulotni 24 soat ichida Nuqta omboriga olib keling.");
+    if (site) text.push(\`Kabinet: \${site}/seller\`);
     const reply_markup = {
       inline_keyboard: [[
-        { text: "✅ Привёз на склад", callback_data: \`sp:d:\${r.part_id}\` },
-        { text: "❌ Нет в наличии", callback_data: \`sp:x:\${r.part_id}\` },
+        { text: "✅ Omborga olib keldim", callback_data: \`sp:d:\${r.part_id}\` },
+        { text: "❌ Mavjud emas", callback_data: \`sp:x:\${r.part_id}\` },
       ]],
     };
     await tg(env, "sendMessage", { chat_id: r.chat_id, text: text.join("\\n"), parse_mode: "HTML", disable_web_page_preview: true, reply_markup }).catch((e) =>
@@ -91,11 +114,11 @@ async function sellerPartButton(env, cq) {
   });
   const answer = (text) => tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text }).catch(() => {});
   if (!res?.ok) {
-    const STATUS = { handed_over: "уже на складе", rejected: "уже отмечен «нет в наличии»", cancelled: "отменён" };
-    await answer(res?.error === "status" ? \`Заказ \${STATUS[res.status] || "уже обработан"}\` : "Этот заказ не найден");
+    const STATUS = { handed_over: "allaqachon omborda", rejected: "allaqachon «mavjud emas» deb belgilangan", cancelled: "bekor qilingan" };
+    await answer(res?.error === "status" ? \`Buyurtma \${STATUS[res.status] || "allaqachon ko'rib chiqilgan"}\` : "Bu buyurtma topilmadi");
     return;
   }
-  const line = res.status === "handed_over" ? "✅ Привёз на склад" : "❌ Нет в наличии";
+  const line = res.status === "handed_over" ? "✅ Omborga olib keldim" : "❌ Mavjud emas";
   const time = new Date().toLocaleTimeString("ru-RU", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" });
   await answer(line);
   if (cq.message?.text) {
@@ -114,18 +137,18 @@ async function sendSellerReports(env) {
   for (const r of rows || []) {
     const p = r.report || {};
     const text = [
-      \`📊 \${esc(r.seller_name)} — итоги дня \${String(p.day || "").split("-").reverse().join(".")}\`,
+      \`📊 \${esc(r.seller_name)} — kun yakuni \${String(p.day || "").split("-").reverse().join(".")}\`,
       "",
-      \`Заказы: \${p.orders || 0}\${p.cancelled ? \` (отменено \${p.cancelled})\` : ""}\`,
-      \`Продано вещей: \${p.items || 0}\`,
-      \`Выручка: \${fmt(Number(p.revenue || 0))} сум\`,
-      \`Просмотры товаров: \${p.views || 0}, показы в образах: \${p.look_shows || 0}\`,
+      \`Buyurtmalar: \${p.orders || 0}\${p.cancelled ? \` (bekor qilingan \${p.cancelled})\` : ""}\`,
+      \`Sotilgan mahsulotlar: \${p.items || 0}\`,
+      \`Tushum: \${fmt(Number(p.revenue || 0))} so'm\`,
+      \`Mahsulot ko'rishlari: \${p.views || 0}, obrazlarda ko'rsatilgan: \${p.look_shows || 0}\`,
     ];
-    if (p.waiting) text.push(\`Ждут привоза на склад: \${p.waiting}\`);
+    if (p.waiting) text.push(\`Omborga olib kelinishi kutilmoqda: \${p.waiting}\`);
     const low = p.low || [];
     if (low.length) {
-      text.push("", "Заканчивается:");
-      for (const l of low) text.push(\`• \${esc(l.name)}\${l.option ? \` (\${esc(l.option)})\` : ""}: \${l.quantity} шт.\`);
+      text.push("", "Tugab bormoqda:");
+      for (const l of low) text.push(\`• \${esc(l.name)}\${l.option ? \` (\${esc(l.option)})\` : ""}: \${l.quantity} dona\`);
     }
     await tg(env, "sendMessage", { chat_id: r.chat_id, text: text.join("\\n"), parse_mode: "HTML" }).catch((e) =>
       console.log("seller report failed", r.chat_id, String(e)),

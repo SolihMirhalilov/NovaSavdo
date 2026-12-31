@@ -113,6 +113,7 @@ const DICT: Record<string, [string, string]> = {
 "Соберите образ из товаров магазина и добавьте его в корзину.": ["Do'kon mahsulotlaridan obraz yig'ing va uni savatga qo'shing.", "Build a look from the store's products and add it to the cart."],
 "Извините, некоторых товаров не хватает на складе": ["Kechirasiz, ba'zi mahsulotlar omborda yetarli emas", "Sorry, some items are not available in this quantity"],
 "Не удалось отправить заказ. Попробуйте ещё раз.": ["Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.", "Couldn't send the order. Please try again."],
+"Слишком много заказов за короткое время. Попробуйте позже или напишите нам в Telegram.": ["Qisqa vaqt ichida juda ko'p buyurtma. Keyinroq urinib ko'ring yoki bizga Telegramda yozing.", "Too many orders in a short time. Please try again later or message us on Telegram."],
 "Оформить": ["Rasmiylashtirish", "Checkout"],
 "Итого:": ["Jami:", "Total:"],
 "Посмотреть образ": ["Obrazni ko'rish", "View look"],

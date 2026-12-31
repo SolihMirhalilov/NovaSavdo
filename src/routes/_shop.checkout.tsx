@@ -65,7 +65,13 @@ function Checkout() {
         toast.error(promoKind === "not_for_cart" ? tr("Этот промокод не подходит к вещам в корзине. Уберите его и оформите заказ ещё раз.") : tr("Промокод уже не действует. Мы его убрали, оформите заказ ещё раз."));
         return;
       }
-      toast.error(m.includes("out_of_stock") ? "Kechirasiz, ba'zi mahsulotlar omborda yetarli emas" : "Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.");
+      toast.error(
+        m.includes("out_of_stock")
+          ? tr("Извините, некоторых товаров не хватает на складе")
+          : m.includes("too_many_orders")
+            ? tr("Слишком много заказов за короткое время. Попробуйте позже или напишите нам в Telegram.")
+            : tr("Не удалось отправить заказ. Попробуйте ещё раз."),
+      );
     } finally { setBusy(false); }
   };
 

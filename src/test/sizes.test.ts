@@ -7,6 +7,8 @@ import {
   SHOE_SIZES,
   linesWithoutSize,
   pickSize,
+  quoteColor,
+  quoteSize,
   rememberable,
   resolveSize,
   sameSize,
@@ -209,5 +211,28 @@ describe("cart and look", () => {
     expect(sameSize("XL", "XXL")).toBe(false);
     const set = product("Sport kostyum", "men", "outerwear", ["S", "M", "L", "XL", "XXL"]);
     expect(pickSize(sizeOptions(set, categories), { top: "2XL" })).toBe("XXL");
+  });
+});
+
+describe("the size sent for the look's discount check", () => {
+  it("sends the product's own spelling of the picked size", () => {
+    expect(quoteSize(product("Futbolka", "men", "tops", ["S", "XXL"]), "2XL")).toBe("XXL");
+  });
+  it("sends one of the product's sizes before the shopper picks one", () => {
+    expect(quoteSize(product("Futbolka", "men", "tops", ["M", "L"]), undefined)).toBe("M");
+    expect(quoteSize(product("Futbolka", "men", "tops", ["M", "L"]), "XS")).toBe("M");
+  });
+  it("leaves the size alone when the product has no size list of its own", () => {
+    expect(quoteSize(product("Sumka", "men", "bags"), undefined)).toBeUndefined();
+    expect(quoteSize(product("Futbolka", "men", "tops"), "L")).toBe("L");
+  });
+});
+
+describe("the colour sent for the look's discount check", () => {
+  it("keeps a colour the product has and replaces one it doesn't", () => {
+    const shirt = product("Futbolka", "men", "tops");
+    expect(quoteColor(shirt, "Qora")).toBe("Qora");
+    expect(quoteColor(shirt, "Oq")).toBe("Qora");
+    expect(quoteColor(shirt, undefined)).toBe("Qora");
   });
 });

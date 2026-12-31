@@ -15,7 +15,7 @@ import { TryOnDialog } from "@/components/shop/TryOnDialog";
 import { TryOnResult } from "@/components/shop/TryOnResult";
 import type { GeneratedLook } from "@/lib/lookGenerator";
 import { cartService, sizeService } from "@/lib/services";
-import { rememberable, resolveSize, sizeOptions, type SizeKind } from "@/lib/sizes";
+import { quoteColor, quoteSize, rememberable, resolveSize, sizeOptions, type SizeKind } from "@/lib/sizes";
 import { MySizesPanel, SizeSelect } from "@/components/shop/SizePicker";
 import { refreshCatalog, useCatalogStatus, useStore } from "@/lib/store";
 import type { Product } from "@/lib/types";
@@ -101,7 +101,7 @@ function OutfitBuilder() {
   useEffect(() => {
     if (!selected.length) { setQuote(null); setQuoteError(false); return; }
     let cancelled = false;
-    quoteOutfit(selected.map(({ selection }) => ({ productId: selection.productId, color: selection.color, size: selection.size, quantity: 1 })))
+    quoteOutfit(selected.map(({ selection, product }) => ({ productId: selection.productId, color: quoteColor(product, selection.color), size: quoteSize(product, selection.size), quantity: 1 })))
       .then((q) => { if (!cancelled) { setQuote(q); setQuoteError(false); } })
       .catch(() => { if (!cancelled) { setQuote(null); setQuoteError(true); } });
     return () => { cancelled = true; };

@@ -181,3 +181,22 @@ export function linesWithoutSize<T extends { product: Product; size?: string }>(
     return sizeMissing(options, validSize(options, l.size));
   });
 }
+
+/**
+ * The size to send when only the look's price is asked for. The discount check refuses a
+ * product that has its own size list unless one of those sizes is sent, but the price
+ * doesn't depend on the size, so before the shopper picks one any size on the list will do.
+ * The size itself is still checked when the look goes to the cart.
+ */
+export function quoteSize(product: Product, size: string | undefined): string | undefined {
+  const own = product.variants?.sizes ?? [];
+  if (!own.length) return size;
+  return (size && findSize(own, size)) || own[0];
+}
+
+/** The same for colour: a colour the product no longer has (an old link, a changed card) falls back to its first one. */
+export function quoteColor(product: Product, color: string | undefined): string | undefined {
+  const own = product.variants?.colors ?? [];
+  if (!own.length) return color;
+  return color && own.includes(color) ? color : own[0];
+}

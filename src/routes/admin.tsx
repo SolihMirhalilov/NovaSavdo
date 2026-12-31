@@ -28,8 +28,8 @@ export const Route = createFileRoute("/admin")({
 
 const nav = [
   { to: "/admin", label: "Bosh sahifa", icon: BarChart3 },
-  { to: "/admin/analytics", label: "Аналитика", icon: BarChart3 },
-  { to: "/admin/finance", label: "Доходы и расходы", icon: Wallet },
+  { to: "/admin/analytics", label: "Analitika", icon: BarChart3 },
+  { to: "/admin/finance", label: "Daromad va xarajatlar", icon: Wallet },
   { to: "/admin/products", label: "Mahsulotlar", icon: Package },
   { to: "/admin/sellers", label: "Продавцы", icon: Store },
   { to: "/admin/assembly", label: "Точка сборки", icon: PackageCheck },
@@ -41,8 +41,8 @@ const nav = [
   { to: "/admin/homepage", label: "Bosh sahifa bloklari", icon: Home },
   { to: "/admin/looks", label: "Образы недели", icon: Sparkles },
   { to: "/admin/promotions", label: "Aksiyalar", icon: Percent },
-  { to: "/admin/outfit-discounts", label: "Скидки за образ", icon: Shirt },
-  { to: "/admin/quantity-discounts", label: "Скидки за количество", icon: Layers },
+  { to: "/admin/outfit-discounts", label: "Obraz chegirmalari", icon: Shirt },
+  { to: "/admin/quantity-discounts", label: "Miqdor chegirmalari", icon: Layers },
   { to: "/admin/import-export", label: "Import / Eksport", icon: Import },
   { to: "/admin/settings", label: "Sozlamalar", icon: Settings },
 ] as const;
@@ -67,18 +67,11 @@ function AdminLayout() {
     );
   return (
     <div className="flex min-h-screen bg-muted/40">
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r bg-sidebar p-3 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
-          open ? "translate-x-0" : "-translate-x-full",
-        )}
-      >
-        <div className="mb-4 px-2">
-          <Logo />
-        </div>
+      <aside className={cn("fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col overflow-y-auto overscroll-contain border-r bg-sidebar p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+        <div className="mb-4 px-2"><Logo /></div>
         <nav className="space-y-0.5">
           {nav.map(({ to, label, icon: I }) => (
-            <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: to === "/admin" }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-primary" }}>
+            <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: to === "/admin" }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground md:py-2 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-primary" }}>
               <I className="h-4 w-4" />{label}
               {to === "/admin/seller-applications" && newApplications > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">{newApplications}</span>}
             </Link>
@@ -93,18 +86,12 @@ function AdminLayout() {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background px-4">
-          <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Menyu">
-            <Menu className="h-5 w-5" />
-          </button>
-          <Link to="/" className="text-sm text-primary">
-            Do'konni ochish →
-          </Link>
+          <button className="-ml-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-muted md:hidden" onClick={() => setOpen(true)} aria-label="Menyu"><Menu className="h-5 w-5" /></button>
+          <Link to="/" className="shrink-0 text-sm text-primary">Do'konni ochish →</Link>
           <div className="flex min-w-0 items-center gap-3">
             <ThemeToggle />
-            <span className="truncate text-sm text-muted-foreground">{session.user.email}</span>
-            <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label="Chiqish">
-              <LogOut className="h-4 w-4" />
-            </Btn>
+            <span className="hidden truncate text-sm text-muted-foreground sm:inline">{session.user.email}</span>
+            <Btn variant="ghost" onClick={() => supabase.auth.signOut()} aria-label="Chiqish"><LogOut className="h-4 w-4" /></Btn>
           </div>
         </header>
         <main className="min-w-0 flex-1 p-4 md:p-6">

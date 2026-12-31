@@ -212,8 +212,8 @@ function OutfitBuilder() {
         )}
       </div>
       <LookSuggestions products={products} categories={categories} selections={selections} preferMine={Boolean(initialProduct)} onUse={applyLook} />
-      <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <section className="space-y-3 lg:sticky lg:top-36" aria-label={tr("Предпросмотр образа")}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className="min-w-0 space-y-3 lg:sticky lg:top-36" aria-label={tr("Предпросмотр образа")}>
           <div ref={canvasRef} className="relative mx-auto h-[340px] max-w-[340px] overflow-hidden rounded-3xl border bg-muted sm:h-[380px]">
             {selected.length ? (
               <OutfitCanvas items={selected.map(({ selection, product }) => ({ product, color: selection.color }))} />
@@ -256,7 +256,7 @@ function OutfitBuilder() {
                       ) : <p className="text-[11px] text-muted-foreground">{[selection.color, selection.size].filter(Boolean).join(" · ") || tr("Без варианта")}</p>}
                     </div>
                     <span className="whitespace-nowrap text-xs font-semibold">{formatUZS(product.price)}</span>
-                    <button onClick={() => setSelections((current) => current.filter((item) => item.productId !== product.id))} className="p-1.5 text-muted-foreground hover:text-destructive" aria-label={trf("Убрать {name}", { name: product.name })}><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => setSelections((current) => current.filter((item) => item.productId !== product.id))} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={trf("Убрать {name}", { name: product.name })}><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>
@@ -276,7 +276,7 @@ function OutfitBuilder() {
               )}
               {quoteError && selected.length > 1 && <p className="mt-1 text-xs text-muted-foreground">{tr("Не удалось проверить скидку на образ — показана сумма без неё.")}</p>}
             </div>
-            <button onClick={addToCart} disabled={!selected.length} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"><ShoppingCart className="h-4 w-4" />{tr("Добавить образ в корзину")}</button>
+            <button onClick={addToCart} disabled={!selected.length} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"><ShoppingCart className="h-4 w-4" />{tr("Добавить образ в корзину")}</button>
           </div>
         </section>
 
@@ -296,6 +296,19 @@ function OutfitBuilder() {
           )}
         </section>
       </div>
+      {/* Phone: what is picked, the total and "add the look" stay in reach while scrolling the rails. */}
+      {selected.length > 0 && (
+        <>
+          <div className="h-16 lg:hidden" aria-hidden />
+          <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h)] z-30 flex items-center gap-2 border-t bg-background/95 px-4 py-2 backdrop-blur md:bottom-0 lg:hidden">
+            <button type="button" onClick={() => canvasRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="min-w-0 flex-1 text-left" aria-label={tr("Посмотреть образ")}>
+              <div className="truncate text-xs text-muted-foreground">{trf("{n} шт.", { n: selected.length })}{savings > 0 ? ` · −${formatUZS(savings)}` : ""}</div>
+              <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(total)}</div>
+            </button>
+            <button onClick={addToCart} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"><ShoppingCart className="h-4 w-4" />{tr("В корзину")}</button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -339,7 +352,7 @@ function OutfitRail({ title, products, isSelected, colorOf, onToggle, onPickColo
                 {outfitColorOptions(product.variants.colors).length > 1 && (
                   <ColorSwatches colors={outfitColorOptions(product.variants.colors)} value={chosen ? chosenColor : undefined} onPick={(color) => onPickColor(product, color)} productName={product.name} />
                 )}
-                <button disabled={!chosen && product.stock <= 0} onClick={() => onToggle(product)} aria-pressed={chosen} className={cn("flex w-full items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold", chosen ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted", "disabled:cursor-not-allowed disabled:opacity-50")}>
+                <button disabled={!chosen && product.stock <= 0} onClick={() => onToggle(product)} aria-pressed={chosen} className={cn("flex h-9 w-full items-center justify-center gap-1 rounded-lg border text-xs font-semibold", chosen ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted", "disabled:cursor-not-allowed disabled:opacity-50")}>
                   {chosen ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}{tr(chosen ? "Убрать" : product.stock > 0 ? "Добавить" : "Нет в наличии")}
                 </button>
               </div>
@@ -368,7 +381,7 @@ function ColorSwatches({ colors, value, onPick, productName }: { colors: string[
             title={color}
             aria-label={color}
             onClick={() => onPick(color)}
-            className={cn("h-5 w-5 rounded-full border border-black/15", active && "ring-2 ring-primary ring-offset-1 ring-offset-card")}
+            className={cn("h-6 w-6 rounded-full border border-black/15", active && "ring-2 ring-primary ring-offset-1 ring-offset-card")}
             style={{ background: swatch }}
           />
         ) : (

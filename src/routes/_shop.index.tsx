@@ -16,7 +16,7 @@ function Home() {
   const categories = useStore((s) => s.categories);
   useStore((s) => s.locale); // re-render titles when the language changes
   const status = useCatalogStatus();
-  if (status === "error") return <div className="rounded-2xl bg-muted p-10 text-center"><p className="font-semibold">Ma'lumotlarni yuklab bo'lmadi</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">Qayta urinish</button></div>;
+  if (status === "error") return <div className="rounded-2xl bg-muted p-10 text-center"><p className="font-semibold">{tr("Не удалось загрузить товары")}</p><button onClick={() => void refreshCatalog()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">{tr("Попробовать снова")}</button></div>;
   if (status === "loading" && !widgets.length) return <div className="space-y-6">{[0, 1, 2].map((i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-muted" />)}</div>;
   const sections = buildHomeSections(widgets, products, categories, { newArrivals: tr("Новые поступления") });
   // Ready looks come right after the hero (or first, when there is none): the look is the way into the shop.

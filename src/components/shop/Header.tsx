@@ -43,9 +43,18 @@ export function Header() {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 md:flex md:gap-4">
-        <div className="flex items-center gap-1"><Logo compact /><div className="flex items-center md:hidden"><ThemeToggle /><select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="bg-transparent text-xs font-semibold" aria-label="Til"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></div></div>
-        <div className="flex min-w-0 items-center gap-2 md:flex-1">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 md:flex-nowrap md:gap-4 md:py-3">
+        <Logo compact />
+        {/* Phone-only controls: language, theme and favourites, each a 40px target. */}
+        <div className="ml-auto flex items-center gap-0.5 md:hidden">
+          <select value={locale} onChange={(e) => profileService.setLocale(e.target.value as Locale)} className="h-10 rounded-lg bg-transparent px-2 text-sm font-semibold" aria-label={tr("Язык")}><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select>
+          <ThemeToggle className="grid h-10 w-10 place-items-center rounded-lg hover:bg-muted" />
+          <Link to="/favorites" className="relative grid h-10 w-10 place-items-center rounded-lg hover:bg-muted" activeProps={{ className: "text-primary" }} aria-label={t("favorites")}>
+            <Heart className="h-5 w-5" />
+            {!!favCount && <span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-accent-foreground">{favCount}</span>}
+          </Link>
+        </div>
+        <div className="flex w-full min-w-0 items-center gap-2 md:w-auto md:flex-1">
           <button onClick={() => setMenu((v) => !v)} className="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15 md:flex">
             <LayoutGrid className="h-5 w-5" />{t("catalog")}
           </button>

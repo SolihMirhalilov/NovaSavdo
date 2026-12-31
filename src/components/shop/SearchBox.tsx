@@ -8,7 +8,7 @@ import { searchService } from "@/lib/services";
 import { useStore } from "@/lib/store";
 import { tr } from "@/lib/tr";
 
-const POPULAR = ["Наушники", "Кроссовки", "Платье", "Зарядное устройство", "Конструктор"];
+const POPULAR = ["Куртка", "Кроссовки", "Худи", "Брюки", "Рюкзак"];
 
 export function SearchBox() {
   const t = useT();
@@ -33,9 +33,9 @@ export function SearchBox() {
         <input
           value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           placeholder={t("search")} aria-label={tr("Поиск")} maxLength={100}
-          className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm outline-none placeholder:text-muted-foreground"
+          enterKeyHint="search" type="search" className="h-full min-w-0 flex-1 bg-transparent px-4 text-base outline-none placeholder:text-muted-foreground md:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
-        {q && <button type="button" onClick={() => setQ("")} className="px-2 text-muted-foreground" aria-label={tr("Очистить")}><X className="h-4 w-4" /></button>}
+        {q && <button type="button" onClick={() => setQ("")} className="grid h-full w-9 place-items-center text-muted-foreground" aria-label={tr("Очистить")}><X className="h-4 w-4" /></button>}
         <button type="submit" className="flex h-full items-center rounded-r-lg bg-primary px-4 text-primary-foreground" aria-label={tr("Найти")}><Search className="h-5 w-5" /></button>
       </form>
       {open && (
@@ -45,7 +45,7 @@ export function SearchBox() {
               <button key={p.id} type="button" onClick={() => { searchService.remember(q); setOpen(false); navigate({ to: "/product/$slug", params: { slug: p.slug } }); }}
                 className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-muted">
                 <img src={p.images[0]} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{p.name}</span><span className="text-xs text-muted-foreground">{p.brand} · {p.sku}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{p.name}</span><span className="text-xs text-muted-foreground">{[p.brand, p.sku].filter(Boolean).join(" · ")}</span></span>
                 <span className="shrink-0 text-sm font-bold">{formatUZS(p.price)}</span>
               </button>
             )) : <p className="p-3 text-sm text-muted-foreground">{tr("Ничего не найдено")}</p>
@@ -58,7 +58,7 @@ export function SearchBox() {
                 </div>
               )}
               <div className="px-2 py-1 text-xs font-semibold uppercase text-muted-foreground">{tr("Популярные запросы")}</div>
-              {POPULAR.map((h) => <button key={h} type="button" onClick={() => go(h)} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-muted"><TrendingUp className="h-4 w-4 text-accent" />{tr(h)}</button>)}
+              {POPULAR.map((h) => <button key={h} type="button" onClick={() => go(tr(h))} className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm hover:bg-muted"><TrendingUp className="h-4 w-4 text-accent" />{tr(h)}</button>)}
             </>
           )}
         </div>

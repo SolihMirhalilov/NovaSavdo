@@ -6,6 +6,7 @@ import { MobileNav } from "@/components/shop/MobileNav";
 import { TryOnBadge } from "@/components/shop/TryOnResult";
 import { logShopVisit } from "@/lib/shopPage";
 import { useStore } from "@/lib/store";
+import { setRenderLocale } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop")({ component: ShopLayout });
 
@@ -16,6 +17,8 @@ function ShopLayout() {
     const from = new URLSearchParams(window.location.search).get("from");
     if (from) logShopVisit(from, "ref");
   }, []);
+  // Set before the children render, so every tr() below uses the same language as this render.
+  setRenderLocale(locale);
   return (
     <div key={locale} className="flex min-h-screen flex-col bg-background">
       <Header />

@@ -116,7 +116,7 @@ function Page() {
         actions={
           <>
             <Field
-              label="Клиент, телефон, товар или №"
+              label="Mijoz, telefon, mahsulot yoki №"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

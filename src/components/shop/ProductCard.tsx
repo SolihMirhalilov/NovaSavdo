@@ -37,7 +37,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <ProductBadges product={p} className="absolute left-2 top-2" />
         {out && <span className="absolute inset-x-2 bottom-2 rounded-md bg-background/90 py-1 text-center text-xs font-semibold">{t("outOfStock")}</span>}
       </Link>
-      <button onClick={() => favoritesService.toggle(p.id)} aria-label={fav ? tr("Убрать из избранного") : tr("В избранное")} className="absolute right-2 top-2 rounded-full bg-background/80 p-2 backdrop-blur">
+      <button onClick={() => favoritesService.toggle(p.id)} aria-label={fav ? tr("Убрать из избранного") : tr("В избранное")} className="absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full bg-background/80 backdrop-blur">
         <Heart className={cn("h-4 w-4", fav ? "fill-sale text-sale" : "text-foreground")} />
       </button>
       <div className="flex flex-1 flex-col gap-1 p-2">
@@ -50,9 +50,9 @@ export function ProductCard({ product: p }: { product: Product }) {
         <button
           disabled={out}
           onClick={quickAdd}
-          className="mt-auto flex items-center justify-center gap-1.5 rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-auto flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-2 text-[13px] font-semibold sm:text-sm text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
         >
-          <ShoppingCart className="h-4 w-4" />{t("addToCart")}
+          <ShoppingCart className="h-4 w-4 shrink-0" /><span className="truncate">{t("addToCart")}</span>
         </button>
       </div>
     </div>

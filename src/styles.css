@@ -168,12 +168,28 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    -webkit-tap-highlight-color: transparent;
+    /* A too-wide block must never make the whole page scroll sideways (Telegram's in-app browser shows that as a cut-off page).
+       clip (not hidden) keeps sticky headers and bars working. */
+    overflow-x: clip;
   }
 }
 
 @utility bg-gradient-brand { background-image: var(--gradient-brand); }
 @utility bg-stars { background-image: url("/brand/star-pattern.svg"); background-size: 72px 72px; }
 @utility bg-gradient-warm { background-image: var(--gradient-warm); }
+/* Phones: 16px fields stop iOS Safari from zooming in when a field gets focus.
+   Kept outside @layer so it wins over text-sm on the fields. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+/* Height of the phone bottom bar (MobileNav), so pages can keep their own sticky bars above it. */
+:root { --mobile-nav-h: calc(3.5rem + env(safe-area-inset-bottom)); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 @utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 /* About page motion. Used with motion-safe: so people who ask for less motion get a still page. */

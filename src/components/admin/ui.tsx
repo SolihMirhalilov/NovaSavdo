@@ -28,14 +28,20 @@ export function Table({ children }: { children: ReactNode }) {
 }
 export const Empty = ({ text }: { text: string }) => <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{text}</div>;
 export const Loading = () => <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />)}</div>;
-export const ErrorBox = ({ error }: { error: unknown }) => <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">Xatolik: {error instanceof Error ? error.message : String(error)}</div>;
+/** Supabase errors are plain objects ({ message, code }), so String() would print "[object Object]". */
+export function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "message" in error && typeof (error as { message: unknown }).message === "string") return (error as { message: string }).message;
+  return typeof error === "string" ? error : "Noma'lum xato";
+}
+export const ErrorBox = ({ error }: { error: unknown }) => <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">Xatolik: {errorText(error)}</div>;
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-foreground/40 p-4" onClick={onClose}>
-      <div className="my-8 w-full max-w-3xl rounded-2xl bg-background p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button onClick={onClose} className="text-xl text-muted-foreground" aria-label="Yopish">×</button></div>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto overscroll-contain bg-foreground/40 p-2 sm:p-4" onClick={onClose}>
+      <div className="my-2 w-full max-w-3xl rounded-2xl bg-background p-4 shadow-2xl sm:my-8 sm:p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button onClick={onClose} className="-mr-2 grid h-10 w-10 place-items-center rounded-lg text-2xl text-muted-foreground hover:bg-muted" aria-label="Yopish">×</button></div>
         {children}
       </div>
     </div>

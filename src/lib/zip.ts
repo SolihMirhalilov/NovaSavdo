@@ -11,10 +11,10 @@ export interface ZipEntry {
 }
 
 function u16(b: Uint8Array, o: number) {
-  return b[o] | (b[o + 1] << 8);
+  return (b[o] ?? 0) | ((b[o + 1] ?? 0) << 8);
 }
 function u32(b: Uint8Array, o: number) {
-  return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  return ((b[o] ?? 0) | ((b[o + 1] ?? 0) << 8) | ((b[o + 2] ?? 0) << 16) | ((b[o + 3] ?? 0) << 24)) >>> 0;
 }
 
 export function listZipEntries(buf: Uint8Array): ZipEntry[] {

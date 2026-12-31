@@ -22,7 +22,7 @@ function Success() {
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
       <CheckCircle2 className="h-16 w-16 text-teal" />
       {n && <p className="text-sm font-semibold text-muted-foreground">{tr("Заказ №")}{n}</p>}
-      <h1 className="text-2xl font-extrabold">{ORDER_CONFIRMATION}</h1>
+      <h1 className="text-2xl font-extrabold">{tr(ORDER_CONFIRMATION)}</h1>
       <p className="text-sm text-muted-foreground">{tr("Если есть вопросы — звоните:")} {phone}</p>
       {order && <OrderTelegramButton orderId={order.id} phone={order.phone} />}
       <div className="flex gap-3"><Link to="/" className="rounded-xl bg-primary px-5 py-2.5 font-semibold text-primary-foreground">{tr("На главную")}</Link><Link to="/account" className="rounded-xl border px-5 py-2.5 font-semibold">{tr("Мои заказы")}</Link></div>

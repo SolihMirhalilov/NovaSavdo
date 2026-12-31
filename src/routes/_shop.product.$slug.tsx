@@ -87,8 +87,8 @@ function ProductView({ slug }: { slug: string }) {
     <div className="space-y-12">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="flex flex-col-reverse gap-3 self-start sm:flex-row sm:items-start">
-          <div className="flex gap-2 sm:flex-col">
-            {p.images.map((src, i) => <button key={i} onClick={() => setImg(i)} className={cn("h-16 w-16 overflow-hidden rounded-lg border-2", i === activeImg ? "border-primary" : "border-transparent")}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:max-h-[32rem] sm:flex-col sm:overflow-y-auto sm:overflow-x-visible sm:px-0">
+            {p.images.length > 1 && p.images.map((src, i) => <button key={i} onClick={() => setImg(i)} aria-label={`${tr("Фото")} ${i + 1}`} className={cn("h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2", i === activeImg ? "border-primary" : "border-transparent")}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
           </div>
           <div className="relative aspect-square w-full flex-1 overflow-hidden rounded-3xl bg-muted">
             {mainSrc && <img src={mainSrc} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
@@ -100,7 +100,11 @@ function ProductView({ slug }: { slug: string }) {
           <div>
             {cat && <Link to="/category/$slug" params={{ slug: cat.slug }} className="text-sm text-primary">{cat.name}</Link>}
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{p.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{tr("Бренд:")} <b className="text-foreground">{p.brand}</b> · Арт. {p.sku} · Штрихкод {p.barcode}</p>
+            <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+              {p.brand && <span>{tr("Бренд:")} <b className="text-foreground">{p.brand}</b></span>}
+              {p.sku && <span>{tr("Арт.")} {p.sku}</span>}
+              {p.barcode && <span>{tr("Штрихкод")} {p.barcode}</span>}
+            </p>
             <ShopLine sellerId={p.sellerId} />
           </div>
           <div className="flex items-baseline gap-3"><span className="text-3xl font-extrabold">{formatUZS(p.price)}</span>{p.oldPrice && <span className="text-lg text-muted-foreground line-through">{formatUZS(p.oldPrice)}</span>}</div>
@@ -111,12 +115,12 @@ function ProductView({ slug }: { slug: string }) {
           {p.stock > 0 && <p className="-mt-2 text-lg font-extrabold" data-testid="delivery-days">{trf("Доставка за {min}–{max} дней", DELIVERY_DAYS)}</p>}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-xl border">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3" aria-label={tr("Меньше")}><Minus className="h-4 w-4" /></button>
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-12 w-12 place-items-center" aria-label={tr("Меньше")}><Minus className="h-4 w-4" /></button>
               <span className="w-10 text-center font-bold tabular-nums">{qty}</span>
-              <button onClick={() => setQty((q) => Math.min(p.stock, q + 1))} className="p-3" aria-label={tr("Больше")}><Plus className="h-4 w-4" /></button>
+              <button onClick={() => setQty((q) => Math.min(p.stock, q + 1))} className="grid h-12 w-12 place-items-center" aria-label={tr("Больше")}><Plus className="h-4 w-4" /></button>
             </div>
-            <button disabled={p.stock <= 0} onClick={addToCart} className="flex-1 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
-            <button onClick={() => favoritesService.toggle(p.id)} className="rounded-xl border p-3" aria-label={tr("Избранное")}><Heart className={cn("h-5 w-5", fav && "fill-sale text-sale")} /></button>
+            <button disabled={p.stock <= 0} onClick={addToCart} className="h-12 flex-1 rounded-xl bg-primary px-6 font-bold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
+            <button onClick={() => favoritesService.toggle(p.id)} className="grid h-12 w-12 place-items-center rounded-xl border" aria-label={tr("Избранное")}><Heart className={cn("h-5 w-5", fav && "fill-sale text-sale")} /></button>
           </div>
           <div className="grid gap-2 rounded-2xl bg-muted p-4 text-sm">
             <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" />{trf("Доставка по Ташкенту {fee}, от {free} бесплатно", { fee: formatUZS(DELIVERY_FEE), free: formatUZS(FREE_DELIVERY_FROM) })}</span>
@@ -125,12 +129,21 @@ function ProductView({ slug }: { slug: string }) {
           <div><h2 className="mb-2 font-bold">{tr("Описание")}</h2><p className="text-sm leading-relaxed text-muted-foreground">{p.description}</p></div>
           {specRows.length > 0 && <div><h2 className="mb-2 font-bold">{tr("Характеристики")}</h2><dl className="divide-y rounded-xl border text-sm">{specRows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{String(v)}</dd></div>)}</dl></div>}
           <section className="rounded-2xl border bg-primary/5 p-5">
-            <div className="flex items-start gap-3"><WandSparkles className="mt-1 h-6 w-6 shrink-0 text-primary" /><div><h2 className="font-extrabold">Подбери себе лук</h2><p className="mt-1 text-sm text-muted-foreground">Соберите образ из товаров магазина и добавьте его в корзину.</p></div></div>
-            <Link to="/create-your-look" search={{ product: p.id, color, size }} className="mt-4 block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">Подбери себе лук</Link>
+            <div className="flex items-start gap-3"><WandSparkles className="mt-1 h-6 w-6 shrink-0 text-primary" /><div><h2 className="font-extrabold">{tr("Подбери себе лук")}</h2><p className="mt-1 text-sm text-muted-foreground">{tr("Соберите образ из товаров магазина и добавьте его в корзину.")}</p></div></div>
+            <Link to="/create-your-look" search={{ product: p.id, color, size }} className="mt-4 block rounded-xl bg-primary py-3 text-center font-bold text-primary-foreground hover:bg-primary/90">{tr("Подбери себе лук")}</Link>
           </section>
         </div>
       </div>
       <ProductRail title={t("similar")} products={similar} />
+      {/* Phone: price and "add to cart" stay in reach above the bottom bar. */}
+      <div className="h-16 md:hidden" aria-hidden />
+      <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h)] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2 backdrop-blur md:hidden">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(p.price)}</div>
+          {sizing && <div className="truncate text-xs text-muted-foreground">{size ? `${tr("Размер")}: ${size}` : tr("Выберите размер")}</div>}
+        </div>
+        <button disabled={p.stock <= 0} onClick={addToCart} className="h-11 shrink-0 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground">{t("addToCart")}</button>
+      </div>
     </div>
   );
 }

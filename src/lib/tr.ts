@@ -1,4 +1,15 @@
 import { getState } from "./store";
+import type { Locale } from "./types";
+
+/**
+ * Language the page is being drawn in. The shop layout sets it from the store while it renders,
+ * so while React hydrates (and still shows the server's Uzbek HTML) tr() keeps returning Uzbek,
+ * even though the shopper's saved language has already been read from the browser.
+ * Outside the shop layout (toasts, admin) it falls back to the store.
+ */
+let renderLocale: Locale | null = null;
+export function setRenderLocale(locale: Locale) { renderLocale = locale; }
+const currentLocale = (): Locale => renderLocale ?? getState().locale;
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
@@ -94,6 +105,17 @@ const DICT: Record<string, [string, string]> = {
 "Do'konda hozircha sotuvdagi mahsulot yo'q.",
 "The shop has nothing on sale yet."
 ],
+"Куртка": ["Kurtka", "Jacket"],
+"Фото": ["Rasm", "Photo"],
+"Худи": ["Xudi", "Hoodie"],
+"Рюкзак": ["Ryukzak", "Backpack"],
+"Штрихкод": ["Shtrix-kod", "Barcode"],
+"Соберите образ из товаров магазина и добавьте его в корзину.": ["Do'kon mahsulotlaridan obraz yig'ing va uni savatga qo'shing.", "Build a look from the store's products and add it to the cart."],
+"Извините, некоторых товаров не хватает на складе": ["Kechirasiz, ba'zi mahsulotlar omborda yetarli emas", "Sorry, some items are not available in this quantity"],
+"Не удалось отправить заказ. Попробуйте ещё раз.": ["Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring.", "Couldn't send the order. Please try again."],
+"Оформить": ["Rasmiylashtirish", "Checkout"],
+"Итого:": ["Jami:", "Total:"],
+"Посмотреть образ": ["Obrazni ko'rish", "View look"],
 "Примерить на себе": [
 "O'zingizda kiyib ko'ring",
 "Try it on yourself"
@@ -1824,7 +1846,7 @@ const DICT: Record<string, [string, string]> = {
 };
 
 export function tr(ru: string): string {
-  const l = getState().locale;
+  const l = currentLocale();
   if (l === "ru") return ru;
   const e = DICT[ru];
   return e ? (l === "uz" ? e[0] : e[1]) : ru;
@@ -1839,7 +1861,7 @@ export function trf(ru: string, vars: Record<string, string | number>): string {
 
 /** "3 вещи" / "3 ta narsa" / "3 items". */
 export function itemsWord(n: number): string {
-  const l = getState().locale;
+  const l = currentLocale();
   if (l === "uz") return "ta narsa";
   if (l === "en") return n === 1 ? "item" : "items";
   const mod10 = n % 10;
@@ -1852,6 +1874,6 @@ export function itemsWord(n: number): string {
 /** "a, b и c" in the current language. */
 export function joinList(words: string[]): string {
   if (words.length < 2) return words.join("");
-  const and = { ru: "и", uz: "va", en: "and" }[getState().locale] ?? "и";
+  const and = { ru: "и", uz: "va", en: "and" }[currentLocale()] ?? "и";
   return `${words.slice(0, -1).join(", ")} ${and} ${words[words.length - 1]}`;
 }

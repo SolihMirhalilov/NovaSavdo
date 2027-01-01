@@ -116,7 +116,7 @@ function Page() {
           </div>
           {drafts.map((d) => (
             <div key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-background/70 p-2">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <div className="font-semibold">{d.name}</div>
                 <div className="text-xs text-muted-foreground">
                   {[d.contact_name, d.phone, d.instagram ? `@${d.instagram}` : null, d.telegram]

@@ -91,6 +91,8 @@ const shots = [
   ["admin", 1440, 900, "/admin/sellers", "admin-desktop-sellers", "ru", "full"],
   ["admin", 390, 844, "/admin/sellers", "admin-phone-sellers", "ru", "full"],
   ["guest", 1440, 900, "/sell", "old-sell-link", "ru", "open"],
+  ["guest", 390, 844, "/about", "about-phone-ru", "ru", "full"],
+  ["guest", 390, 844, "/", "home-phone-ru", "ru", "full"],
 ];
 for (const [who, w, h, path, name, locale, what] of shots) {
   try {

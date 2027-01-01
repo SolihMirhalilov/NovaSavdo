@@ -1,7 +1,7 @@
-  232:1   error    Insert `··`                                                                                                                                                                                                                         prettier/prettier
-  233:1   error    Insert `··`                                                                                                                                                                                                                         prettier/prettier
-  403:6   warning  React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array                                                                                                                             react-hooks/exhaustive-deps
-  581:6   warning  React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array                                                                                                                             react-hooks/exhaustive-deps
+  252:1   error    Insert `··`                                                                                                                                                                                                                                                        prettier/prettier
+  253:1   error    Insert `··`                                                                                                                                                                                                                                                        prettier/prettier
+  423:6   warning  React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array                                                                                                                                                            react-hooks/exhaustive-deps
+  601:6   warning  React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array                                                                                                                                                            react-hooks/exhaustive-deps
 
 /home/runner/work/NovaSavdo/NovaSavdo/src/routes/admin.tsx
     3:9   error  Replace `·BarChart3,·Boxes,·History,·FolderTree,·Home,·Import,·Inbox,·Layers,·LogOut,·Menu,·Package,·PackageCheck,·Percent,·Settings,·Shirt,·ShoppingBag,·Sparkles,·Store,·Users,·Wallet·` with `⏎··BarChart3,⏎··Boxes,⏎··History,⏎··FolderTree,⏎··Home,⏎··Import,⏎··Inbox,⏎··Layers,⏎··LogOut,⏎··Menu,⏎··Package,⏎··PackageCheck,⏎··Percent,⏎··Settings,⏎··Shirt,⏎··ShoppingBag,⏎··Sparkles,⏎··Store,⏎··Users,⏎··Wallet,⏎`                                                                                                                                                                                                                                                                                          prettier/prettier
@@ -25,6 +25,6 @@
   186:15  error  Replace `·variant="ghost"·onClick={()·=>·supabase.auth.signOut()}·className="text-muted-foreground"` with `⏎············variant="ghost"⏎············onClick={()·=>·supabase.auth.signOut()}⏎············className="text-muted-foreground"⏎··········`                                                      prettier/prettier
   230:15  error  Replace `"Нет·магазина·в·Nuqta?·Войдите·через·Google·и·откройте·его·здесь·же:·кабинет·откроется·сразу."` with `⏎············"Нет·магазина·в·Nuqta?·Войдите·через·Google·и·откройте·его·здесь·же:·кабинет·откроется·сразу.",⏎··········`                                                                    prettier/prettier
 
-✖ 64 problems (62 errors, 2 warnings)
-  62 errors and 0 warnings potentially fixable with the `--fix` option.
+✖ 66 problems (64 errors, 2 warnings)
+  64 errors and 0 warnings potentially fixable with the `--fix` option.
 

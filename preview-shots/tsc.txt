@@ -1,2 +1,0 @@
-src/components/seller/OpenShop.tsx(113,19): error TS18048: 'shop' is possibly 'undefined'.
-src/components/seller/OpenShop.tsx(124,92): error TS18048: 'shop' is possibly 'undefined'.

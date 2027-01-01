@@ -108,8 +108,8 @@ export function OpenShop({
       </div>
     );
 
-  if (shops && shops.length > 0) {
-    const shop = shops[0];
+  const shop = shops?.[0];
+  if (shop) {
     const draft = shop.status !== "active";
     return (
       <div className={cn(box, "space-y-4")}>

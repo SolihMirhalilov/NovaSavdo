@@ -100,7 +100,19 @@ for (const [who, w, h, path, name, locale, what] of shots) {
     await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 120000 });
     await page.waitForTimeout(2500);
     if (what === "full") {
+      // Sections fade in as they scroll into view, so walk down the page first.
+      for (let y = 0; y < 20000; y += 500) { await page.mouse.wheel(0, 500); await page.waitForTimeout(120); }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(800);
       await page.screenshot({ path: `preview-shots/${name}.png`, fullPage: true });
+      if (path === "/sellers") {
+        for (const [sel, tag] of [["section#terms", "terms"], ["section:has(> #open)", "open"]]) {
+          const el = page.locator(sel);
+          await el.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(700);
+          await el.screenshot({ path: `preview-shots/${name}-${tag}.png` });
+        }
+      }
     } else {
       const sec = page.locator("section:has(> #open)");
       await sec.scrollIntoViewIfNeeded();

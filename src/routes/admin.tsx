@@ -36,7 +36,7 @@ const nav = [
   { to: "/admin/categories", label: "Kategoriyalar", icon: FolderTree },
   { to: "/admin/orders", label: "Buyurtmalar", icon: ShoppingBag },
   { to: "/admin/customers", label: "Mijozlar", icon: Users },
-  { to: "/admin/seller-applications", label: "Заявки продавцов", icon: Inbox },
+  { to: "/admin/seller-applications", label: "Старые заявки продавцов", icon: Inbox },
   { to: "/admin/activity", label: "Kim nima qildi", icon: History },
   { to: "/admin/inventory", label: "Ombor", icon: Boxes },
   { to: "/admin/homepage", label: "Bosh sahifa bloklari", icon: Home },
@@ -52,6 +52,7 @@ function AdminLayout() {
   const { session, isAdmin, loading } = useAdmin();
   const [open, setOpen] = useState(false);
   const newApplications = useNewApplications(isAdmin);
+  const draftShops = useDraftShops(isAdmin);
   if (loading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Yuklanmoqda…</div>;
   if (!session) return <Login />;
   if (!isAdmin)
@@ -74,6 +75,7 @@ function AdminLayout() {
           {nav.map(({ to, label, icon: I }) => (
             <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: to === "/admin" }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground md:py-2 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-primary" }}>
               <I className="h-4 w-4" />{label}
+              {to === "/admin/sellers" && draftShops > 0 && <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white" title="Ждут публикации">{draftShops}</span>}
               {to === "/admin/seller-applications" && newApplications > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">{newApplications}</span>}
             </Link>
           ))}
@@ -117,6 +119,23 @@ function useNewApplications(isAdmin: boolean) {
     const id = setInterval(refresh, 60_000);
     window.addEventListener("seller-applications-changed", refresh);
     return () => { clearInterval(id); window.removeEventListener("seller-applications-changed", refresh); };
+  }, [isAdmin]);
+  return count;
+}
+
+/** How many shops sellers opened themselves and nobody has published yet. */
+function useDraftShops(isAdmin: boolean) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    const load = async () => {
+      const r = await supabase.from("sellers").select("id", { count: "exact", head: true }).eq("status", "draft");
+      setCount(r.error ? 0 : (r.count ?? 0));
+    };
+    const refresh = () => void load();
+    refresh();
+    const id = setInterval(refresh, 60_000);
+    return () => clearInterval(id);
   }, [isAdmin]);
   return count;
 }

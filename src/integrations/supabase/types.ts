@@ -1084,9 +1084,9 @@ export type Database = {
         Relationships: []
       }
       sellers: {
-        Row: { cover: string | null; description: string | null; instagram: string | null; tg_channel: string | null; commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
-        Insert: { cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
-        Update: { cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Row: { contact_name: string | null; published_at: string | null; cover: string | null; description: string | null; instagram: string | null; tg_channel: string | null; commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
+        Insert: { contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Update: { contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
         Relationships: []
       }
       store_settings: {
@@ -1287,6 +1287,14 @@ export type Database = {
       submit_my_seller_application: {
         Args: { _comment: string | null; _contact_name: string; _instagram: string | null; _locale: string; _phone: string; _shop_name: string; _telegram: string | null }
         Returns: string
+      }
+      open_my_shop: {
+        Args: { _shop_name: string; _contact_name: string; _phone: string; _instagram: string | null; _telegram: string | null }
+        Returns: string
+      }
+      admin_set_seller_status: {
+        Args: { _seller: string; _status: string }
+        Returns: undefined
       }
       admin_approve_seller_application: {
         Args: { _id: string; _commission?: number; _free_until?: string | null }

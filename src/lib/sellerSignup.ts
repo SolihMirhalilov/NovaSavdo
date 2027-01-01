@@ -11,7 +11,7 @@ export function applicationError(message: string): string {
   if (message.includes("invalid_description")) return "Описание: не больше 1000 символов.";
   if (message.includes("invalid_comment")) return "Комментарий: не больше 500 символов.";
   if (message.includes("too_many")) return "Слишком много заявок за день. Попробуйте завтра.";
-  if (message.includes("busy")) return "Сейчас много заявок. Попробуйте через час.";
+  if (message.includes("busy")) return "Сейчас открывается много магазинов. Попробуйте через час.";
   if (message.includes("invalid_commission")) return "Комиссия должна быть от 0 до 100%.";
   if (message.includes("not_found")) return "Заявка не найдена или уже одобрена.";
   if (message.includes("forbidden")) return "Нет доступа.";

@@ -1,4 +1,5 @@
 import type React from "react";
+// One page for sellers: what Nuqta gives a shop, the terms, and opening a shop right here.
 import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
@@ -8,7 +9,9 @@ import {
   ClipboardCheck,
   Handshake,
   Languages,
+  Megaphone,
   MessageCircle,
+  Percent,
   Phone,
   PhoneCall,
   Scissors,
@@ -16,8 +19,10 @@ import {
   Shirt,
   Sparkles,
   Store,
+  Truck,
   Users,
 } from "lucide-react";
+import { OpenShop } from "@/components/seller/OpenShop";
 import { CategoryIcon } from "@/components/shop/CategoryIcon";
 import { ChatDemo, MARK, Reveal, Stat } from "@/components/shop/landing";
 import { InstagramIcon } from "@/components/shop/SocialLinks";
@@ -30,16 +35,18 @@ import {
   telHref,
 } from "@/lib/contacts";
 import { fetchOutfitMaxDiscount } from "@/lib/db";
+import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 import { hasOutfitPng } from "@/lib/outfit";
+import { SELLER_TERMS as T } from "@/lib/sellerApplication";
 import { useStore } from "@/lib/store";
-import { tr } from "@/lib/tr";
+import { tr, trf } from "@/lib/tr";
 
 export const Route = createFileRoute("/_shop/sellers")({
   head: () =>
     meta(
       tr("Продавцам"),
-      tr("Как продавать на Nuqta: товар из Telegram за минуты, продажи в готовых образах и заказы, которые подтверждает менеджер."),
+      tr("Откройте свой магазин на Nuqta за пару минут: товары из Telegram, продажи в готовых образах и заказы, которые подтверждает менеджер."),
     ),
   component: Sellers,
 });
@@ -79,6 +86,8 @@ function Sellers() {
 
       <Benefits />
       <HowItWorks />
+      <Terms />
+      <Open />
       <Categories />
       <Questions />
       <Apply phone={phone} />
@@ -116,15 +125,15 @@ function Hero() {
           </h1>
           <p className="max-w-xl text-base opacity-85 sm:text-lg">
             {tr(
-              "Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели. Карточку товара делает Telegram-бот, а заказы подтверждает менеджер Nuqta.",
+              "Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta.",
             )}
           </p>
           <div className="flex flex-wrap gap-3">
             <a
-              href="#apply"
+              href="#open"
               className="group inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:bg-accent/90"
             >
-              {tr("Стать партнёром")}
+              {tr("Открыть магазин")}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </a>
             <a
@@ -287,16 +296,16 @@ function Benefits() {
 function HowItWorks() {
   const steps: [string, string][] = [
     [
-      tr("Оставьте заявку"),
-      tr("Позвоните или напишите нам и расскажите, что вы продаёте."),
+      tr("Откройте магазин"),
+      tr("Войдите через Google и впишите название магазина и контакты. Кабинет продавца откроется сразу."),
     ],
     [
-      tr("Обсудим условия"),
-      tr("Договоримся об ассортименте, ценах и доставке."),
+      tr("Добавьте товары"),
+      tr("Фото, цены, размеры и остатки в кабинете, списком из таблицы или через Telegram-бот."),
     ],
     [
-      tr("Добавьте товары через бот"),
-      tr("Фото и цена в чате, проверка кнопками и «✅ На сайт»."),
+      tr("Nuqta публикует магазин"),
+      tr("Мы проверяем магазин и открываем его покупателям. До этого его видите только вы."),
     ],
     [
       tr("Ваши вещи продаются"),
@@ -375,12 +384,16 @@ function Categories() {
 function Questions() {
   const items: [string, string][] = [
     [
-      tr("Сколько стоит подключение?"),
-      tr("Условия обсуждаем с каждым продавцом лично. Позвоните или напишите нам."),
+      tr("Сколько стоит открыть магазин?"),
+      trf("Открыть магазин бесплатно. С продаж берётся комиссия {percent}%, а первые {shops} магазинов работают {months} месяца без комиссии.", { percent: T.commissionPercent, shops: T.freeShops, months: T.freeMonths }),
     ],
     [
-      tr("Нужен ли свой сайт или магазин?"),
-      tr("Нет. Достаточно Telegram и фотографий товара."),
+      tr("Когда покупатели увидят мой магазин?"),
+      tr("Когда Nuqta проверит и опубликует его. Пока магазин не опубликован, вы спокойно добавляете товары, а покупатели его не видят."),
+    ],
+    [
+      tr("Нужен ли свой сайт?"),
+      tr("Нет. Достаточно аккаунта Google, фотографий товара и Instagram или Telegram магазина."),
     ],
     [
       tr("Какие фото нужны?"),
@@ -427,7 +440,6 @@ function Apply({ phone }: { phone?: string }) {
       as="section"
       className="relative isolate scroll-mt-24 overflow-hidden rounded-[2rem] bg-navy px-6 py-12 text-center text-navy-foreground sm:py-16"
     >
-      <span id="apply" className="absolute -top-24" aria-hidden />
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-stars opacity-60 motion-safe:animate-nuqta-drift"
@@ -440,10 +452,10 @@ function Apply({ phone }: { phone?: string }) {
         <ClipboardCheck className="h-8 w-8" />
       </span>
       <h2 className="mx-auto max-w-2xl text-3xl font-extrabold sm:text-4xl">
-        {tr("Станьте партнёром Nuqta")}
+        {tr("Остались вопросы?")}
       </h2>
       <p className="mx-auto mt-3 max-w-xl opacity-85">
-        {tr("Позвоните или напишите нам: расскажем, как подключиться, и ответим на вопросы.")}
+        {tr("Позвоните или напишите нам: поможем открыть магазин и добавить первые товары.")}
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         {phone && (
@@ -479,5 +491,88 @@ function Apply({ phone }: { phone?: string }) {
         {tr("Подробнее о Nuqta")} <ArrowRight className="h-4 w-4" />
       </Link>
     </Reveal>
+  );
+}
+
+function Terms() {
+  const cards: { icon: React.ElementType; label: string; title: string; text: string; accent?: boolean }[] = [
+    {
+      icon: Megaphone,
+      label: trf("Первым {n} магазинам", { n: T.freeShops }),
+      title: trf("{n} месяца без комиссии", { n: T.freeMonths }),
+      text: trf("Взамен вы рассказываете о Nuqta у себя: {stories} сторис и {posts} пост в месяц и ссылка на Nuqta в шапке профиля.", { stories: T.storiesPerMonth, posts: T.postsPerMonth }),
+      accent: true,
+    },
+    {
+      icon: Percent,
+      label: trf("После {n} месяцев", { n: T.freeMonths }),
+      title: trf("{n}% с продажи", { n: T.commissionPercent }),
+      text: tr("Комиссия берётся с каждой проданной вещи. Открыть магазин бесплатно."),
+    },
+    {
+      icon: Truck,
+      label: trf("{price} за заказ", { price: formatUZS(T.delivery) }),
+      title: tr("Доставку платит покупатель"),
+      text: trf("Одна доставка на весь заказ, сколько бы магазинов в нём ни было. От {free} доставка для покупателя бесплатная, её оплачивает Nuqta.", { free: formatUZS(T.freeDeliveryFrom) }),
+    },
+  ];
+  return (
+    <section id="terms" className="scroll-mt-24 space-y-6">
+      <Reveal className="max-w-2xl space-y-3">
+        <p className="text-sm font-bold uppercase tracking-widest text-primary">{tr("Условия")}</p>
+        <h2 className="text-3xl font-extrabold sm:text-4xl">{tr("Сколько это стоит")}</h2>
+      </Reveal>
+      <div className="grid gap-4 md:grid-cols-3">
+        {cards.map(({ icon: Icon, label, title, text, accent }, i) => (
+          <Reveal key={title} delay={i * 90}>
+            <div className={`h-full space-y-3 rounded-2xl border bg-card p-5 ${accent ? "border-accent bg-accent/10" : ""}`}>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-navy text-navy-foreground">
+                <Icon className="h-5 w-5" />
+              </span>
+              <p className="text-xs font-bold uppercase tracking-widest text-primary">{label}</p>
+              <h3 className="text-xl font-extrabold">{title}</h3>
+              <p className="text-sm text-muted-foreground">{text}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {trf("Заказ вы привозите в точку сборки Nuqta за {hours} часа. Возвраты: если вещь не подошла, обратную доставку платит покупатель. Если вещь с браком, платит магазин.", { hours: T.dropOffHours })}
+      </p>
+    </section>
+  );
+}
+
+/** Opening a shop: sign in, a short form, and the cabinet opens. Old links to #apply land here too. */
+function Open() {
+  return (
+    <section className="relative scroll-mt-24">
+      <span id="open" className="absolute -top-24" aria-hidden />
+      <span id="apply" className="absolute -top-24" aria-hidden />
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.15fr]">
+        <Reveal className="space-y-4">
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">{tr("Без заявки и ожидания")}</p>
+          <h2 className="text-3xl font-extrabold sm:text-4xl">{tr("Откройте магазин прямо сейчас")}</h2>
+          <p className="text-muted-foreground">
+            {tr("Магазин и кабинет продавца открываются сразу. Заполняйте профиль, добавляйте товары, фото, размеры и остатки. Покупатели увидят магазин, когда Nuqta его проверит и опубликует.")}
+          </p>
+          <ul className="space-y-2 text-sm">
+            {[
+              tr("Кабинет: товары, склад, заказы, отчёт и скидки"),
+              tr("Своя страница магазина с логотипом и описанием"),
+              tr("Заказы приходят в вашу группу в Telegram"),
+            ].map((x) => (
+              <li key={x} className="flex items-start gap-2">
+                <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal delay={120}>
+          <OpenShop />
+        </Reveal>
+      </div>
+    </section>
   );
 }

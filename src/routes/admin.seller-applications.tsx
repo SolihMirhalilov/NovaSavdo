@@ -69,10 +69,10 @@ function Page() {
   return (
     <div>
       <PageHeader
-        title="Заявки продавцов"
+        title="Старые заявки продавцов"
         actions={
           <a
-            href="/sell"
+            href="/sellers"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
@@ -82,8 +82,9 @@ function Page() {
         }
       />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        Магазины оставляют заявку на странице /sell, войдя через Google. Позвоните, затем нажмите
-        «Одобрить»: магазин создастся сам, и продавцу откроется кабинет с тем же аккаунтом. Первые {SELLER_TERMS.freeShops} магазинов работают{" "}
+        Заявки, которые пришли со старой страницы /sell. Теперь магазины открываются сами на странице
+        /sellers и ждут публикации в разделе «Продавцы». Здесь можно позвонить и нажать «Одобрить»:
+        магазин создастся и сразу будет на сайте. Первые {SELLER_TERMS.freeShops} магазинов работают{" "}
         {SELLER_TERMS.freeMonths} месяца без комиссии, потом {SELLER_TERMS.commissionPercent}%.
       </p>
       <div className="mb-4 flex flex-wrap gap-2">

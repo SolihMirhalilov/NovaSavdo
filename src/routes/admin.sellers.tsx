@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Banknote, MessageCircle, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
+import { Banknote, Eye, EyeOff, MessageCircle, Package, Pencil, Plus, Send, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -67,19 +67,31 @@ function Page() {
   useEffect(() => {
     void load();
   }, []);
-  const togglePause = async (s: Seller) => {
-    const next = s.status === "active" ? "paused" : "active";
-    if (next === "paused" && !confirm(`Приостановить «${s.name}»? Его товары пропадут с сайта.`))
+  const setStatus = async (s: Seller, next: "active" | "paused") => {
+    if (next === "paused" && !confirm(`Скрыть «${s.name}» с сайта? Его товары пропадут у покупателей.`))
       return;
-    const r = await supabase.from("sellers").update({ status: next }).eq("id", s.id);
+    if (
+      next === "active" &&
+      s.status === "draft" &&
+      !confirm(`Опубликовать «${s.name}»? Магазин и его товары сразу увидят покупатели.`)
+    )
+      return;
+    const r = await supabase.rpc("admin_set_seller_status", { _seller: s.id, _status: next });
     if (r.error) {
       toast.error(sellerError(r.error.message));
       return;
     }
-    toast.success(next === "paused" ? "Продавец приостановлен" : "Продавец снова активен");
+    toast.success(next === "paused" ? "Магазин скрыт с сайта" : "Магазин опубликован");
     void load();
     void refreshCatalog();
   };
+  const drafts = (rows ?? []).filter((s) => s.status === "draft");
+  // New shops that wait for publishing go first, newest on top.
+  const sorted = [...(rows ?? [])].sort((a, b) =>
+    a.status === "draft" && b.status === "draft"
+      ? b.created_at.localeCompare(a.created_at)
+      : Number(b.status === "draft") - Number(a.status === "draft"),
+  );
   return (
     <div>
       <PageHeader
@@ -92,9 +104,21 @@ function Page() {
         }
       />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        Каждый товар принадлежит продавцу. Продавец входит на сайт своим аккаунтом и ведёт товары,
-        остатки и свои части заказов в кабинете /seller.
+        Каждый товар принадлежит продавцу. Продавцы сами открывают магазин на странице /sellers и
+        сразу ведут товары, остатки и заказы в кабинете /seller. Новый магазин не виден покупателям,
+        пока вы его не опубликуете. Кнопка «Скрыть» снова убирает магазин и его товары с сайта.
       </p>
+      {drafts.length > 0 && (
+        <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          <span className="font-semibold">
+            {drafts.length === 1
+              ? "1 новый магазин ждёт публикации"
+              : `${drafts.length} новых магазина ждут публикации`}
+            :
+          </span>{" "}
+          {drafts.map((d) => d.name).join(", ")}. Посмотрите товары магазина и нажмите «Опубликовать».
+        </div>
+      )}
       {err ? (
         <ErrorBox error={err} />
       ) : !rows ? (
@@ -118,7 +142,7 @@ function Page() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((s) => {
+            {sorted.map((s) => {
               const x = stats[s.id] ?? { products: 0, parts: 0, open: 0, total: 0 };
               return (
                 <tr key={s.id}>
@@ -127,7 +151,16 @@ function Page() {
                       {s.logo ? (
                         <img src={s.logo} alt="" className="h-8 w-8 rounded object-cover" />
                       ) : null}
-                      <span>{s.name}</span>
+                      <div className="min-w-0">
+                        <div>{s.name}</div>
+                        {(s.contact_name || s.phone) && (
+                          <div className="text-xs font-normal text-muted-foreground">
+                            {[s.contact_name, s.phone, s.instagram && `@${s.instagram}`, s.telegram]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </div>
+                        )}
+                      </div>
                       {s.is_default && (
                         <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">
                           по умолчанию
@@ -142,14 +175,34 @@ function Page() {
                   <Td>{formatUZS(x.total)}</Td>
                   <Td>{commissionLabel(s)}</Td>
                   <Td>
-                    <button
-                      onClick={() => void togglePause(s)}
-                      className={
-                        s.status === "active" ? "text-emerald-600" : "text-muted-foreground"
-                      }
-                    >
-                      {s.status === "active" ? "Активен" : "Приостановлен"}
-                    </button>
+                    <div className="space-y-1.5">
+                      <div
+                        className={
+                          s.status === "active"
+                            ? "font-semibold text-emerald-600"
+                            : s.status === "draft"
+                              ? "font-semibold text-amber-600"
+                              : "text-muted-foreground"
+                        }
+                      >
+                        {s.status === "active"
+                          ? "На сайте"
+                          : s.status === "draft"
+                            ? "Ждёт публикации"
+                            : "Скрыт"}
+                      </div>
+                      {s.status === "active" ? (
+                        <Btn variant="outline" onClick={() => void setStatus(s, "paused")}>
+                          <EyeOff className="h-4 w-4" />
+                          Скрыть
+                        </Btn>
+                      ) : (
+                        <Btn onClick={() => void setStatus(s, "active")}>
+                          <Send className="h-4 w-4" />
+                          Опубликовать
+                        </Btn>
+                      )}
+                    </div>
                   </Td>
                   <Td>
                     <Btn variant="outline" onClick={() => setGroup(s)}>
@@ -158,9 +211,31 @@ function Page() {
                     </Btn>
                   </Td>
                   <Td>
-                    <Btn variant="ghost" onClick={() => setEdit(s)} aria-label="Изменить">
-                      <Pencil className="h-4 w-4" />
-                    </Btn>
+                    <div className="flex items-center gap-1">
+                      <a
+                        href={`/admin/products?shop=${s.id}`}
+                        title="Товары магазина"
+                        aria-label="Товары магазина"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted"
+                      >
+                        <Package className="h-4 w-4" />
+                      </a>
+                      {s.status === "active" && (
+                      <a
+                        href={`/shop/${s.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Страница магазина"
+                        aria-label="Страница магазина"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </a>
+                      )}
+                      <Btn variant="ghost" onClick={() => setEdit(s)} aria-label="Изменить">
+                        <Pencil className="h-4 w-4" />
+                      </Btn>
+                    </div>
                   </Td>
                 </tr>
               );

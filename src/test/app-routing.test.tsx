@@ -30,7 +30,7 @@ describe("App routing", () => {
     expect(router.matchRoutes("/privacy").at(-1)?.routeId).toBe("/_shop/privacy");
   });
 
-  it("matches the seller application page and its admin list", () => {
+  it("keeps the old seller application link and its admin list", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/sell").at(-1)?.routeId).toBe("/_shop/sell");

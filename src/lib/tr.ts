@@ -13,6 +13,210 @@ const currentLocale = (): Locale => renderLocale ?? getState().locale;
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"Сейчас открывается много магазинов. Попробуйте через час.": [
+"Hozir ko'p do'kon ochilmoqda. Bir soatdan keyin urinib ko'ring.",
+"A lot of shops are opening right now. Please try again in an hour."
+],
+"Войдите через Google. Магазин и кабинет продавца откроются на этом аккаунте сразу, без заявки и ожидания.": [
+"Google orqali kiring. Do'kon va sotuvchi kabineti shu akkauntda darhol ochiladi, arizasiz va kutishsiz.",
+"Sign in with Google. Your shop and seller cabinet open on this account right away, with no application and no waiting."
+],
+"Ваш магазин «{shop}» уже открыт": [
+"«{shop}» do'koningiz allaqachon ochilgan",
+"Your shop «{shop}» is already open"
+],
+"Покупатели увидят его, когда Nuqta опубликует магазин. Пока добавляйте товары в кабинете.": [
+"Nuqta do'konni e'lon qilganda xaridorlar uni ko'radi. Hozircha kabinetda mahsulot qo'shing.",
+"Shoppers will see it once Nuqta publishes the shop. Meanwhile, add products in your cabinet."
+],
+"Магазин виден покупателям.": [
+"Do'kon xaridorlarga ko'rinadi.",
+"Your shop is visible to shoppers."
+],
+"Магазин откроется сразу. Добавляйте товары, фото и цены в кабинете, а покупатели увидят магазин после проверки Nuqta.": [
+"Do'kon darhol ochiladi. Kabinetda mahsulot, rasm va narxlarni qo'shing, xaridorlar esa do'konni Nuqta tekshirgandan keyin ko'radi.",
+"Your shop opens right away. Add products, photos and prices in the cabinet, and shoppers will see the shop after Nuqta checks it."
+],
+"Открываем…": [
+"Ochilmoqda…",
+"Opening…"
+],
+"Открыть магазин": [
+"Do'kon ochish",
+"Open a shop"
+],
+"Эти данные видит только Nuqta, чтобы связаться с вами по магазину.": [
+"Bu ma'lumotlarni faqat Nuqta ko'radi, do'kon bo'yicha siz bilan bog'lanish uchun.",
+"Only Nuqta sees these details, to contact you about your shop."
+],
+"Политика конфиденциальности": [
+"Maxfiylik siyosati",
+"Privacy policy"
+],
+"Откройте свой магазин": [
+"O'z do'koningizni oching",
+"Open your shop"
+],
+"Откройте свой магазин на Nuqta за пару минут: товары из Telegram, продажи в готовых образах и заказы, которые подтверждает менеджер.": [
+"Nuqta'da o'z do'koningizni bir necha daqiqada oching: Telegramdan mahsulotlar, tayyor obrazlarda savdo va menejer tasdiqlaydigan buyurtmalar.",
+"Open your shop on Nuqta in a couple of minutes: products from Telegram, sales in ready-made outfits and orders confirmed by a manager."
+],
+"Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta.": [
+"O'z do'koningizni bir necha daqiqada oching. Kiyimlaringiz katalogga va xaridorlar yig'adigan tayyor obrazlarga tushadi, buyurtmalarni esa Nuqta menejeri tasdiqlaydi.",
+"Open your shop in a couple of minutes. Your items go into the catalog and into the outfits shoppers put together, and a Nuqta manager confirms the orders."
+],
+"Откройте магазин": [
+"Do'kon oching",
+"Open your shop"
+],
+"Войдите через Google и впишите название магазина и контакты. Кабинет продавца откроется сразу.": [
+"Google orqali kiring, do'kon nomi va kontaktlarni yozing. Sotuvchi kabineti darhol ochiladi.",
+"Sign in with Google and enter your shop name and contacts. The seller cabinet opens right away."
+],
+"Добавьте товары": [
+"Mahsulot qo'shing",
+"Add products"
+],
+"Фото, цены, размеры и остатки в кабинете, списком из таблицы или через Telegram-бот.": [
+"Rasm, narx, o'lcham va qoldiqlar kabinetda, jadvaldan ro'yxat bilan yoki Telegram-bot orqali.",
+"Photos, prices, sizes and stock in the cabinet, as a list from a spreadsheet or through the Telegram bot."
+],
+"Nuqta публикует магазин": [
+"Nuqta do'konni e'lon qiladi",
+"Nuqta publishes the shop"
+],
+"Мы проверяем магазин и открываем его покупателям. До этого его видите только вы.": [
+"Biz do'konni tekshirib, xaridorlarga ochamiz. Ungacha uni faqat siz ko'rasiz.",
+"We check the shop and open it to shoppers. Until then only you can see it."
+],
+"Сколько стоит открыть магазин?": [
+"Do'kon ochish qancha turadi?",
+"How much does it cost to open a shop?"
+],
+"Открыть магазин бесплатно. С продаж берётся комиссия {percent}%, а первые {shops} магазинов работают {months} месяца без комиссии.": [
+"Do'kon ochish bepul. Savdodan {percent}% komissiya olinadi, birinchi {shops} ta do'kon esa {months} oy komissiyasiz ishlaydi.",
+"Opening a shop is free. We take a {percent}% commission on sales, and the first {shops} shops work {months} months with no commission."
+],
+"Когда покупатели увидят мой магазин?": [
+"Xaridorlar do'konimni qachon ko'radi?",
+"When will shoppers see my shop?"
+],
+"Когда Nuqta проверит и опубликует его. Пока магазин не опубликован, вы спокойно добавляете товары, а покупатели его не видят.": [
+"Nuqta uni tekshirib, e'lon qilganda. Do'kon e'lon qilinmaguncha bemalol mahsulot qo'shasiz, xaridorlar esa uni ko'rmaydi.",
+"When Nuqta checks and publishes it. Until the shop is published you can add products at your own pace, and shoppers don't see it."
+],
+"Нужен ли свой сайт?": [
+"O'z saytim kerakmi?",
+"Do I need my own website?"
+],
+"Нет. Достаточно аккаунта Google, фотографий товара и Instagram или Telegram магазина.": [
+"Yo'q. Google akkaunti, mahsulot rasmlari va do'konning Instagram yoki Telegrami yetarli.",
+"No. A Google account, product photos and your shop's Instagram or Telegram are enough."
+],
+"Остались вопросы?": [
+"Savollar qoldimi?",
+"Still have questions?"
+],
+"Позвоните или напишите нам: поможем открыть магазин и добавить первые товары.": [
+"Qo'ng'iroq qiling yoki yozing: do'kon ochish va birinchi mahsulotlarni qo'shishga yordam beramiz.",
+"Call or message us: we'll help you open your shop and add your first products."
+],
+"Первым {n} магазинам": [
+"Birinchi {n} ta do'konga",
+"For the first {n} shops"
+],
+"{n} месяца без комиссии": [
+"{n} oy komissiyasiz",
+"{n} months with no commission"
+],
+"Взамен вы рассказываете о Nuqta у себя: {stories} сторис и {posts} пост в месяц и ссылка на Nuqta в шапке профиля.": [
+"Buning evaziga Nuqta haqida o'z sahifangizda aytib berasiz: oyiga {stories} ta storis va {posts} ta post hamda profil sarlavhasida Nuqta havolasi.",
+"In return you tell your followers about Nuqta: {stories} stories and {posts} post a month, plus a Nuqta link in your profile bio."
+],
+"После {n} месяцев": [
+"{n} oydan keyin",
+"After {n} months"
+],
+"{n}% с продажи": [
+"Savdodan {n}%",
+"{n}% per sale"
+],
+"Комиссия берётся с каждой проданной вещи. Открыть магазин бесплатно.": [
+"Komissiya har bir sotilgan buyumdan olinadi. Do'kon ochish bepul.",
+"The commission is taken on each item sold. Opening a shop is free."
+],
+"{price} за заказ": [
+"Buyurtma uchun {price}",
+"{price} per order"
+],
+"Доставку платит покупатель": [
+"Yetkazib berishni xaridor to'laydi",
+"The shopper pays for delivery"
+],
+"Одна доставка на весь заказ, сколько бы магазинов в нём ни было. От {free} доставка для покупателя бесплатная, её оплачивает Nuqta.": [
+"Buyurtmada nechta do'kon bo'lmasin, butun buyurtma uchun bitta yetkazib berish. {free} dan boshlab xaridor uchun yetkazib berish bepul, uni Nuqta to'laydi.",
+"One delivery for the whole order, however many shops are in it. From {free} delivery is free for the shopper, and Nuqta pays for it."
+],
+"Условия": [
+"Shartlar",
+"Terms"
+],
+"Сколько это стоит": [
+"Bu qancha turadi",
+"What it costs"
+],
+"Заказ вы привозите в точку сборки Nuqta за {hours} часа. Возвраты: если вещь не подошла, обратную доставку платит покупатель. Если вещь с браком, платит магазин.": [
+"Buyurtmani {hours} soat ichida Nuqta yig'ish punktiga olib kelasiz. Qaytarish: buyum to'g'ri kelmasa, qaytarish yetkazib berishini xaridor to'laydi. Buyum nuqsonli bo'lsa, do'kon to'laydi.",
+"You bring the order to the Nuqta drop-off point within {hours} hours. Returns: if an item doesn't fit, the shopper pays for return delivery. If it's faulty, the shop pays."
+],
+"Без заявки и ожидания": [
+"Arizasiz va kutishsiz",
+"No application, no waiting"
+],
+"Откройте магазин прямо сейчас": [
+"Do'konni hoziroq oching",
+"Open your shop right now"
+],
+"Магазин и кабинет продавца открываются сразу. Заполняйте профиль, добавляйте товары, фото, размеры и остатки. Покупатели увидят магазин, когда Nuqta его проверит и опубликует.": [
+"Do'kon va sotuvchi kabineti darhol ochiladi. Profilni to'ldiring, mahsulot, rasm, o'lcham va qoldiqlarni qo'shing. Nuqta tekshirib, e'lon qilganda xaridorlar do'konni ko'radi.",
+"Your shop and seller cabinet open right away. Fill in your profile and add products, photos, sizes and stock. Shoppers will see the shop once Nuqta checks and publishes it."
+],
+"Кабинет: товары, склад, заказы, отчёт и скидки": [
+"Kabinet: mahsulotlar, ombor, buyurtmalar, hisobot va chegirmalar",
+"Cabinet: products, stock, orders, reports and discounts"
+],
+"Своя страница магазина с логотипом и описанием": [
+"Logotip va tavsifli o'z do'kon sahifasi",
+"Your own shop page with a logo and description"
+],
+"Заказы приходят в вашу группу в Telegram": [
+"Buyurtmalar Telegramdagi guruhingizga keladi",
+"Orders arrive in your Telegram group"
+],
+"Магазин ещё не опубликован. Покупатели его пока не видят.": [
+"Do'kon hali e'lon qilinmagan. Xaridorlar uni hozircha ko'rmaydi.",
+"The shop isn't published yet. Shoppers can't see it for now."
+],
+"Магазин открыт, но пока не опубликован.": [
+"Do'kon ochilgan, lekin hali e'lon qilinmagan.",
+"Your shop is open but not published yet."
+],
+"Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда Nuqta проверит и опубликует его.": [
+"Mahsulot va qoldiqlarni qo'shing, profilni to'ldiring. Nuqta tekshirib, e'lon qilganda xaridorlar do'kon va uning mahsulotlarini ko'radi.",
+"Add products and stock, and fill in your profile. Shoppers will see the shop and its products once Nuqta checks and publishes it."
+],
+"Нет магазина в Nuqta? Войдите через Google и откройте его здесь же: кабинет откроется сразу.": [
+"Nuqta'da do'koningiz yo'qmi? Google orqali kiring va shu yerning o'zida oching: kabinet darhol ochiladi.",
+"No shop on Nuqta yet? Sign in with Google and open one right here: the cabinet opens right away."
+],
+"ждёт публикации": [
+"e'lon qilinishini kutmoqda",
+"waiting to be published"
+],
+"Откройте свой магазин за пару минут или позвоните нам: поможем подключиться и ответим на вопросы.": [
+"O'z do'koningizni bir necha daqiqada oching yoki bizga qo'ng'iroq qiling: ulanishga yordam beramiz va savollarga javob beramiz.",
+"Open your shop in a couple of minutes or give us a call: we'll help you get set up and answer your questions."
+],
 "Стать продавцом Nuqta": [
 "Nuqta sotuvchisi bo'lish",
 "Become a Nuqta seller"

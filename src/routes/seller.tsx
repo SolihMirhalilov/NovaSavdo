@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field, Select } from "@/components/admin/ui";
 import { GoogleSignInButton } from "@/components/shop/GoogleSignIn";
-import { SellerApply } from "@/components/seller/SellerApply";
+import { OpenShop } from "@/components/seller/OpenShop";
 import { ProfileReminder } from "@/components/seller/ProfileReminder";
 import { Logo } from "@/components/shop/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -67,7 +67,7 @@ function SellerLayout() {
   if (!session) return <Login />;
   // Only shops linked to this account can be picked; the saved choice is just a preference.
   const seller = sellers.find((s) => s.id === pick) ?? sellers[0];
-  if (!seller) return <SellerApply email={session.user.email ?? ""} onApproved={reload} />;
+  if (!seller) return <NoShop onOpened={reload} />;
   const choose = (id: string) => {
     localStorage.setItem(PICK_KEY, id);
     setPick(id);
@@ -99,6 +99,11 @@ function SellerLayout() {
               </Select>
             ) : (
               <div className="text-sm font-semibold">{seller.name}</div>
+            )}
+            {seller.status === "draft" && (
+              <p className="mt-2 rounded-lg bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
+                {tr("Магазин ещё не опубликован. Покупатели его пока не видят.")}
+              </p>
             )}
             {seller.status === "paused" && (
               <p className="mt-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
@@ -148,12 +153,44 @@ function SellerLayout() {
             </div>
           </header>
           <main className="min-w-0 flex-1 p-4 md:p-6">
+            {seller.status === "draft" && <DraftNotice />}
             <ProfileReminder seller={seller} />
             <Outlet key={seller.id} />
           </main>
         </div>
       </div>
     </SellerContext.Provider>
+  );
+}
+
+/** Top of the cabinet while Nuqta hasn't published the shop yet. */
+function DraftNotice() {
+  return (
+    <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+      <Store className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+      <span>
+        <span className="font-semibold">{tr("Магазин открыт, но пока не опубликован.")}</span>{" "}
+        {tr("Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда Nuqta проверит и опубликует его.")}
+      </span>
+    </div>
+  );
+}
+
+/** A signed-in account with no shop yet: open one right here. */
+function NoShop({ onOpened }: { onOpened: () => void }) {
+  return (
+    <div className="grid min-h-screen place-items-center bg-muted/40 p-4">
+      <div className="w-full max-w-xl space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <Logo />
+          <Btn variant="ghost" onClick={() => supabase.auth.signOut()} className="text-muted-foreground">
+            <LogOut className="h-4 w-4" />
+            {tr("Выйти")}
+          </Btn>
+        </div>
+        <OpenShop next="/seller" onOpened={onOpened} />
+      </div>
+    </div>
   );
 }
 
@@ -190,7 +227,7 @@ function Login() {
           </Btn>
         </form>
         <p className="text-xs text-muted-foreground">
-          {tr("Нет магазина в Nuqta? Войдите через Google и заполните заявку: после одобрения здесь откроется ваш кабинет.")}
+          {tr("Нет магазина в Nuqta? Войдите через Google и откройте его здесь же: кабинет откроется сразу.")}
         </p>
       </div>
     </div>

@@ -147,7 +147,11 @@ function Page() {
         </div>
         <div>
           <span className="text-muted-foreground">{tr("Статус:")}</span>{" "}
-          {seller.status === "active" ? tr("активен") : tr("приостановлен")}
+          {seller.status === "active"
+            ? tr("активен")
+            : seller.status === "draft"
+              ? tr("ждёт публикации")
+              : tr("приостановлен")}
         </div>
         <div>
           <span className="text-muted-foreground">{tr("Комиссия:")}</span>{" "}

@@ -57,6 +57,9 @@ function Page() {
   };
   useEffect(() => {
     void load();
+    // «Продавцы» links here with ?shop=<id> to show one shop's products.
+    const fromLink = new URLSearchParams(window.location.search).get("shop");
+    if (fromLink) setShop(fromLink);
   }, []);
   const del = async (r: Row) => {
     if (!confirm(`"${r.name_ru}" o'chirilsinmi?`)) return;

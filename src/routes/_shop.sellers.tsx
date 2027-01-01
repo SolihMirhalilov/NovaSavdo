@@ -35,12 +35,14 @@ import {
   telHref,
 } from "@/lib/contacts";
 import { fetchOutfitMaxDiscount } from "@/lib/db";
-import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 import { hasOutfitPng } from "@/lib/outfit";
 import { SELLER_TERMS as T } from "@/lib/sellerApplication";
 import { useStore } from "@/lib/store";
 import { tr, trf } from "@/lib/tr";
+
+/** A price in sums that reads the same while the page hydrates (tr() follows the render locale). */
+const sum = (n: number) => `${new Intl.NumberFormat("ru-RU").format(n).replace(/\u00a0/g, " ")} ${tr("сум")}`;
 
 export const Route = createFileRoute("/_shop/sellers")({
   head: () =>
@@ -511,9 +513,9 @@ function Terms() {
     },
     {
       icon: Truck,
-      label: trf("{price} за заказ", { price: formatUZS(T.delivery) }),
+      label: trf("{price} за заказ", { price: sum(T.delivery) }),
       title: tr("Доставку платит покупатель"),
-      text: trf("Одна доставка на весь заказ, сколько бы магазинов в нём ни было. От {free} доставка для покупателя бесплатная, её оплачивает Nuqta.", { free: formatUZS(T.freeDeliveryFrom) }),
+      text: trf("Одна доставка на весь заказ, сколько бы магазинов в нём ни было. От {free} доставка для покупателя бесплатная, её оплачивает Nuqta.", { free: sum(T.freeDeliveryFrom) }),
     },
   ];
   return (

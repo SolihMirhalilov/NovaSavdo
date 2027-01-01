@@ -13,6 +13,10 @@ const currentLocale = (): Locale => renderLocale ?? getState().locale;
 
 /** Russian source text -> [uz, en]. Russian is the source language; Uzbek is the default locale. */
 const DICT: Record<string, [string, string]> = {
+"сум": [
+"so'm",
+"UZS"
+],
 "Сейчас открывается много магазинов. Попробуйте через час.": [
 "Hozir ko'p do'kon ochilmoqda. Bir soatdan keyin urinib ko'ring.",
 "A lot of shops are opening right now. Please try again in an hour."

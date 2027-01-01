@@ -18,6 +18,7 @@ import { Btn, Field, Select } from "@/components/admin/ui";
 import { GoogleSignInButton } from "@/components/shop/GoogleSignIn";
 import { OpenShop } from "@/components/seller/OpenShop";
 import { ProfileReminder } from "@/components/seller/ProfileReminder";
+import { ShopStatusCard } from "@/components/seller/ShopStatusCard";
 import { Logo } from "@/components/shop/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
@@ -108,6 +109,12 @@ function SellerLayout() {
             {seller.status === "paused" && (
               <p className="mt-2 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
                 {tr("Магазин приостановлен администратором. Товары не видны покупателям.")}
+                {seller.status_note && (
+                  <>
+                    {" "}
+                    {tr("Причина:")} {seller.status_note}
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -153,26 +160,16 @@ function SellerLayout() {
             </div>
           </header>
           <main className="min-w-0 flex-1 p-4 md:p-6">
-            {seller.status === "draft" && <DraftNotice />}
-            <ProfileReminder seller={seller} />
+            {seller.status === "active" ? (
+              <ProfileReminder seller={seller} />
+            ) : (
+              <ShopStatusCard seller={seller} />
+            )}
             <Outlet key={seller.id} />
           </main>
         </div>
       </div>
     </SellerContext.Provider>
-  );
-}
-
-/** Top of the cabinet while Nuqta hasn't published the shop yet. */
-function DraftNotice() {
-  return (
-    <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-      <Store className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-      <span>
-        <span className="font-semibold">{tr("Магазин открыт, но пока не опубликован.")}</span>{" "}
-        {tr("Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда Nuqta проверит и опубликует его.")}
-      </span>
-    </div>
   );
 }
 

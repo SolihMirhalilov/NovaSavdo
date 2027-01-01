@@ -12,7 +12,7 @@ import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
 import { SocialIconLinks } from "./SocialLinks";
 import { telHref } from "@/lib/contacts";
-import { tr } from "@/lib/tr";
+import { tr, trSetting } from "@/lib/tr";
 import { useCustomer } from "@/lib/customerAuth";
 import { useAuthText } from "./GoogleSignIn";
 
@@ -31,7 +31,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="hidden bg-navy text-xs text-navy-foreground md:block">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4">
-          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{settings.address}</span>
+          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{trSetting(settings.address)}</span>
           <div className="flex items-center gap-4">
             <Link to="/about" className="font-semibold hover:underline">{tr("О Nuqta")}</Link>
             <a href={telHref(settings.phone)} className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{settings.phone}</a>

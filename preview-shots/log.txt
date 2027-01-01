@@ -1,45 +1,24 @@
 guest 390 console: Failed to load resource: the server responded with a status of 403 ()
 guest 390 console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
 sellers-phone-uz ok at http://localhost:5173/sellers : UZ RU EN HAMKORLIK Nuqta bilan birga soting O'z do'koningizni bir necha daqiqada oching. Kiyimlaringiz katalogga va xaridorlar yig'adigan tayyor obrazlarga tushadi, buyurtmalarni esa Nuqta menejeri tasdiqlaydi. Do'kon ochish Bu qanday ishlaydi SIZ NIMAGA EGA BO'LASIZ Narsalarni obraz bilan sotadigan
-guest 390 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 guest 390 console: Failed to load resource: the server responded with a status of 403 ()
 guest 390 console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
 sellers-phone-ru ok at http://localhost:5173/sellers : UZ RU EN ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин Как это работает ЧТО ВЫ ПОЛУЧАЕТЕ Магазин, который продаёт вещи образами Товар из Te
-guest 1440 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 guest 1440 console: Failed to load resource: the server responded with a status of 403 ()
 guest 1440 console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
 sellers-desktop-ru ok at http://localhost:5173/sellers : Ташкент, Узбекистан О Nuqta +998 99 399 96 33 UZ RU EN Каталог Образ Войти Избранное Корзина ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин 
-guest 390 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 guest 390 console: Failed to load resource: the server responded with a status of 403 ()
 guest 390 console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
 sellers-phone-open-guest ok at http://localhost:5173/sellers : UZ RU EN ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин Как это работает ЧТО ВЫ ПОЛУЧАЕТЕ Магазин, который продаёт вещи образами Товар из Te
-newbie 390 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 sellers-phone-open-form ok at http://localhost:5173/sellers : UZ RU EN ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин Как это работает ЧТО ВЫ ПОЛУЧАЕТЕ Магазин, который продаёт вещи образами Товар из Te
 newbie 390 open_my_shop called with {"_shop_name":"Gulnora Stil","_contact_name":"Гульнора","_phone":"+998 90 123 45 67","_instagram":"@gulnora.stil","_telegram":null}
 sellers-phone-open-form after open at http://localhost:5173/seller : Gulnora Stil Магазин ещё не опубликован. Покупатели его пока не видят. Заказы Товары Склад Загрузка списком Отчёт Деньги Скидки Магазин Открыть магазин → shop@demo Магазин открыт, но пока не опубликован. Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда N
-newbie 1440 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 sellers-desktop-open-form ok at http://localhost:5173/sellers : Ташкент, Узбекистан О Nuqta +998 99 399 96 33 UZ RU EN Каталог Образ Кабинет Избранное Корзина ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магази
 seller-desktop-draft ok at http://localhost:5173/seller : Gulnora Stil Магазин ещё не опубликован. Покупатели его пока не видят. Заказы Товары Склад Загрузка списком Отчёт Деньги Скидки Магазин Открыть магазин → shop@demo Магазин открыт, но пока не опубликован. Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда N
 seller-phone-draft ok at http://localhost:5173/seller : Gulnora Stil Магазин ещё не опубликован. Покупатели его пока не видят. Заказы Товары Склад Загрузка списком Отчёт Деньги Скидки Магазин Открыть магазин → shop@demo Магазин открыт, но пока не опубликован. Добавляйте товары, остатки и заполняйте профиль. Покупатели увидят магазин и его товары, когда N
-draft 390 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 sellers-phone-open-has-shop ok at http://localhost:5173/sellers : UZ RU EN ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин Как это работает 1 товаров уже в каталоге ЧТО ВЫ ПОЛУЧАЕТЕ Магазин, который продаёт 
 admin-desktop-sellers ok at http://localhost:5173/admin/sellers : Bosh sahifa Analitika Daromad va xarajatlar Mahsulotlar Продавцы 1 Точка сборки Kategoriyalar Buyurtmalar Mijozlar Старые заявки продавцов Kim nima qildi Ombor Bosh sahifa bloklari Образы недели Aksiyalar Obraz chegirmalari Miqdor chegirmalari Import / Eksport Sozlamalar Do'konni ochish → admin@demo
 admin-phone-sellers ok at http://localhost:5173/admin/sellers : Bosh sahifa Analitika Daromad va xarajatlar Mahsulotlar Продавцы 1 Точка сборки Kategoriyalar Buyurtmalar Mijozlar Старые заявки продавцов Kim nima qildi Ombor Bosh sahifa bloklari Образы недели Aksiyalar Obraz chegirmalari Miqdor chegirmalari Import / Eksport Sozlamalar Do'konni ochish → Продавцы Д
-guest 1440 pageerror: Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
-
-- A serve
 guest 1440 console: Failed to load resource: the server responded with a status of 403 ()
 guest 1440 console: [GSI_LOGGER]: The given origin is not allowed for the given client ID.
 old-sell-link ok at http://localhost:5173/sellers#open : Ташкент, Узбекистан О Nuqta +998 99 399 96 33 UZ RU EN Каталог Образ Войти Избранное Корзина ПАРТНЁРСТВО Продавайте вместе с Nuqta Откройте свой магазин за пару минут. Ваши вещи попадают в каталог и в готовые образы, которые собирают покупатели, а заказы подтверждает менеджер Nuqta. Открыть магазин 

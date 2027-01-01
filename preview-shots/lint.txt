@@ -25,6 +25,6 @@
   186:15  error  Replace `·variant="ghost"·onClick={()·=>·supabase.auth.signOut()}·className="text-muted-foreground"` with `⏎············variant="ghost"⏎············onClick={()·=>·supabase.auth.signOut()}⏎············className="text-muted-foreground"⏎··········`                                                      prettier/prettier
   230:15  error  Replace `"Нет·магазина·в·Nuqta?·Войдите·через·Google·и·откройте·его·здесь·же:·кабинет·откроется·сразу."` with `⏎············"Нет·магазина·в·Nuqta?·Войдите·через·Google·и·откройте·его·здесь·же:·кабинет·откроется·сразу.",⏎··········`                                                                    prettier/prettier
 
-✖ 66 problems (64 errors, 2 warnings)
-  64 errors and 0 warnings potentially fixable with the `--fix` option.
+✖ 67 problems (65 errors, 2 warnings)
+  65 errors and 0 warnings potentially fixable with the `--fix` option.
 

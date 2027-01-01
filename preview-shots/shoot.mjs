@@ -23,9 +23,9 @@ for (const [b, amt, cnt] of sales) {
 }
 const entries = [];
 let n = 0;
-const add = (back, day, direction, category, amount, note) => entries.push({ id: `e${++n}`, seller_id: SHOP, entry_date: iso(back, day).slice(0, 10), direction, category, amount, note, created_by: null, created_at: iso(back, day), updated_at: iso(back, day) });
+const add = (back, day, direction, category, amount, note) => (back === 0 && day > now.getUTCDate() ? 0 : entries.push({ id: `e${++n}`, seller_id: SHOP, entry_date: iso(back, day).slice(0, 10), direction, category, amount, note, created_by: null, created_at: iso(back, day), updated_at: iso(back, day) }));
 for (const b of [5, 4, 3, 2, 1, 0]) {
-  add(b, 3, "expense", "goods", 900000 + b * 50000, "Закупка ткани и фурнитуры");
+  add(b, b === 0 ? 1 : 3, "expense", "goods", 900000 + b * 50000, "Закупка ткани и фурнитуры");
   add(b, 8, "expense", "logistics", 180000, "Доставка BTS");
   add(b, 12, "expense", "marketing", b === 1 ? 700000 : 300000, "Реклама в Instagram");
   add(b, 15, "expense", "rent", 500000, "Аренда мастерской");

@@ -56,6 +56,18 @@ function monthName(month: string, locale: string) {
 }
 
 const money = (n: number) => formatUZS(n);
+/** The same figure without the currency, for the narrow month table on a phone. */
+const plain = (n: number) =>
+  new Intl.NumberFormat("ru-RU").format(Math.round(n)).replace(/\u00a0/g, " ");
+/** Full amount on wider screens, the bare number on a phone (the table says the currency once). */
+function Amount({ n }: { n: number }) {
+  return (
+    <>
+      <span className="sm:hidden">{plain(n)}</span>
+      <span className="hidden sm:inline">{money(n)}</span>
+    </>
+  );
+}
 
 /**
  * A shop's finances for a period: income from its orders and its own entries, expenses by category,
@@ -245,7 +257,7 @@ export function FinanceDashboard({
 
 function Totals({ s }: { s: FinanceSummary }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Stat
         label={tr("Доход")}
         value={money(s.income)}
@@ -299,7 +311,7 @@ function Stat({
       <div className="text-xs text-muted-foreground">{label}</div>
       <div
         className={cn(
-          "mt-1 break-words text-xl font-bold",
+          "mt-1 break-words text-lg font-bold sm:text-xl",
           tone === "good" && "text-emerald-600 dark:text-emerald-400",
           tone === "bad" && "text-destructive",
         )}
@@ -383,33 +395,42 @@ function MonthChart({ s, locale }: { s: FinanceSummary; locale: string }) {
         </div>
       </div>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-xs sm:text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr>
-              <th className="py-1 pr-3 font-medium">{tr("Месяц")}</th>
-              <th className="py-1 pr-3 text-right font-medium">{tr("Доход")}</th>
-              <th className="py-1 pr-3 text-right font-medium">{tr("Расходы")}</th>
+              <th className="py-1 pr-2 sm:pr-3 font-medium">{tr("Месяц")}</th>
+              <th className="py-1 pr-2 sm:pr-3 text-right font-medium">{tr("Доход")}</th>
+              <th className="py-1 pr-2 sm:pr-3 text-right font-medium">{tr("Расходы")}</th>
               <th className="py-1 text-right font-medium">{tr("Прибыль")}</th>
             </tr>
           </thead>
           <tbody>
             {[...s.months].reverse().map((m) => (
               <tr key={m.month} className="border-t">
-                <td className="py-1.5 pr-3 whitespace-nowrap">{monthName(m.month, locale)}</td>
-                <td className="py-1.5 pr-3 text-right whitespace-nowrap">{money(m.income)}</td>
-                <td className="py-1.5 pr-3 text-right whitespace-nowrap">{money(m.expenses)}</td>
+                <td className="py-1.5 pr-2 sm:pr-3 whitespace-nowrap">
+                  {monthName(m.month, locale)}
+                </td>
+                <td className="py-1.5 pr-2 sm:pr-3 text-right whitespace-nowrap">
+                  <Amount n={m.income} />
+                </td>
+                <td className="py-1.5 pr-2 sm:pr-3 text-right whitespace-nowrap">
+                  <Amount n={m.expenses} />
+                </td>
                 <td
                   className={cn(
                     "py-1.5 text-right font-semibold whitespace-nowrap",
                     m.profit < 0 && "text-destructive",
                   )}
                 >
-                  {money(m.profit)}
+                  <Amount n={m.profit} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p className="mt-2 text-xs text-muted-foreground sm:hidden">
+          {tr("Суммы в таблице указаны в сумах.")}
+        </p>
       </div>
     </Card>
   );
@@ -488,10 +509,10 @@ function EntryList({
   return (
     <ul className="divide-y rounded-2xl border bg-card">
       {entries.map((e) => (
-        <li key={e.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+        <li key={e.id} className="flex items-center gap-2 px-3 py-2.5 text-sm sm:gap-3 sm:px-4">
           <div className="min-w-0 flex-1">
             <div className="font-medium">{tr(categoryLabel(e.category))}</div>
-            <div className="truncate text-xs text-muted-foreground">
+            <div className="line-clamp-2 break-words text-xs text-muted-foreground">
               {e.entry_date}
               {e.note ? ` · ${e.note}` : ""}
             </div>

@@ -2278,6 +2278,7 @@ const DICT: Record<string, [string, string]> = {
 "Продавец не найден.": ["Sotuvchi topilmadi.", "Seller not found."],
 "Такой адрес магазина уже занят.": ["Bunday do'kon manzili band.", "This shop address is already taken."],
 "Такой префикс артикула уже занят.": ["Bunday artikul prefiksi band.", "This SKU prefix is already taken."],
+"Суммы в таблице указаны в сумах.": ["Jadvaldagi summalar so'mda.", "Amounts in the table are in UZS."],
 "Нет доступа.": ["Ruxsat yo'q.", "No access."],
 "Столько нет на складе.": ["Omborda buncha yo'q.", "Not that many in stock."],
 "У товара нет такого размера.": ["Mahsulotda bunday o'lcham yo'q.", "The product has no such size."],

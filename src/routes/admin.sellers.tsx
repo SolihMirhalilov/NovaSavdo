@@ -144,7 +144,7 @@ function Page() {
                     .filter(Boolean)
                     .join(" · ")}
                 </div>
-                {ready[d.id] && <ReadinessLine r={ready[d.id]} />}
+                {(() => { const r = ready[d.id]; return r ? <ReadinessLine r={r} /> : null; })()}
               </div>
               <a
                 href={`/shop/${d.slug}`}
@@ -273,11 +273,12 @@ function Page() {
                       {s.status === "paused" && s.status_note && (
                         <div className="max-w-48 text-xs text-muted-foreground">Причина: {s.status_note}</div>
                       )}
-                      {s.status !== "active" && ready[s.id] && (
-                        <div className="text-xs text-muted-foreground">
-                          Готово {readinessScore(ready[s.id]).done} из {readinessScore(ready[s.id]).total}
-                        </div>
-                      )}
+                      {(() => {
+                        const r = s.status !== "active" ? ready[s.id] : undefined;
+                        if (!r) return null;
+                        const sc = readinessScore(r);
+                        return <div className="text-xs text-muted-foreground">Готово {sc.done} из {sc.total}</div>;
+                      })()}
                       {s.status === "active" ? (
                         <Btn variant="outline" onClick={() => setHide(s)}>
                           <EyeOff className="h-4 w-4" />

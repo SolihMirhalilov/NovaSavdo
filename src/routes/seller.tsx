@@ -6,10 +6,12 @@ import {
   FileUp,
   LogOut,
   Menu,
+  MessageCircle,
   Package,
   Percent,
   ShoppingBag,
   Store,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -24,6 +26,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { SellerContext, useSellerAccount } from "@/lib/sellers";
 import { showMoneyPage } from "@/lib/sellerTools";
+import { useSupportUnread } from "@/lib/support";
 import { useStore } from "@/lib/store";
 import { setRenderLocale, tr, trf } from "@/lib/tr";
 import { cn } from "@/lib/utils";
@@ -42,9 +45,11 @@ const nav = [
   { to: "/seller/stock", label: "Склад", icon: Boxes },
   { to: "/seller/import", label: "Загрузка списком", icon: FileUp },
   { to: "/seller/report", label: "Отчёт", icon: BarChart3 },
+  { to: "/seller/finance", label: "Финансы", icon: TrendingUp },
   { to: "/seller/money", label: "Деньги", icon: Wallet },
   { to: "/seller/promo", label: "Скидки", icon: Percent },
   { to: "/seller/profile", label: "Магазин", icon: Store },
+  { to: "/seller/support", label: "Поддержка", icon: MessageCircle },
 ] as const;
 
 const PICK_KEY = "nuqta.seller.current";
@@ -59,6 +64,9 @@ function SellerLayout() {
   useEffect(() => {
     setPick(localStorage.getItem(PICK_KEY) ?? "");
   }, []);
+  // Only shops linked to this account can be picked; the saved choice is just a preference.
+  const seller = sellers.find((s) => s.id === pick) ?? sellers[0];
+  const unread = useSupportUnread({ sellerId: seller?.id, enabled: !!session && !!seller });
   if (loading)
     return (
       <div className="grid min-h-screen place-items-center text-muted-foreground">
@@ -66,8 +74,6 @@ function SellerLayout() {
       </div>
     );
   if (!session) return <Login />;
-  // Only shops linked to this account can be picked; the saved choice is just a preference.
-  const seller = sellers.find((s) => s.id === pick) ?? sellers[0];
   if (!seller) return <NoShop onOpened={reload} />;
   const choose = (id: string) => {
     localStorage.setItem(PICK_KEY, id);
@@ -133,6 +139,11 @@ function SellerLayout() {
                 >
                   <I className="h-4 w-4" />
                   {tr(label)}
+                  {to === "/seller/support" && unread > 0 && (
+                    <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                      {unread}
+                    </span>
+                  )}
                 </Link>
               ))}
           </nav>

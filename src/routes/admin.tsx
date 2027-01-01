@@ -1,6 +1,6 @@
 import type React from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { BarChart3, Boxes, History, FolderTree, Home, Import, Inbox, Layers, LogOut, Menu, Package, PackageCheck, Percent, Settings, Shirt, ShoppingBag, Sparkles, Store, Users, Wallet } from "lucide-react";
+import { BarChart3, Boxes, History, FolderTree, Home, Import, Inbox, Layers, LogOut, Menu, MessageCircle, Package, PackageCheck, Percent, Settings, Shirt, ShoppingBag, Sparkles, Store, TrendingUp, Users, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Btn, Field } from "@/components/admin/ui";
@@ -8,6 +8,7 @@ import { useAdmin } from "@/components/admin/useAdmin";
 import { Logo } from "@/components/shop/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
+import { useSupportUnread } from "@/lib/support";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
@@ -32,6 +33,8 @@ const nav = [
   { to: "/admin/finance", label: "Daromad va xarajatlar", icon: Wallet },
   { to: "/admin/products", label: "Mahsulotlar", icon: Package },
   { to: "/admin/sellers", label: "Продавцы", icon: Store },
+  { to: "/admin/support", label: "Чаты продавцов", icon: MessageCircle },
+  { to: "/admin/seller-finance", label: "Финансы продавцов", icon: TrendingUp },
   { to: "/admin/assembly", label: "Точка сборки", icon: PackageCheck },
   { to: "/admin/categories", label: "Kategoriyalar", icon: FolderTree },
   { to: "/admin/orders", label: "Buyurtmalar", icon: ShoppingBag },
@@ -53,6 +56,7 @@ function AdminLayout() {
   const [open, setOpen] = useState(false);
   const newApplications = useNewApplications(isAdmin);
   const draftShops = useDraftShops(isAdmin);
+  const supportUnread = useSupportUnread({ asAdmin: true, enabled: isAdmin });
   if (loading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Yuklanmoqda…</div>;
   if (!session) return <Login />;
   if (!isAdmin)
@@ -75,6 +79,7 @@ function AdminLayout() {
           {nav.map(({ to, label, icon: I }) => (
             <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: to === "/admin" }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground md:py-2 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-primary" }}>
               <I className="h-4 w-4" />{label}
+              {to === "/admin/support" && supportUnread > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground" title="Новые сообщения">{supportUnread}</span>}
               {to === "/admin/sellers" && draftShops > 0 && <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white" title="Ждут публикации">{draftShops}</span>}
               {to === "/admin/seller-applications" && newApplications > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">{newApplications}</span>}
             </Link>

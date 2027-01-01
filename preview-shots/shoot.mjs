@@ -61,11 +61,15 @@ async function open(browser, who, width, height, locale) {
         let list = who === "admin" ? sellers : hasShop ? sellers.filter((x) => x.id === DRAFT) : [];
         if (status === "eq.draft") list = list.filter((x) => x.status === "draft");
         if (status === "eq.active") list = list.filter((x) => x.status === "active");
+        if (status === "neq.active") list = list.filter((x) => x.status !== "active");
+        const slug = url.searchParams.get("slug");
+        if (slug) list = list.filter((x) => "eq." + x.slug === slug);
         return send(list);
       }
       case "products": return send(who === "guest" || who === "newbie" ? [] : products);
       case "categories": return send([{ id: "c1", name_ru: "Женское", parent_id: null }]);
       case "rpc/seller_balances": return send([]);
+      case "rpc/shop_readiness": return send([{ seller_id: DRAFT, products: 1, active_products: 1, with_photo: 0, in_stock: 1, has_logo: false, has_description: false, has_phone: true, telegram_linked: false }]);
       default: return send([]);
     }
   });
@@ -91,6 +95,12 @@ const shots = [
   ["admin", 1440, 900, "/admin/sellers", "admin-desktop-sellers", "ru", "full"],
   ["admin", 390, 844, "/admin/sellers", "admin-phone-sellers", "ru", "full"],
   ["guest", 1440, 900, "/sell", "old-sell-link", "ru", "open"],
+  ["draft", 390, 844, "/shop/gulnora-stil", "shop-preview-phone", "ru", "page"],
+  ["draft", 1440, 900, "/shop/gulnora-stil", "shop-preview-desktop", "ru", "page"],
+  ["guest", 390, 844, "/shop/gulnora-stil", "shop-preview-guest", "ru", "page"],
+  ["admin", 1440, 900, "/admin/sellers", "admin-hide-dialog", "ru", "hide"],
+  ["guest", 1440, 900, "/", "footer-desktop-uz", null, "footer"],
+  ["guest", 390, 844, "/", "footer-phone-ru", "ru", "footer"],
   ["guest", 390, 844, "/about", "about-phone-ru", "ru", "full"],
   ["guest", 390, 844, "/", "home-phone-ru", "ru", "full"],
 ];
@@ -113,6 +123,17 @@ for (const [who, w, h, path, name, locale, what] of shots) {
           await el.screenshot({ path: `preview-shots/${name}-${tag}.png` });
         }
       }
+    } else if (what === "page") {
+      await page.screenshot({ path: `preview-shots/${name}.png` });
+    } else if (what === "footer") {
+      const f = page.locator("footer").last();
+      await f.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      await f.screenshot({ path: `preview-shots/${name}.png` });
+    } else if (what === "hide") {
+      await page.locator('button[title="Скрыть"], button:has-text("Скрыть")').first().click();
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `preview-shots/${name}.png` });
     } else {
       const sec = page.locator("section:has(> #open)");
       await sec.scrollIntoViewIfNeeded();

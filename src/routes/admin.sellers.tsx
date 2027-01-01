@@ -109,14 +109,34 @@ function Page() {
         пока вы его не опубликуете. Кнопка «Скрыть» снова убирает магазин и его товары с сайта.
       </p>
       {drafts.length > 0 && (
-        <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          <span className="font-semibold">
-            {drafts.length === 1
-              ? "1 новый магазин ждёт публикации"
-              : `${drafts.length} новых магазина ждут публикации`}
-            :
-          </span>{" "}
-          {drafts.map((d) => d.name).join(", ")}. Посмотрите товары магазина и нажмите «Опубликовать».
+        <div className="mb-4 space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          <div>
+            <span className="font-semibold">Ждут публикации: {drafts.length}.</span> Посмотрите товары
+            магазина и нажмите «Опубликовать», тогда покупатели увидят магазин.
+          </div>
+          {drafts.map((d) => (
+            <div key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-background/70 p-2">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{d.name}</div>
+                <div className="text-xs text-muted-foreground">
+                  {[d.contact_name, d.phone, d.instagram ? `@${d.instagram}` : null, d.telegram]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </div>
+              </div>
+              <a
+                href={`/admin/products?shop=${d.id}`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted"
+              >
+                <Package className="h-4 w-4" />
+                Товары
+              </a>
+              <Btn onClick={() => void setStatus(d, "active")}>
+                <Send className="h-4 w-4" />
+                Опубликовать
+              </Btn>
+            </div>
+          ))}
         </div>
       )}
       {err ? (

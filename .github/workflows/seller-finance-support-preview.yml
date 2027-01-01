@@ -1,0 +1,39 @@
+name: seller-finance-support-preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [seller-finance-support-preview]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: checks
+        run: |
+          mkdir -p preview-shots
+          rm -f preview-shots/log.txt
+          (bunx vitest run 2>&1 | tail -15) > preview-shots/test.txt; echo "vitest exit ${PIPESTATUS[0]}" >> preview-shots/test.txt
+          (bunx vite build 2>&1 | tail -8) > preview-shots/build.txt; echo "build exit ${PIPESTATUS[0]}" >> preview-shots/build.txt
+          (bunx tsc --noEmit -p . 2>&1 | grep -E "sellerFinance|FinanceDashboard|support|seller.finance|seller.support|seller.tsx|admin.support|admin.seller-finance|admin.tsx" | head -40) > preview-shots/tsc.txt || true
+          (bunx eslint src/lib/sellerFinance.ts src/lib/support.ts src/components/seller/FinanceDashboard.tsx src/components/support/SupportChat.tsx src/routes/seller.finance.tsx src/routes/seller.support.tsx src/routes/admin.support.tsx src/routes/admin.seller-finance.tsx 2>&1 | tail -30) > preview-shots/lint.txt || true
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: shoot with a fake Supabase
+        env:
+          VITE_SUPABASE_URL: https://mock.supabase.co
+          SUPABASE_URL: https://mock.supabase.co
+        run: |
+          (bunx vite dev --port 5173 --host 0.0.0.0 > dev.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://localhost:5173/ > /dev/null && break; sleep 2; done
+          node preview-shots/shoot.mjs || (tail -60 dev.log; exit 1)
+      - if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f preview-shots/ || true
+          git checkout -- src || true
+          git commit -m "preview results [skip ci]" && git push

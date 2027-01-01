@@ -325,6 +325,10 @@ const DICT: Record<string, [string, string]> = {
 "Do'kon sahifasi →",
 "Shop page →"
 ],
+"Страница магазина появится после публикации": [
+"Do'kon sahifasi e'lon qilingandan keyin paydo bo'ladi",
+"The shop page appears once it is published"
+],
 "Сначала войдите в аккаунт.": [
 "Avval akkauntga kiring.",
 "Sign in first."

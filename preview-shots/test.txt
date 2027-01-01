@@ -1,16 +1,16 @@
-     [33m[2m✓[22m[39m never puts classic trousers or a coat with sneakers, joggers, a hoodie or a backpack [33m 554[2mms[22m[39m
-     [33m[2m✓[22m[39m shows many different products in the first looks, not the same few [33m 453[2mms[22m[39m
-     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 544[2mms[22m[39m
-     [33m[2m✓[22m[39m labels each look by what is in it, not only by the tab [33m 314[2mms[22m[39m
-     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 622[2mms[22m[39m
-     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 936[2mms[22m[39m
- [32m✓[39m src/test/activity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the jacket or coat from look to look in the first looks [33m 369[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 447[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 669[2mms[22m[39m
+ [32m✓[39m src/test/seller-signup.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/test/buyerTelegram.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+ [32m✓[39m src/test/activity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
  [32m✓[39m src/test/adminErrorText.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m29 passed[39m[22m[90m (29)[39m
 [2m      Tests [22m [1m[32m235 passed[39m[22m[90m (235)[39m
-[2m   Start at [22m 14:39:02
-[2m   Duration [22m 10.75s[2m (transform 2.07s, setup 2.83s, import 4.14s, tests 9.28s, environment 11.35s)[22m
+[2m   Start at [22m 15:11:24
+[2m   Duration [22m 8.03s[2m (transform 1.75s, setup 2.50s, import 3.26s, tests 6.10s, environment 8.22s)[22m
 
 vitest exit 0

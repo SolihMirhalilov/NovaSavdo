@@ -3,6 +3,7 @@ import { telHref } from "@/lib/contacts";
 import { meta } from "@/lib/meta";
 import { getState, useStore } from "@/lib/store";
 import type { Locale } from "@/lib/types";
+import { trSetting } from "@/lib/tr";
 
 type Section = { h: string; p: string[] };
 type Policy = { title: string; updated: string; intro: string; sections: Section[]; contact: string };
@@ -91,7 +92,7 @@ function Privacy() {
         <h2 className="font-bold">{p.contact}</h2>
         <p>{settings.storeName}</p>
         {settings.phone && <p><a href={telHref(settings.phone)} className="font-semibold text-primary hover:underline">{settings.phone}</a></p>}
-        {settings.address && <p className="text-muted-foreground">{settings.address}</p>}
+        {settings.address && <p className="text-muted-foreground">{trSetting(settings.address)}</p>}
       </section>
     </article>
   );

@@ -6,38 +6,57 @@ import type { OutfitCountTier } from "./outfit";
 import { normalizeTiers, type QuantityTier } from "./quantityDiscount";
 import type { Category, HomeWidget, Product, ProductOutfitSettings, StoreSettings, Locale } from "./types";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const PRODUCT_SELECT = "*, brands(name), product_images(url, sort_order), product_outfit_images(color, image_url), inventory(quantity)";
+const picker = (locale: Locale) => (r: Record<string, unknown>, base: string) =>
+  (r[`${base}_${locale}`] as string | null) || (r[`${base}_ru`] as string | null) || (r[`${base}_uz`] as string | null) || "";
+
+function mapProduct(p: Row, pick: ReturnType<typeof picker>): Product {
+  const imgs = [...(p.product_images ?? [])].sort((a: Row, b: Row) => a.sort_order - b.sort_order).map((i: Row) => i.url as string);
+  const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
+  return {
+    id: p.id, slug: p.slug, name: pick(p, "name"), allNames: [p.name_ru, p.name_uz, p.name_en].filter(Boolean).join(" | "), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
+    brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
+    images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
+    variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active, sellerId: p.seller_id ?? undefined,
+    outfit: {
+      enabled: p.outfit_enabled, category: p.outfit_category ?? "", defaultPosition: p.outfit_default_position as ProductOutfitSettings["defaultPosition"],
+      defaultScale: Number(p.outfit_default_scale), layerPriority: p.outfit_layer_priority,
+      images: Object.fromEntries((p.product_outfit_images ?? []).map((image: Row) => [image.color, image.image_url])),
+    },
+  };
+}
+
+/** One shop's items for its preview page: the owner and the admin can read them before the shop is published. */
+export async function fetchSellerProducts(sellerId: string, locale: Locale): Promise<Product[]> {
+  const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).eq("seller_id", sellerId);
+  if (error) throw new Error(error.message);
+  const pick = picker(locale);
+  return (data ?? []).map((p) => mapProduct(p as Row, pick));
+}
+
 /** Loads the public catalog from the database and maps rows to the app's types. */
 export async function fetchCatalog(locale: Locale) {
-  const pick = (r: Record<string, unknown>, base: string) =>
-    (r[`${base}_${locale}`] as string | null) || (r[`${base}_ru`] as string | null) || (r[`${base}_uz`] as string | null) || "";
-  const [cats, prods, widgets, settings] = await Promise.all([
+  const pick = picker(locale);
+  const [cats, prods, widgets, settings, shops] = await Promise.all([
     supabase.from("categories").select("*").order("sort_order"),
-    supabase.from("products").select("*, brands(name), product_images(url, sort_order), product_outfit_images(color, image_url), inventory(quantity)").eq("is_active", true),
+    supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true),
     supabase.from("home_widgets").select("*").eq("is_published", true).order("sort_order"),
     supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+    supabase.from("sellers").select("id").eq("status", "active"),
   ]);
   const err = cats.error || prods.error || widgets.error || settings.error;
   if (err) throw new Error(err.message);
+  // A shop's owner and the admin can read items of a shop that isn't published; the catalog leaves them out.
+  const visible = shops.error ? null : new Set((shops.data ?? []).map((s) => s.id));
 
   const categories: Category[] = (cats.data ?? []).map((c) => ({
     id: c.id, slug: c.slug, name: pick(c, "name"), parentId: c.parent_id, icon: c.icon, image: c.image ?? undefined,
     sortOrder: c.sort_order, isActive: c.is_active,
   }));
-  const products: Product[] = (prods.data ?? []).map((p) => {
-    const imgs = [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url);
-    const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
-    return {
-      id: p.id, slug: p.slug, name: pick(p, "name"), allNames: [p.name_ru, p.name_uz, p.name_en].filter(Boolean).join(" | "), description: pick(p, "description"), sku: p.sku, barcode: p.barcode ?? "",
-      brand: p.brands?.name ?? "", categoryId: p.category_id, price: Number(p.price), oldPrice: p.old_price ? Number(p.old_price) : undefined,
-      images: imgs.length ? imgs : ["/placeholder.svg"], stock: inv?.quantity ?? 0, specs: (p.specs ?? {}) as Record<string, string>,
-      variants: { sizes: p.sizes, colors: p.colors }, popularity: p.popularity, createdAt: p.created_at, isFeatured: p.is_featured, isActive: p.is_active, sellerId: p.seller_id ?? undefined,
-      outfit: {
-        enabled: p.outfit_enabled, category: p.outfit_category ?? "", defaultPosition: p.outfit_default_position as ProductOutfitSettings["defaultPosition"],
-        defaultScale: Number(p.outfit_default_scale), layerPriority: p.outfit_layer_priority,
-        images: Object.fromEntries((p.product_outfit_images ?? []).map((image) => [image.color, image.image_url])),
-      },
-    };
-  });
+  const products: Product[] = (prods.data ?? [])
+    .filter((p) => !visible || !p.seller_id || visible.has(p.seller_id))
+    .map((p) => mapProduct(p as Row, pick));
   const now = Date.now();
   const homeWidgets: HomeWidget[] = (widgets.data ?? [])
     .filter((w) => !w.starts_at || new Date(w.starts_at).getTime() <= now)

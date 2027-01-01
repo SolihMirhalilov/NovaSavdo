@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Banknote, Eye, EyeOff, MessageCircle, Package, Pencil, Plus, Send, Trash2, UserPlus } from "lucide-react";
+import { Banknote, Eye, EyeOff, MessageCircle, Package, Pencil, Plus, Search, Send, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  Area,
   Btn,
   Empty,
   ErrorBox,
@@ -10,6 +11,7 @@ import {
   Loading,
   Modal,
   PageHeader,
+  Select,
   Table,
   Td,
   Th,
@@ -26,6 +28,7 @@ import {
   type SellerBalance,
   type SellerPayout,
 } from "@/lib/sellers";
+import { fetchReadiness, readinessItems, readinessScore, type Readiness } from "@/lib/shopReadiness";
 import { refreshCatalog } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/sellers")({ component: Page });
@@ -40,6 +43,10 @@ function Page() {
   const [edit, setEdit] = useState<Seller | "new" | null>(null);
   const [group, setGroup] = useState<Seller | null>(null);
   const [groups, setGroups] = useState<Set<string>>(new Set());
+  const [ready, setReady] = useState<Record<string, Readiness>>({});
+  const [hide, setHide] = useState<Seller | null>(null);
+  const [q, setQ] = useState("");
+  const [only, setOnly] = useState<"all" | "active" | "draft" | "paused">("all");
   const load = async () => {
     const [s, p, o, g] = await Promise.all([
       supabase.from("sellers").select("*").order("created_at"),
@@ -63,31 +70,45 @@ function Page() {
     setRows(s.data ?? []);
     setStats(st);
     setGroups(new Set((g.data ?? []).map((r) => r.seller_id)));
+    setReady(await fetchReadiness((s.data ?? []).filter((x) => x.status !== "active").map((x) => x.id)));
   };
   useEffect(() => {
     void load();
   }, []);
-  const setStatus = async (s: Seller, next: "active" | "paused") => {
-    if (next === "paused" && !confirm(`Скрыть «${s.name}» с сайта? Его товары пропадут у покупателей.`))
-      return;
+  const setStatus = async (s: Seller, next: "active" | "paused", note?: string) => {
     if (
       next === "active" &&
       s.status === "draft" &&
       !confirm(`Опубликовать «${s.name}»? Магазин и его товары сразу увидят покупатели.`)
     )
       return;
-    const r = await supabase.rpc("admin_set_seller_status", { _seller: s.id, _status: next });
+    const r = await supabase.rpc("admin_set_seller_status", {
+      _seller: s.id,
+      _status: next,
+      _note: note?.trim() || null,
+    });
     if (r.error) {
       toast.error(sellerError(r.error.message));
       return;
     }
     toast.success(next === "paused" ? "Магазин скрыт с сайта" : "Магазин опубликован");
+    setHide(null);
     void load();
     void refreshCatalog();
   };
   const drafts = (rows ?? []).filter((s) => s.status === "draft");
   // New shops that wait for publishing go first, newest on top.
-  const sorted = [...(rows ?? [])].sort((a, b) =>
+  const needle = q.trim().toLowerCase();
+  const sorted = [...(rows ?? [])]
+    .filter((s) => only === "all" || s.status === only)
+    .filter(
+      (s) =>
+        !needle ||
+        [s.name, s.slug, s.contact_name, s.phone, s.instagram, s.telegram, s.sku_prefix]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(needle)),
+    )
+    .sort((a, b) =>
     a.status === "draft" && b.status === "draft"
       ? b.created_at.localeCompare(a.created_at)
       : Number(b.status === "draft") - Number(a.status === "draft"),
@@ -123,7 +144,17 @@ function Page() {
                     .filter(Boolean)
                     .join(" · ")}
                 </div>
+                {ready[d.id] && <ReadinessLine r={ready[d.id]} />}
               </div>
+              <a
+                href={`/shop/${d.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted"
+              >
+                <Eye className="h-4 w-4" />
+                Предпросмотр
+              </a>
               <a
                 href={`/admin/products?shop=${d.id}`}
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted"
@@ -139,12 +170,40 @@ function Page() {
           ))}
         </div>
       )}
+      {rows && rows.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <label className="relative min-w-0 flex-1 basis-56">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Поиск: название, контакт, телефон, Instagram"
+              aria-label="Поиск продавцов"
+              className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm"
+            />
+          </label>
+          <div className="w-44">
+            <Select
+              value={only}
+              onChange={(e) => setOnly(e.target.value as typeof only)}
+              aria-label="Статус"
+            >
+              <option value="all">Все ({rows.length})</option>
+              <option value="active">На сайте ({rows.filter((s) => s.status === "active").length})</option>
+              <option value="draft">Ждут публикации ({drafts.length})</option>
+              <option value="paused">Скрытые ({rows.filter((s) => s.status === "paused").length})</option>
+            </Select>
+          </div>
+        </div>
+      )}
       {err ? (
         <ErrorBox error={err} />
       ) : !rows ? (
         <Loading />
       ) : !rows.length ? (
         <Empty text="Продавцов пока нет" />
+      ) : !sorted.length ? (
+        <Empty text="Никого не нашлось. Измените поиск или статус." />
       ) : (
         <Table>
           <thead>
@@ -211,8 +270,16 @@ function Page() {
                             ? "Ждёт публикации"
                             : "Скрыт"}
                       </div>
+                      {s.status === "paused" && s.status_note && (
+                        <div className="max-w-48 text-xs text-muted-foreground">Причина: {s.status_note}</div>
+                      )}
+                      {s.status !== "active" && ready[s.id] && (
+                        <div className="text-xs text-muted-foreground">
+                          Готово {readinessScore(ready[s.id]).done} из {readinessScore(ready[s.id]).total}
+                        </div>
+                      )}
                       {s.status === "active" ? (
-                        <Btn variant="outline" onClick={() => void setStatus(s, "paused")}>
+                        <Btn variant="outline" onClick={() => setHide(s)}>
                           <EyeOff className="h-4 w-4" />
                           Скрыть
                         </Btn>
@@ -240,18 +307,16 @@ function Page() {
                       >
                         <Package className="h-4 w-4" />
                       </a>
-                      {s.status === "active" && (
                       <a
                         href={`/shop/${s.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        title="Страница магазина"
-                        aria-label="Страница магазина"
+                        title={s.status === "active" ? "Страница магазина" : "Предпросмотр магазина"}
+                        aria-label={s.status === "active" ? "Страница магазина" : "Предпросмотр магазина"}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted"
                       >
                         <Eye className="h-4 w-4" />
                       </a>
-                      )}
                       <Btn variant="ghost" onClick={() => setEdit(s)} aria-label="Изменить">
                         <Pencil className="h-4 w-4" />
                       </Btn>
@@ -264,6 +329,13 @@ function Page() {
         </Table>
       )}
       {rows && rows.length > 0 && <Balances sellers={rows} />}
+      {hide && (
+        <HideDialog
+          seller={hide}
+          onClose={() => setHide(null)}
+          onHide={(note) => void setStatus(hide, "paused", note)}
+        />
+      )}
       {group && (
         <Modal
           open
@@ -288,6 +360,68 @@ function Page() {
         />
       )}
     </div>
+  );
+}
+
+
+/** What a shop has filled in, in one line for the admin. */
+function ReadinessLine({ r }: { r: Readiness }) {
+  const score = readinessScore(r);
+  return (
+    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      <span className={score.ready ? "font-semibold text-emerald-600" : "font-semibold text-amber-700 dark:text-amber-400"}>
+        {score.ready ? "Готов к публикации" : `Готово ${score.done} из ${score.total}`}
+      </span>
+      <span className="text-muted-foreground">
+        Товаров: {r.active_products}, с фото: {r.with_photo}, в наличии: {r.in_stock}
+      </span>
+      {readinessItems(r)
+        .filter((i) => !i.label.startsWith("Хотя бы"))
+        .map((i) => (
+          <span key={i.label} className={i.done ? "text-emerald-600" : "text-muted-foreground"}>
+            {i.done ? "✓" : "✗"} {i.label.replace(" (от 20 знаков)", "").replace(" для заказов", "")}
+          </span>
+        ))}
+    </div>
+  );
+}
+
+/** Hiding a shop asks for a reason; the seller sees it in the cabinet and in their Telegram group. */
+function HideDialog({
+  seller,
+  onClose,
+  onHide,
+}: {
+  seller: Seller;
+  onClose: () => void;
+  onHide: (note: string) => void;
+}) {
+  const [note, setNote] = useState("");
+  return (
+    <Modal open onClose={onClose} title={`Скрыть «${seller.name}» с сайта?`}>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Магазин и его товары пропадут у покупателей. Причину продавец увидит в кабинете и в своей
+          группе Telegram, если она подключена.
+        </p>
+        <Area
+          label="Причина (необязательно)"
+          value={note}
+          maxLength={300}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Например: размытые фото товаров, нет описания"
+        />
+        <div className="flex justify-end gap-2">
+          <Btn variant="outline" onClick={onClose}>
+            Отмена
+          </Btn>
+          <Btn variant="danger" onClick={() => onHide(note)}>
+            <EyeOff className="h-4 w-4" />
+            Скрыть
+          </Btn>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

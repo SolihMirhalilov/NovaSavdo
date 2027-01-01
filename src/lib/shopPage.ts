@@ -43,6 +43,34 @@ export function fetchShops(): Promise<ShopInfo[]> {
   return cache;
 }
 
+/**
+ * A shop that isn't on the site yet (waiting for publishing, or hidden), for its own members and
+ * the admin: the database only returns it to them. null for everyone else.
+ */
+export async function fetchShopPreview(slug: string): Promise<(ShopInfo & { status: string }) | null> {
+  if (!isShopSlug(slug)) return null;
+  const { data: session } = await supabase.auth.getSession();
+  if (!session.session) return null;
+  const { data } = await supabase
+    .from("sellers")
+    .select("id, name, slug, logo, status, cover, description, instagram, tg_channel")
+    .eq("slug", slug)
+    .neq("status", "active")
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    slug: data.slug,
+    logo: data.logo ?? undefined,
+    cover: data.cover ?? undefined,
+    description: data.description ?? undefined,
+    instagram: data.instagram ?? undefined,
+    tgChannel: data.tg_channel ?? undefined,
+    status: data.status,
+  };
+}
+
 /** The shop's public link, as the shop posts it in stories. */
 export function shopUrl(
   slug: string,

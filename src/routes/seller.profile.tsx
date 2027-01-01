@@ -132,15 +132,9 @@ function Page() {
           />
         </div>
         <div className="flex items-end justify-between gap-2 sm:col-span-2">
-          {seller.status === "active" ? (
-            <a href={shopUrl(seller.slug)} target="_blank" rel="noopener noreferrer" className="text-sm text-primary">
-              {tr("Страница магазина →")}
-            </a>
-          ) : (
-            <span className="text-sm text-muted-foreground">
-              {tr("Страница магазина появится после публикации")}
-            </span>
-          )}
+          <a href={shopUrl(seller.slug)} target="_blank" rel="noopener noreferrer" className="text-sm text-primary">
+            {seller.status === "active" ? tr("Страница магазина →") : tr("Предпросмотр страницы →")}
+          </a>
           <Btn type="submit" disabled={busy}>
             {tr("Сохранить")}
           </Btn>

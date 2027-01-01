@@ -1084,9 +1084,9 @@ export type Database = {
         Relationships: []
       }
       sellers: {
-        Row: { contact_name: string | null; published_at: string | null; cover: string | null; description: string | null; instagram: string | null; tg_channel: string | null; commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
-        Insert: { contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
-        Update: { contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Row: { status_note: string | null; status_changed_at: string | null; status_notified_at: string | null; admin_notified_at: string | null; contact_name: string | null; published_at: string | null; cover: string | null; description: string | null; instagram: string | null; tg_channel: string | null; commission_free_until: string | null; commission_percent: number; created_at: string; id: string; is_default: boolean; is_own: boolean; logo: string | null; name: string; phone: string | null; sku_prefix: string; slug: string; status: string; telegram: string | null; updated_at: string; low_stock_threshold: number }
+        Insert: { status_note?: string | null; status_changed_at?: string | null; status_notified_at?: string | null; admin_notified_at?: string | null; contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name: string; phone?: string | null; sku_prefix: string; slug: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
+        Update: { status_note?: string | null; status_changed_at?: string | null; status_notified_at?: string | null; admin_notified_at?: string | null; contact_name?: string | null; published_at?: string | null; cover?: string | null; description?: string | null; instagram?: string | null; tg_channel?: string | null; commission_free_until?: string | null; commission_percent?: number; created_at?: string; id?: string; is_default?: boolean; is_own?: boolean; logo?: string | null; name?: string; phone?: string | null; sku_prefix?: string; slug?: string; status?: string; telegram?: string | null; updated_at?: string; low_stock_threshold?: number }
         Relationships: []
       }
       store_settings: {
@@ -1293,8 +1293,22 @@ export type Database = {
         Returns: string
       }
       admin_set_seller_status: {
-        Args: { _seller: string; _status: string }
+        Args: { _seller: string; _status: string; _note?: string | null }
         Returns: undefined
+      }
+      shop_readiness: {
+        Args: { _sellers: string[] }
+        Returns: {
+          seller_id: string
+          products: number
+          active_products: number
+          with_photo: number
+          in_stock: number
+          has_logo: boolean
+          has_description: boolean
+          has_phone: boolean
+          telegram_linked: boolean
+        }[]
       }
       admin_approve_seller_application: {
         Args: { _id: string; _commission?: number; _free_until?: string | null }

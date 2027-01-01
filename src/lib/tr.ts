@@ -325,9 +325,9 @@ const DICT: Record<string, [string, string]> = {
 "Do'kon sahifasi →",
 "Shop page →"
 ],
-"Страница магазина появится после публикации": [
-"Do'kon sahifasi e'lon qilingandan keyin paydo bo'ladi",
-"The shop page appears once it is published"
+"Предпросмотр страницы →": [
+"Sahifani oldindan ko'rish →",
+"Preview the page →"
 ],
 "Сначала войдите в аккаунт.": [
 "Avval akkauntga kiring.",
@@ -2449,7 +2449,25 @@ const DICT: Record<string, [string, string]> = {
 "Пока не подключена. Группу для вашего магазина создаёт и подключает администратор Nuqta.": ["Hozircha ulanmagan. Do'koningiz uchun guruhni Nuqta administratori yaratadi va ulaydi.", "Not connected yet. The Nuqta admin creates and connects the group for your shop."],
 "Адрес точки сборки Nuqta появится здесь. Пока уточните его у менеджера.": ["Nuqta yig'ish punkti manzili shu yerda paydo bo'ladi. Hozircha uni menejerdan so'rang.", "The address of the Nuqta assembly point will appear here. For now, ask the manager."],
 "Куда привезти вещи:": ["Mahsulotlarni qayerga olib kelish kerak:", "Where to bring the items:"],
-"Открыть на карте": ["Xaritada ochish", "Open on the map"]
+"Открыть на карте": ["Xaritada ochish", "Open on the map"],
+"Причина:": ["Sabab:", "Reason:"],
+"по желанию": ["ixtiyoriy", "optional"],
+"Телефон для связи": ["Aloqa uchun telefon", "Contact phone"],
+"Группа Telegram для заказов": ["Buyurtmalar uchun Telegram guruhi", "Telegram group for orders"],
+"Описание магазина (от 20 знаков)": ["Do'kon tavsifi (kamida 20 belgi)", "Shop description (20+ characters)"],
+"Хотя бы один товар с фото и в наличии": ["Kamida bitta rasmli va mavjud tovar", "At least one item with a photo and in stock"],
+"Магазин скрыт администратором. Покупатели его не видят.": ["Do'kon administrator tomonidan yashirilgan. Xaridorlar uni ko'rmaydi.", "The admin has hidden the shop. Buyers don't see it."],
+"Исправьте это и напишите Nuqta, чтобы магазин снова открыли.": ["Buni tuzating va do'konni qayta ochish uchun Nuqtaga yozing.", "Fix this and write to Nuqta to have the shop opened again."],
+"Всё готово. Nuqta проверит магазин и опубликует его, тогда его увидят покупатели.": ["Hammasi tayyor. Nuqta do'konni tekshirib e'lon qiladi, shunda uni xaridorlar ko'radi.", "All set. Nuqta will check the shop and publish it, then buyers will see it."],
+"Заполните список ниже. Когда всё будет готово, Nuqta проверит магазин и опубликует его.": ["Quyidagi ro'yxatni to'ldiring. Hammasi tayyor bo'lgach, Nuqta do'konni tekshirib e'lon qiladi.", "Fill in the list below. When everything is ready, Nuqta will check the shop and publish it."],
+"Готово {done} из {total}": ["{total} tadan {done} tasi tayyor", "{done} of {total} done"],
+"Посмотреть, как увидят покупатели": ["Xaridorlar qanday ko'rishini ko'rish", "See it as buyers will"],
+"Предпросмотр: магазин скрыт, покупатели его не видят.": ["Oldindan ko'rish: do'kon yashirilgan, xaridorlar uni ko'rmaydi.", "Preview: the shop is hidden, buyers don't see it."],
+"Предпросмотр: покупатели увидят магазин таким после публикации.": ["Oldindan ko'rish: e'lon qilingach, xaridorlar do'konni shunday ko'radi.", "Preview: this is how buyers will see the shop once it is published."],
+"Эту страницу сейчас видите только вы. Страницы товаров откроются после публикации.": ["Bu sahifani hozir faqat siz ko'ryapsiz. Tovar sahifalari e'lon qilingandan keyin ochiladi.", "Only you can see this page now. Item pages open once the shop is published."],
+"Всё, что нужно. Оформите заказ — мы позвоним для подтверждения. Оплата при получении.": ["Kerakli hamma narsa. Buyurtma bering — tasdiqlash uchun qo'ng'iroq qilamiz. To'lov yetkazilganda.", "Everything you need. Place an order — we'll call to confirm. Pay on delivery."],
+"Ташкент, Узбекистан": ["Toshkent, O'zbekiston", "Tashkent, Uzbekistan"],
+"Ежедневно 9:00–21:00": ["Har kuni 9:00–21:00", "Daily 9:00–21:00"]
 };
 
 export function tr(ru: string): string {
@@ -2457,6 +2475,17 @@ export function tr(ru: string): string {
   if (l === "ru") return ru;
   const e = DICT[ru];
   return e ? (l === "uz" ? e[0] : e[1]) : ru;
+}
+
+/**
+ * A store setting typed in one language (the address, the working hours): shown in the visitor's
+ * language when it matches a known phrase in any language, otherwise as typed.
+ */
+export function trSetting(value: string): string {
+  const v = value.trim();
+  if (DICT[v]) return tr(v);
+  for (const [ru, e] of Object.entries(DICT)) if (e[0] === v || e[1] === v) return tr(ru);
+  return value;
 }
 
 /** tr() with {name} placeholders filled in after translating. */

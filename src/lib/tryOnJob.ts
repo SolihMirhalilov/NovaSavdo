@@ -1,6 +1,12 @@
 import { useSyncExternalStore } from "react";
 import type { TryOnConfig, TryOnItem, TryOnKind } from "./tryOn";
-import { garmentsToDataUrl, keepOwnFace, photoToDataUrl } from "./tryOnBrowser";
+import {
+  addRoomBelow,
+  garmentsToDataUrl,
+  keepOwnFace,
+  photoToDataUrl,
+  roomForFeet,
+} from "./tryOnBrowser";
 
 /**
  * One AI try-on running in the background. It lives outside any component, so the shopper can close
@@ -85,9 +91,15 @@ export async function startTryOn(
   let aspect = 0.75;
   try {
     // A small copy goes to the AI; a sharper one stays in the browser for putting the face back.
-    const [person, sharp] = await Promise.all([
+    const [small, sharpPhoto] = await Promise.all([
       photoToDataUrl(file, config.maxSide),
       photoToDataUrl(file, 1600),
+    ]);
+    // A photo cut off above the feet gets an empty band below, so the AI has room to draw the shoes.
+    const room = await roomForFeet(sharpPhoto).catch(() => 0);
+    const [person, sharp] = await Promise.all([
+      addRoomBelow(small, room),
+      addRoomBelow(sharpPhoto, room),
     ]);
     aspect = await aspectOf(person);
     if (id !== runId) return;

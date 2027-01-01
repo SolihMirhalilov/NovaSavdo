@@ -3,7 +3,7 @@
  * Pure helpers shared by the browser and the /api/try-on route (no secrets here).
  */
 
-export type TryOnKind = "hat" | "outer" | "top" | "set" | "bottom" | "shoes";
+export type TryOnKind = "hat" | "outer" | "top" | "set" | "bottom" | "shoes" | "bag";
 
 export interface TryOnPart {
   kind: TryOnKind;
@@ -52,7 +52,7 @@ export const PROVIDER_LIMITS: Record<TryOnProvider, { maxSide: number; maxItems:
 /** Biggest request body the route accepts. */
 export const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
-const KIND_ORDER: TryOnKind[] = ["set", "outer", "top", "bottom", "shoes", "hat"];
+const KIND_ORDER: TryOnKind[] = ["set", "outer", "top", "bottom", "shoes", "bag", "hat"];
 
 /** The order items go to the model, most important first, cut to the provider's limit. */
 export function pickItems<T extends { kind: TryOnKind }>(items: T[], maxItems: number): T[] {
@@ -68,6 +68,7 @@ const PAIRS: [TryOnKind, TryOnKind, "row" | "column"][] = [
   ["outer", "top", "row"],
   ["top", "hat", "column"],
   ["outer", "hat", "column"],
+  ["hat", "bag", "column"],
 ];
 
 /**
@@ -107,7 +108,8 @@ const KIND_WORDS: Record<TryOnKind, string> = {
   top: "a top (shirt, T-shirt or sweater)",
   set: "a matching set, top and bottom together",
   bottom: "trousers or a skirt",
-  shoes: "a pair of shoes",
+  shoes: "a pair of shoes, worn on the feet",
+  bag: "a bag or backpack, carried in one hand or on the shoulder",
 };
 
 /**
@@ -131,7 +133,9 @@ export function buildPrompt(
     ...lines,
     "Dress the person from the first image in exactly these clothing items, replacing what they wear in those places. Keep each item's exact colour, fabric, pattern, print, logo and cut.",
     "Do not touch the head: leave the face, facial features, expression, skin, hair and head position exactly as in the first image, pixel for pixel. Only the clothes change. Keep the same body shape, height and pose.",
-    "Keep the same background, lighting, camera angle and framing as the first image, with the person the same size and in the same place.",
+    "Show the whole person from the top of the head down to the feet, with the shoes fully visible on the floor. Nothing may be cut off at the edges.",
+    "If the bottom of the first image is a plain empty band, it is free space: continue the floor and background there and draw the legs down to the feet in the shoes.",
+    "Keep the same background, lighting and camera angle as the first image, with the head the same size and in the same place.",
     "Output one photorealistic photo. No text, no extra people, no collage.",
   ].join("\n");
 }

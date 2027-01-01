@@ -144,6 +144,11 @@ export function flatSlot(product: Product): FlatSlot {
   return "side";
 }
 
+/** A bag or backpack: worn in the AI try-on, carried in the hand or on the shoulder. */
+export function isBag(product: Product): boolean {
+  return (product.outfit?.category || guessCategory(product)).toLowerCase() === "bags";
+}
+
 export function isOuterwear(product: Product): boolean {
   const category = (product.outfit?.category || guessCategory(product)).toLowerCase();
   return ["outerwear", "jackets", "blazers", "coats"].includes(category);

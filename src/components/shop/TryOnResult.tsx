@@ -29,7 +29,8 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
   }, [job]);
 
   if (job.status === "idle") return null;
-  const ratio = Math.min(1, Math.max(0.5, job.aspect));
+  // The box follows the picture's own shape, so a full-length photo is never cut at the feet.
+  const ratio = Math.min(1.25, Math.max(0.45, job.aspect));
 
   return (
     <div ref={ref} id="try-on" className="mx-auto w-full max-w-[340px] scroll-mt-40 space-y-2">
@@ -60,7 +61,7 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
           <img
             src={job.image}
             alt={tr("Вы в этом образе")}
-            className="tryon-reveal absolute inset-0 h-full w-full object-cover"
+            className="tryon-reveal absolute inset-0 h-full w-full object-contain"
           />
         )}
         {job.status === "done" && dissolving && (

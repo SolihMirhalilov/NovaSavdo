@@ -62,7 +62,7 @@ describe("try-on helpers", () => {
       error: "too_many_items",
     });
     expect(
-      validateRequest({ person: jpg, items: [{ kind: "bag", name: "a", image: png }] }, 3),
+      validateRequest({ person: jpg, items: [{ kind: "belt", name: "a", image: png }] }, 3),
     ).toEqual({ ok: false, error: "bad_item" });
   });
 
@@ -142,7 +142,7 @@ describe("prompt with a shared picture", () => {
       0,
     );
     expect(prompt).toContain("2 separate items shown together, from top to bottom");
-    expect(prompt).toContain('("Joggers"); then a pair of shoes ("Sneakers")');
+    expect(prompt).toContain('("Joggers"); then a pair of shoes, worn on the feet ("Sneakers")');
   });
   it("accepts parts in a request and rejects bad ones", () => {
     const img = "data:image/png;base64,AAAA";
@@ -198,5 +198,29 @@ describe("head stays the shopper's own", () => {
     const o = headOval(face);
     expect(o.cy - o.ry).toBeCloseTo(110);
     expect(o.cy + o.ry).toBeCloseTo(334.4);
+  });
+});
+
+describe("try-on: bags and full length", () => {
+  it("fits a five-piece look with a bag into three pictures", () => {
+    const look = [
+      { kind: "outer" as const },
+      { kind: "top" as const },
+      { kind: "bottom" as const },
+      { kind: "shoes" as const },
+      { kind: "bag" as const },
+    ];
+    const groups = packItems(look, 3);
+    expect(groups).toHaveLength(3);
+    expect(groups.flatMap((g) => g.items.map((i) => i.kind)).sort()).toEqual(
+      ["bag", "bottom", "outer", "shoes", "top"].sort(),
+    );
+  });
+
+  it("asks for the whole body with the shoes and describes the bag", () => {
+    const prompt = buildPrompt([{ kind: "bag", name: "Ryukzak" }], 0);
+    expect(prompt).toMatch(/down to the feet/);
+    expect(prompt).toMatch(/Nothing may be cut off/);
+    expect(prompt).toMatch(/bag or backpack/);
   });
 });

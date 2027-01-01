@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { flatSlot, isLayer, outfitImage } from "@/lib/outfit";
+import { flatSlot, isBag, isLayer, outfitImage } from "@/lib/outfit";
 import { packItems, type TryOnConfig, type TryOnKind } from "@/lib/tryOn";
 import { preloadFaceDetector } from "@/lib/tryOnBrowser";
 import { startTryOn, useTryOnJob } from "@/lib/tryOnJob";
@@ -23,7 +23,7 @@ export interface TryOnPiece {
 function kindOf(product: Product): TryOnKind | null {
   const slot = flatSlot(product);
   if (slot === "upper") return isLayer(product) ? "outer" : "top";
-  if (slot === "side") return null; // bags and accessories are left out of the photo
+  if (slot === "side") return isBag(product) ? "bag" : null; // other accessories are left out of the photo
   return slot;
 }
 
@@ -124,7 +124,7 @@ export function TryOnDialog({
         ) : (
           <div className="space-y-3">
             <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-              <li>{tr("Фото в полный рост, лицом к камере")}</li>
+              <li>{tr("Фото в полный рост, чтобы были видны ноги, лицом к камере")}</li>
               <li>{tr("Хороший свет, вы одни в кадре")}</li>
               <li>{tr("Облегающая одежда на фото даёт лучший результат")}</li>
             </ul>

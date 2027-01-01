@@ -193,6 +193,55 @@ function findFace(detector: Detector, image: Source): Box | null {
 }
 
 /**
+ * A photo cut off at the knees or shins leaves the AI no room for the shoes. From the face's size we guess
+ * where the feet would be (a standing adult is about 8.6 face-boxes tall from the top of the box) and
+ * return how much empty room to add below, as a share of the photo's height. 0 when the feet already fit,
+ * when no face is found, or when the photo is a half-length or selfie shot (then nothing is invented).
+ */
+export async function roomForFeet(photoUrl: string): Promise<number> {
+  const detector = await faceDetector();
+  if (!detector) return 0;
+  const img = await loadImage(photoUrl);
+  const face = findFace(detector, img);
+  if (!face) return 0;
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const feet = face.y + face.height * 8.6;
+  if (feet <= h * 1.03 || feet > h * 1.6) return 0;
+  const wanted = feet * 1.05 - h;
+  const most = Math.min(h * 0.6, 2 * w - h); // keep the picture no taller than 1:2
+  const extra = Math.min(wanted, most);
+  return extra > h * 0.05 ? extra / h : 0;
+}
+
+/** The photo with an empty band added below, filled with the colour of its bottom edge, as a JPEG data: URL. */
+export async function addRoomBelow(photoUrl: string, share: number): Promise<string> {
+  if (share <= 0) return photoUrl;
+  const img = await loadImage(photoUrl);
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = Math.round(h * (1 + share));
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, 0, 0);
+  const band = Math.max(2, Math.round(h * 0.03));
+  const strip = ctx.getImageData(0, h - band, w, band).data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  const n = strip.length / 4;
+  for (let i = 0; i < strip.length; i += 4) {
+    r += strip[i]!;
+    g += strip[i + 1]!;
+    b += strip[i + 2]!;
+  }
+  ctx.fillStyle = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+  ctx.fillRect(0, h, w, canvas.height - h);
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
+
+/**
  * Puts the shopper's real face from their photo back onto the AI picture, blended at the edges, so the
  * model can't change it. When either face can't be found, or they don't line up, the AI picture comes
  * back unchanged and `kept` is false.

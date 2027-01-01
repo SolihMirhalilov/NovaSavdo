@@ -1,5 +1,5 @@
 
-[32m✓ built in 520ms[39m
+[32m✓ built in 659ms[39m
 [info] Generated [36m.output/server/wrangler.json[39m
 [info] Generated [36m.wrangler/deploy/config.json[39m
 [info] Generated [36m.output/public/_headers[39m

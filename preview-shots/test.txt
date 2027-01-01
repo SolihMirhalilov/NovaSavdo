@@ -1,16 +1,16 @@
- [32m✓[39m src/test/shopReadiness.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
- [32m✓[39m src/test/delivery.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m src/test/storeHydration.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m src/test/seller-signup.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m src/test/buyerTelegram.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 163[2mms[22m[39m
- [32m✓[39m src/test/activity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m src/test/adminErrorText.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+     [33m[2m✓[22m[39m labels each look by what is in it, not only by the tab [33m 421[2mms[22m[39m
+     [33m[2m✓[22m[39m has autumn-winter looks for every men's occasion on the real catalogue [33m 914[2mms[22m[39m
+     [33m[2m✓[22m[39m the real catalogue: autumn-winter looks use cardigans and zip hoodies as outerwear too [33m 1439[2mms[22m[39m
+ [32m✓[39m src/test/seller-signup.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/test/buyerTelegram.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/test/heroLook.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 293[2mms[22m[39m
+ [32m✓[39m src/test/activity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/test/outfitPromo.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/test/adminErrorText.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m31 passed[39m[22m[90m (31)[39m
 [2m      Tests [22m [1m[32m249 passed[39m[22m[90m (249)[39m
-[2m   Start at [22m 17:20:19
-[2m   Duration [22m 10.33s[2m (transform 1.92s, setup 3.16s, import 3.95s, tests 7.91s, environment 11.06s)[22m
+[2m   Start at [22m 17:26:07
+[2m   Duration [22m 14.14s[2m (transform 2.21s, setup 4.23s, import 4.96s, tests 11.64s, environment 15.15s)[22m
 
 vitest exit 0

@@ -13,7 +13,21 @@ export interface SearchFilters {
   sort?: SortKey;
 }
 
-const norm = (s: string) => s.toLowerCase().trim();
+const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ’‘`']/g, "'").trim();
+
+// Shoppers type in Russian or Uzbek, in Cyrillic or Latin, whatever the site language is.
+// Both sides are brought to one rough Latin spelling, so «куртка» finds «kurtka» and the other way round.
+const CYR: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", ғ: "g'", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q",
+  л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ў: "o'", ф: "f", х: "x", ҳ: "h", ц: "ts",
+  ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
+};
+export function latinKey(s: string): string {
+  let out = "";
+  for (const ch of norm(s)) out += CYR[ch] ?? ch;
+  // Spellings that differ between Russian-style and Uzbek Latin: kh/h/x, ts/s, yo/e.
+  return out.replace(/kh/g, "x").replace(/h/g, "x").replace(/ts/g, "s").replace(/c/g, "s").replace(/yo/g, "e").replace(/'/g, "");
+}
 
 /** Relevance score across name, SKU, barcode, brand, category and description. 0 = no match. */
 export function scoreProduct(p: Product, q: string, categories: Category[]): number {
@@ -21,6 +35,12 @@ export function scoreProduct(p: Product, q: string, categories: Category[]): num
   if (!query) return 1;
   const cat = categories.find((c) => c.id === p.categoryId)?.name ?? "";
   let score = 0;
+  const key = latinKey(query);
+  if (key.length >= 2) {
+    // The name in every language and either alphabet; weaker than a hit in the shown name.
+    if (latinKey(p.allNames ?? p.name).includes(key)) score += 20;
+    else if (latinKey(cat).includes(key)) score += 10;
+  }
   if (norm(p.sku) === query || p.barcode === query) score += 100;
   if (norm(p.name).startsWith(query)) score += 40;
   if (norm(p.name).includes(query)) score += 30;

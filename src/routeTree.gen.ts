@@ -43,10 +43,13 @@ import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminPromotionsRouteImport } from './routes/admin.promotions'
 import { Route as AdminQuantityDiscountsRouteImport } from './routes/admin.quantity-discounts'
 import { Route as AdminSellerApplicationsRouteImport } from './routes/admin.seller-applications'
+import { Route as AdminSellerFinanceRouteImport } from './routes/admin.seller-finance'
 import { Route as AdminSellersRouteImport } from './routes/admin.sellers'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as ApiTryOnRouteImport } from './routes/api.try-on'
 import { Route as SellerIndexRouteImport } from './routes/seller.index'
+import { Route as SellerFinanceRouteImport } from './routes/seller.finance'
 import { Route as SellerImportRouteImport } from './routes/seller.import'
 import { Route as SellerMoneyRouteImport } from './routes/seller.money'
 import { Route as SellerProductsRouteImport } from './routes/seller.products'
@@ -54,6 +57,7 @@ import { Route as SellerProfileRouteImport } from './routes/seller.profile'
 import { Route as SellerPromoRouteImport } from './routes/seller.promo'
 import { Route as SellerReportRouteImport } from './routes/seller.report'
 import { Route as SellerStockRouteImport } from './routes/seller.stock'
+import { Route as SellerSupportRouteImport } from './routes/seller.support'
 import { Route as ShopCategorySlugRouteImport } from './routes/_shop.category.$slug'
 import { Route as ShopProductSlugRouteImport } from './routes/_shop.product.$slug'
 import { Route as ShopShopSlugRouteImport } from './routes/_shop.shop.$slug'
@@ -227,6 +231,11 @@ const AdminSellerApplicationsRoute = AdminSellerApplicationsRouteImport.update({
   path: '/seller-applications',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSellerFinanceRoute = AdminSellerFinanceRouteImport.update({
+  id: '/seller-finance',
+  path: '/seller-finance',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSellersRoute = AdminSellersRouteImport.update({
   id: '/sellers',
   path: '/sellers',
@@ -237,6 +246,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiTryOnRoute = ApiTryOnRouteImport.update({
   id: '/api/try-on',
   path: '/api/try-on',
@@ -245,6 +259,11 @@ const ApiTryOnRoute = ApiTryOnRouteImport.update({
 const SellerIndexRoute = SellerIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SellerRoute,
+} as any)
+const SellerFinanceRoute = SellerFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
   getParentRoute: () => SellerRoute,
 } as any)
 const SellerImportRoute = SellerImportRouteImport.update({
@@ -280,6 +299,11 @@ const SellerReportRoute = SellerReportRouteImport.update({
 const SellerStockRoute = SellerStockRouteImport.update({
   id: '/stock',
   path: '/stock',
+  getParentRoute: () => SellerRoute,
+} as any)
+const SellerSupportRoute = SellerSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => SellerRoute,
 } as any)
 const ShopCategorySlugRoute = ShopCategorySlugRouteImport.update({
@@ -331,9 +355,12 @@ export interface FileRoutesByFullPath {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/seller-applications': typeof AdminSellerApplicationsRoute
+  '/admin/seller-finance': typeof AdminSellerFinanceRoute
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/finance': typeof SellerFinanceRoute
   '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
@@ -341,6 +368,7 @@ export interface FileRoutesByFullPath {
   '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
+  '/seller/support': typeof SellerSupportRoute
   '/admin/': typeof AdminIndexRoute
   '/seller/': typeof SellerIndexRoute
   '/category/$slug': typeof ShopCategorySlugRoute
@@ -377,9 +405,12 @@ export interface FileRoutesByTo {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/seller-applications': typeof AdminSellerApplicationsRoute
+  '/admin/seller-finance': typeof AdminSellerFinanceRoute
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/finance': typeof SellerFinanceRoute
   '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
@@ -387,6 +418,7 @@ export interface FileRoutesByTo {
   '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
+  '/seller/support': typeof SellerSupportRoute
   '/': typeof ShopIndexRoute
   '/admin': typeof AdminIndexRoute
   '/seller': typeof SellerIndexRoute
@@ -428,9 +460,12 @@ export interface FileRoutesById {
   '/admin/promotions': typeof AdminPromotionsRoute
   '/admin/quantity-discounts': typeof AdminQuantityDiscountsRoute
   '/admin/seller-applications': typeof AdminSellerApplicationsRoute
+  '/admin/seller-finance': typeof AdminSellerFinanceRoute
   '/admin/sellers': typeof AdminSellersRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/api/try-on': typeof ApiTryOnRoute
+  '/seller/finance': typeof SellerFinanceRoute
   '/seller/import': typeof SellerImportRoute
   '/seller/money': typeof SellerMoneyRoute
   '/seller/products': typeof SellerProductsRoute
@@ -438,6 +473,7 @@ export interface FileRoutesById {
   '/seller/promo': typeof SellerPromoRoute
   '/seller/report': typeof SellerReportRoute
   '/seller/stock': typeof SellerStockRoute
+  '/seller/support': typeof SellerSupportRoute
   '/_shop/': typeof ShopIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/seller/': typeof SellerIndexRoute
@@ -480,9 +516,12 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/seller-applications'
+    | '/admin/seller-finance'
     | '/admin/sellers'
     | '/admin/settings'
+    | '/admin/support'
     | '/api/try-on'
+    | '/seller/finance'
     | '/seller/import'
     | '/seller/money'
     | '/seller/products'
@@ -490,6 +529,7 @@ export interface FileRouteTypes {
     | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
+    | '/seller/support'
     | '/admin/'
     | '/seller/'
     | '/category/$slug'
@@ -526,9 +566,12 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/seller-applications'
+    | '/admin/seller-finance'
     | '/admin/sellers'
     | '/admin/settings'
+    | '/admin/support'
     | '/api/try-on'
+    | '/seller/finance'
     | '/seller/import'
     | '/seller/money'
     | '/seller/products'
@@ -536,6 +579,7 @@ export interface FileRouteTypes {
     | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
+    | '/seller/support'
     | '/'
     | '/admin'
     | '/seller'
@@ -576,9 +620,12 @@ export interface FileRouteTypes {
     | '/admin/promotions'
     | '/admin/quantity-discounts'
     | '/admin/seller-applications'
+    | '/admin/seller-finance'
     | '/admin/sellers'
     | '/admin/settings'
+    | '/admin/support'
     | '/api/try-on'
+    | '/seller/finance'
     | '/seller/import'
     | '/seller/money'
     | '/seller/products'
@@ -586,6 +633,7 @@ export interface FileRouteTypes {
     | '/seller/promo'
     | '/seller/report'
     | '/seller/stock'
+    | '/seller/support'
     | '/_shop/'
     | '/admin/'
     | '/seller/'
@@ -841,6 +889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSellerApplicationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/seller-finance': {
+      id: '/admin/seller-finance'
+      path: '/seller-finance'
+      fullPath: '/admin/seller-finance'
+      preLoaderRoute: typeof AdminSellerFinanceRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/sellers': {
       id: '/admin/sellers'
       path: '/sellers'
@@ -855,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/try-on': {
       id: '/api/try-on'
       path: '/api/try-on'
@@ -867,6 +929,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/seller/'
       preLoaderRoute: typeof SellerIndexRouteImport
+      parentRoute: typeof SellerRoute
+    }
+    '/seller/finance': {
+      id: '/seller/finance'
+      path: '/finance'
+      fullPath: '/seller/finance'
+      preLoaderRoute: typeof SellerFinanceRouteImport
       parentRoute: typeof SellerRoute
     }
     '/seller/import': {
@@ -916,6 +985,13 @@ declare module '@tanstack/react-router' {
       path: '/stock'
       fullPath: '/seller/stock'
       preLoaderRoute: typeof SellerStockRouteImport
+      parentRoute: typeof SellerRoute
+    }
+    '/seller/support': {
+      id: '/seller/support'
+      path: '/support'
+      fullPath: '/seller/support'
+      preLoaderRoute: typeof SellerSupportRouteImport
       parentRoute: typeof SellerRoute
     }
     '/_shop/category/$slug': {
@@ -1001,8 +1077,10 @@ interface AdminRouteChildren {
   AdminPromotionsRoute: typeof AdminPromotionsRoute
   AdminQuantityDiscountsRoute: typeof AdminQuantityDiscountsRoute
   AdminSellerApplicationsRoute: typeof AdminSellerApplicationsRoute
+  AdminSellerFinanceRoute: typeof AdminSellerFinanceRoute
   AdminSellersRoute: typeof AdminSellersRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1023,14 +1101,17 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPromotionsRoute: AdminPromotionsRoute,
   AdminQuantityDiscountsRoute: AdminQuantityDiscountsRoute,
   AdminSellerApplicationsRoute: AdminSellerApplicationsRoute,
+  AdminSellerFinanceRoute: AdminSellerFinanceRoute,
   AdminSellersRoute: AdminSellersRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface SellerRouteChildren {
+  SellerFinanceRoute: typeof SellerFinanceRoute
   SellerImportRoute: typeof SellerImportRoute
   SellerMoneyRoute: typeof SellerMoneyRoute
   SellerProductsRoute: typeof SellerProductsRoute
@@ -1038,10 +1119,12 @@ interface SellerRouteChildren {
   SellerPromoRoute: typeof SellerPromoRoute
   SellerReportRoute: typeof SellerReportRoute
   SellerStockRoute: typeof SellerStockRoute
+  SellerSupportRoute: typeof SellerSupportRoute
   SellerIndexRoute: typeof SellerIndexRoute
 }
 
 const SellerRouteChildren: SellerRouteChildren = {
+  SellerFinanceRoute: SellerFinanceRoute,
   SellerImportRoute: SellerImportRoute,
   SellerMoneyRoute: SellerMoneyRoute,
   SellerProductsRoute: SellerProductsRoute,
@@ -1049,6 +1132,7 @@ const SellerRouteChildren: SellerRouteChildren = {
   SellerPromoRoute: SellerPromoRoute,
   SellerReportRoute: SellerReportRoute,
   SellerStockRoute: SellerStockRoute,
+  SellerSupportRoute: SellerSupportRoute,
   SellerIndexRoute: SellerIndexRoute,
 }
 

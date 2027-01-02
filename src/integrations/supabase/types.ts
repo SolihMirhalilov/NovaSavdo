@@ -1077,6 +1077,22 @@ export type Database = {
           { foreignKeyName: "activity_log_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
         ]
       }
+      seller_finance_entries: {
+        Row: { amount: number; category: string; created_at: string; created_by: string | null; direction: string; entry_date: string; id: string; note: string | null; seller_id: string; updated_at: string }
+        Insert: { amount: number; category: string; created_at?: string; created_by?: string | null; direction: string; entry_date?: string; id?: string; note?: string | null; seller_id: string; updated_at?: string }
+        Update: { amount?: number; category?: string; created_at?: string; created_by?: string | null; direction?: string; entry_date?: string; id?: string; note?: string | null; seller_id?: string; updated_at?: string }
+        Relationships: [
+          { foreignKeyName: "seller_finance_entries_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
+      support_messages: {
+        Row: { author_id: string | null; body: string; created_at: string; from_admin: boolean; id: string; notified_at: string | null; read_at: string | null; seller_id: string }
+        Insert: { author_id?: string | null; body: string; created_at?: string; from_admin: boolean; id?: string; notified_at?: string | null; read_at?: string | null; seller_id: string }
+        Update: { author_id?: string | null; body?: string; created_at?: string; from_admin?: boolean; id?: string; notified_at?: string | null; read_at?: string | null; seller_id?: string }
+        Relationships: [
+          { foreignKeyName: "support_messages_seller_id_fkey"; columns: ["seller_id"]; isOneToOne: false; referencedRelation: "sellers"; referencedColumns: ["id"] },
+        ]
+      }
       seller_telegram: {
         Row: { chat_id: number; linked_at: string; seller_id: string; last_report_on: string | null }
         Insert: { chat_id: number; linked_at?: string; seller_id: string; last_report_on?: string | null }
@@ -1204,6 +1220,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      seller_finance_months: {
+        Args: { _sellers: string[]; _from: string; _to: string }
+        Returns: { seller_id: string; month: string; kind: string; category: string; amount: number; commission: number; items: number; cnt: number }[]
+      }
+      seller_support_send: { Args: { _seller: string; _body: string }; Returns: string }
+      admin_support_send: { Args: { _seller: string; _body: string }; Returns: string }
+      support_mark_read: { Args: { _seller: string; _as_admin: boolean }; Returns: number }
+      admin_support_threads: {
+        Args: Record<PropertyKey, never>
+        Returns: { seller_id: string; seller_name: string; seller_status: string; last_body: string; last_at: string; last_from_admin: boolean; unread: number; total: number }[]
+      }
       admin_add_seller_member: { Args: { _email: string; _seller: string }; Returns: string }
       admin_move_products: { Args: { _products: string[]; _seller: string }; Returns: number }
       admin_seller_members: { Args: { _seller: string }; Returns: { created_at: string; email: string; user_id: string }[] }

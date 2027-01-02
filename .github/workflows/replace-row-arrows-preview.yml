@@ -1,5 +1,6 @@
 name: replace-row-arrows-preview
 on:
+  workflow_dispatch:
   push:
     branches: [tryon-replace-row-arrows-preview]
 permissions:

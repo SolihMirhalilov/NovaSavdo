@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { OrderSummary } from "@/components/shop/OrderSummary";
 import { cartLines, cartTotals } from "@/lib/cart";
+import { amountDue } from "@/lib/delivery";
 import { formatUZS } from "@/lib/format";
 import { meta } from "@/lib/meta";
 import { cartService, sizeService } from "@/lib/services";
@@ -32,7 +33,7 @@ function Cart() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{tr("Корзина")}</h1>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ul className="divide-y rounded-2xl border">
           {lines.map((l) => (
             <li key={`${l.productId}-${l.size}-${l.color}-${l.outfitGroupId ?? "regular"}`} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
@@ -85,7 +86,7 @@ function Cart() {
       <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h)] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2 backdrop-blur md:bottom-0 lg:hidden">
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted-foreground">{tr("Итого:")}</div>
-          <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(cartTotals(lines).total)}</div>
+          <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(amountDue(cartTotals(lines).total))}</div>
         </div>
         {missing.length
           ? <button type="button" disabled className="h-11 shrink-0 rounded-xl bg-muted px-5 text-sm font-bold text-muted-foreground">{tr("Оформить заказ")}</button>

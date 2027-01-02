@@ -6,6 +6,7 @@ import { OrderSummary } from "@/components/shop/OrderSummary";
 import { PromoCodeField } from "@/components/shop/PromoCodeField";
 import { promoErrorKind, type PromoCheck } from "@/lib/sellerPromo";
 import { cartLines, cartTotals } from "@/lib/cart";
+import { amountDue } from "@/lib/delivery";
 import { formatUZS } from "@/lib/format";
 import { checkoutSchema } from "@/lib/checkout";
 import { meta } from "@/lib/meta";
@@ -78,7 +79,7 @@ function Checkout() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{tr("Оформление заказа")}</h1>
-      <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" noValidate>
+      <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" noValidate>
         <div className="space-y-4 rounded-2xl border p-4 sm:p-5">
           <Field name="customerName" label={tr("Имя *")} defaultValue={profile.name} error={errors.customerName} autoComplete="name" />
           <Field name="phone" label={tr("Телефон *")} type="tel" inputMode="tel" placeholder="+998 90 123 45 67" defaultValue={profile.phone} error={errors.phone} autoComplete="tel" />
@@ -93,7 +94,7 @@ function Checkout() {
         <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h)] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2 backdrop-blur md:bottom-0 lg:hidden">
           <div className="min-w-0 flex-1">
             <div className="text-xs text-muted-foreground">{tr("Итого:")}</div>
-            <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(cartTotals(lines).total)}</div>
+            <div className="truncate text-lg font-extrabold leading-tight">{formatUZS(amountDue(cartTotals(lines).total))}</div>
           </div>
           <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60">{tr("Подтвердить заказ")}</button>
         </div>

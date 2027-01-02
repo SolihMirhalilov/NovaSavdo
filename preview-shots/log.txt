@@ -1,0 +1,6 @@
+ru looks on page: 1
+ru subject: mannequin aspect: 0.5625
+sent to AI 1 outer Erkaklar bomber kurtkasi (Kuz-qish) [{"kind":"outer","name":"Erkaklar bomber kurtkasi (Kuz-qish)"},{"kind":"top","name":"Erkaklar vodolazkasi (Kuz-qish)"}] row
+sent to AI 2 bottom Утепленные зимние брюки-джоггеры на меху шерпа (Sherpa Fleece) с логотипом «C» [{"kind":"bottom","name":"Утепленные зимние брюки-джоггеры на меху шерпа (Sherpa Fleece) с логотипом «C»"},{"kind":"shoes","name":"Erkaklar krossovkasi"}] column
+sent to AI 3 bag Ryukzak null 
+uz looks on page: 1

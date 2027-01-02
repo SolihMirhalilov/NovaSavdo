@@ -1,0 +1,40 @@
+{
+ "subject": "mannequin",
+ "aspect": 0.5625,
+ "items": [
+  {
+   "kind": "outer",
+   "name": "Erkaklar bomber kurtkasi (Kuz-qish)",
+   "parts": [
+    {
+     "kind": "outer",
+     "name": "Erkaklar bomber kurtkasi (Kuz-qish)"
+    },
+    {
+     "kind": "top",
+     "name": "Erkaklar vodolazkasi (Kuz-qish)"
+    }
+   ],
+   "layout": "row"
+  },
+  {
+   "kind": "bottom",
+   "name": "Утепленные зимние брюки-джоггеры на меху шерпа (Sherpa Fleece) с логотипом «C»",
+   "parts": [
+    {
+     "kind": "bottom",
+     "name": "Утепленные зимние брюки-джоггеры на меху шерпа (Sherpa Fleece) с логотипом «C»"
+    },
+    {
+     "kind": "shoes",
+     "name": "Erkaklar krossovkasi"
+    }
+   ],
+   "layout": "column"
+  },
+  {
+   "kind": "bag",
+   "name": "Ryukzak"
+  }
+ ]
+}

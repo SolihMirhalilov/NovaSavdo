@@ -1,0 +1,16 @@
+    [90m235|[39m     [34mexpect[39m(prompt)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/real person\./[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m236|[39m   })[33m;[39m
+    [90m237|[39m   it("passes the mannequin choice through and treats anything else as …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m29 passed[39m[22m[90m (30)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m242 passed[39m[22m[90m (243)[39m
+[2m   Start at [22m 09:05:28
+[2m   Duration [22m 10.96s[2m (transform 1.83s, setup 3.37s, import 3.97s, tests 8.50s, environment 11.75s)[22m
+
+
+::error file=/home/runner/work/NovaSavdo/NovaSavdo/src/test/tryOn.test.ts,title=src/test/tryOn.test.ts > try-on on the shop's mannequin > keeps the mannequin faceless and shows it head to base,line=235,column=24::AssertionError: expected 'Image 0 is a studio photo of a matte …' not to match /real person\./%0A%0A- Expected:%0A/real person\./%0A%0A+ Received:%0A"Image 0 is a studio photo of a matte black, faceless male display mannequin standing straight on a flat black base in front of a plain light grey wall. The other images are clothing items from an online shop, shown on their own:%0A- Image 1: a top (shirt, T-shirt or sweater) (\"Hoodie\").%0ADress the mannequin from the first image in exactly these clothing items, like a shop window display. Keep each item's exact colour, fabric, pattern, print, logo and cut, worn the natural way with a realistic fit and folds.%0AKeep the mannequin itself unchanged: the same smooth matte black faceless head, the same black hands, the same straight standing pose facing the camera. Do not add a face, hair, skin or a real person.%0AShow the whole mannequin from the top of the head down to the base, with the shoes on its feet fully visible. Nothing may be cut off at the edges.%0AKeep the plain light grey background, the black base, the soft studio lighting and the same camera angle, with the mannequin the same size and in the same place.%0AOutput one photorealistic product photo. No text, no people, no collage."%0A%0A ❯ src/test/tryOn.test.ts:235:24%0A%0A
+BUILD OK

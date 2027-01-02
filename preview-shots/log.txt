@@ -1,0 +1,8 @@
+ru swap buttons: 5
+ru right arrows: 1 visible: true
+ru left arrow after click: 1
+uz swap buttons: 5
+uz right arrows: 1 visible: true
+uz left arrow after click: 1
+ru-phone swap buttons: 5
+phone right arrow visible: false

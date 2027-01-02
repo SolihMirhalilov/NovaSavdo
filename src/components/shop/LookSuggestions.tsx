@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Check, Plus, RefreshCw, Repeat2, Sparkles, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  RefreshCw,
+  Repeat2,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { trackLookShown } from "@/lib/track";
 import { formatUZS } from "@/lib/format";
@@ -27,6 +36,7 @@ import { LookFilters } from "./LookFilters";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { useStripScroll } from "@/hooks/use-strip-scroll";
 import { itemsWord, joinList, tr, trf } from "@/lib/tr";
 
 const MISSING_WORDS: Record<LookPart, string> = {
@@ -460,6 +470,7 @@ function OptionStrip({
   current?: LookItem;
   onPick: (option: { product: Product; color?: string }) => void;
 }) {
+  const { edges, dragging, page, stripProps } = useStripScroll([options.length]);
   if (!options.length)
     return (
       <p className="mt-2 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
@@ -467,55 +478,87 @@ function OptionStrip({
       </p>
     );
   return (
-    <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
-      {options.map((option) => {
-        const diff = current ? option.product.price - current.product.price : option.product.price;
-        return (
-          <button
-            key={option.product.id}
-            onClick={() => onPick(option)}
-            className="group w-28 shrink-0 overflow-hidden rounded-xl border bg-background text-left hover:border-primary"
-          >
-            <div className="relative aspect-square bg-muted">
-              <img
-                src={outfitImage(option.product, option.color)}
-                alt={option.product.name}
-                loading="lazy"
-                className={cn(
-                  "h-full w-full object-contain p-1",
-                  !hasOutfitPng(option.product, option.color) && "mix-blend-multiply",
-                )}
-              />
-              <span className="absolute right-1 top-1 hidden rounded-full bg-primary p-0.5 text-primary-foreground group-hover:block">
-                <Check className="h-3 w-3" />
-              </span>
-            </div>
-            <div className="p-1.5">
-              <p className="line-clamp-1 text-[11px] font-medium">{option.product.name}</p>
-              {option.color && (
-                <p className="line-clamp-1 text-[10px] text-muted-foreground">
-                  {displayColor(option.color)}
-                </p>
-              )}
-              <p className="text-xs font-bold">{formatUZS(option.product.price)}</p>
-              {current && diff !== 0 && (
-                <p
+    <div className="relative mt-2">
+      <div
+        {...stripProps}
+        className={cn(
+          "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none",
+          dragging ? "cursor-grabbing select-none" : "md:cursor-grab",
+        )}
+      >
+        {options.map((option) => {
+          const diff = current ? option.product.price - current.product.price : option.product.price;
+          return (
+            <button
+              key={option.product.id}
+              onClick={() => onPick(option)}
+              className="group w-28 shrink-0 overflow-hidden rounded-xl border bg-background text-left hover:border-primary"
+            >
+              <div className="relative aspect-square bg-muted">
+                <img
+                  src={outfitImage(option.product, option.color)}
+                  alt={option.product.name}
+                  loading="lazy"
                   className={cn(
-                    "text-[10px] font-semibold",
-                    diff > 0 ? "text-muted-foreground" : "text-emerald-600",
+                    "h-full w-full object-contain p-1",
+                    !hasOutfitPng(option.product, option.color) && "mix-blend-multiply",
                   )}
-                >
-                  {diff > 0 ? "+" : "−"}
-                  {formatUZS(Math.abs(diff))}
-                </p>
-              )}
-            </div>
-          </button>
-        );
-      })}
+                />
+                <span className="absolute right-1 top-1 hidden rounded-full bg-primary p-0.5 text-primary-foreground group-hover:block">
+                  <Check className="h-3 w-3" />
+                </span>
+              </div>
+              <div className="p-1.5">
+                <p className="line-clamp-1 text-[11px] font-medium">{option.product.name}</p>
+                {option.color && (
+                  <p className="line-clamp-1 text-[10px] text-muted-foreground">
+                    {displayColor(option.color)}
+                  </p>
+                )}
+                <p className="text-xs font-bold">{formatUZS(option.product.price)}</p>
+                {current && diff !== 0 && (
+                  <p
+                    className={cn(
+                      "text-[10px] font-semibold",
+                      diff > 0 ? "text-muted-foreground" : "text-emerald-600",
+                    )}
+                  >
+                    {diff > 0 ? "+" : "−"}
+                    {formatUZS(Math.abs(diff))}
+                  </p>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {edges.left && (
+        <button
+          type="button"
+          onClick={() => page(-1)}
+          aria-label={tr("Прокрутить влево")}
+          className={cn(STRIP_ARROW, "-left-2")}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+      )}
+      {edges.right && (
+        <button
+          type="button"
+          onClick={() => page(1)}
+          aria-label={tr("Прокрутить вправо")}
+          className={cn(STRIP_ARROW, "-right-2")}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }
+
+// Arrows show on a computer only; a phone keeps its own swipe.
+const STRIP_ARROW =
+  "absolute top-[40%] z-10 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full border bg-background/95 text-foreground shadow-md transition hover:bg-primary hover:text-primary-foreground md:grid";
 
 function EmptyState({
   useMine,

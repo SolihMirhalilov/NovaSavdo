@@ -2314,6 +2314,8 @@ const DICT: Record<string, [string, string]> = {
 "Только заканчивается": ["Faqat tugayotganlar", "Running low only"],
 "Порог: {count} шт.": ["Chegara: {count} dona", "Threshold: {count} pcs"],
 "Всего хватает": ["Hammasi yetarli", "Everything is in stock"],
+"Всё, что нужно": ["Kerakli hamma narsa", "Everything you need"],
+"Горящая распродажа": ["Qaynoq chegirma", "Flash sale"],
 "Товаров нет": ["Mahsulotlar yo'q", "No products"],
 "всего {count} шт.": ["jami {count} dona", "{count} pcs in total"],
 "скрыт": ["yashirin", "hidden"],

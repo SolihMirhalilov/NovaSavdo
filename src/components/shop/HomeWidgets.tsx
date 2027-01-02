@@ -18,6 +18,48 @@ function useCountdown(endsAt?: string) {
   return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
 }
 
+/** True once the widget's end time has passed (checked in the browser, so the page renders the same on the server). */
+function useEnded(endsAt?: string): boolean {
+  const [ended, setEnded] = useState(false);
+  useEffect(() => {
+    if (!endsAt) return;
+    const end = new Date(endsAt).getTime();
+    if (!Number.isFinite(end)) return;
+    const check = () => setEnded(Date.now() >= end);
+    check();
+    const t = setInterval(check, 1000);
+    return () => clearInterval(t);
+  }, [endsAt]);
+  return ended;
+}
+
+function CountdownBanner({ w }: { w: HomeWidget }) {
+  const ended = useEnded(w.endsAt);
+  if (ended) return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-secondary-foreground p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <div className="flex items-center gap-3"><Timer className="h-8 w-8 text-accent" /><div><h2 className="text-xl font-extrabold sm:text-2xl">{w.title}</h2>{w.subtitle && <p className="text-sm opacity-80">{w.subtitle}</p>}</div></div>
+      <Countdown endsAt={w.endsAt} />
+    </section>
+  );
+}
+
+function FlashSale({ w, products }: { w: HomeWidget; products: Product[] }) {
+  const ended = useEnded(w.endsAt);
+  const items = selectWidgetProducts(w, products);
+  // After the sale ends the timer would sit at 00:00:00, so the block becomes a plain rail of discounted items.
+  if (ended) return <ProductRail title={w.title} products={items} link="/search?sort=price_asc" />;
+  return (
+    <div className="space-y-3 rounded-3xl bg-sale/5 p-4 sm:p-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span className="flex items-center gap-2 text-sale"><Zap className="h-5 w-5 fill-current" /><span className="text-sm font-bold uppercase">{tr("Горящая распродажа")}</span></span>
+        <div className="text-sale"><Countdown endsAt={w.endsAt} /></div>
+      </div>
+      <ProductRail title={w.title} products={items} link="/search?sort=price_asc" />
+    </div>
+  );
+}
+
 function Countdown({ endsAt }: { endsAt?: string }) {
   const c = useCountdown(endsAt);
   const cells = c ? [[c.d, tr("дн")], [c.h, tr("ч")], [c.m, tr("мин")], [c.s, tr("сек")]] : [["–", tr("дн")], ["–", tr("ч")], ["–", tr("мин")], ["–", tr("сек")]];
@@ -131,7 +173,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
           {w.image && <img src={w.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-overlay" />}
           <div className="relative grid gap-6 p-6 sm:p-12 md:grid-cols-[1.3fr_1fr] md:items-center">
             <div className="space-y-4">
-              <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Everything you need</span>
+              <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">{tr("Всё, что нужно")}</span>
               <h1 className="font-script text-5xl font-bold leading-none sm:text-7xl">{w.title}</h1>
               {w.subtitle && <p className="max-w-md text-base opacity-90 sm:text-lg">{w.subtitle}</p>}
               <OutfitPromo />
@@ -157,12 +199,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
     case "info_banner":
       return <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-5"><Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h3 className="font-bold">{w.title}</h3>{w.subtitle && <p className="text-sm text-muted-foreground">{w.subtitle}</p>}</div></div>;
     case "countdown":
-      return (
-        <section className="flex flex-col gap-4 rounded-3xl bg-secondary-foreground p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div className="flex items-center gap-3"><Timer className="h-8 w-8 text-accent" /><div><h2 className="text-xl font-extrabold sm:text-2xl">{w.title}</h2>{w.subtitle && <p className="text-sm opacity-80">{w.subtitle}</p>}</div></div>
-          <Countdown endsAt={w.endsAt} />
-        </section>
-      );
+      return <CountdownBanner w={w} />;
     case "category_grid":
       return (
         <section className="space-y-3">
@@ -184,15 +221,7 @@ export function WidgetView({ w }: { w: HomeWidget }) {
         </section>
       );
     case "flash_sale":
-      return (
-        <div className="space-y-3 rounded-3xl bg-sale/5 p-4 sm:p-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-center gap-2 text-sale"><Zap className="h-5 w-5 fill-current" /><span className="text-sm font-bold uppercase">Flash sale</span></span>
-            <div className="text-sale"><Countdown endsAt={w.endsAt} /></div>
-          </div>
-          <ProductRail title={w.title} products={selectWidgetProducts(w, products)} link="/search?sort=price_asc" />
-        </div>
-      );
+      return <FlashSale w={w} products={products} />;
     default:
       return <ProductRail title={w.title} products={selectWidgetProducts(w, products)} link={w.type === "new_arrivals" ? "/search?sort=newest" : w.type === "popular" ? "/search?sort=popular" : "/search"} />;
   }

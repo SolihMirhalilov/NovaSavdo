@@ -37,7 +37,7 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-1.5 text-sm font-semibold">
           <Sparkles className="h-4 w-4 text-primary" />
-          {tr("Ваша примерка")}
+          {job.subject === "mannequin" ? tr("Образ на манекене") : tr("Ваша примерка")}
         </p>
         {job.status !== "running" && (
           <button
@@ -55,12 +55,19 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
         style={{ aspectRatio: String(ratio) }}
       >
         {job.status === "running" && (
-          <TryOnShimmer className="absolute inset-0" label={tr("Создаём вашу примерку…")} />
+          <TryOnShimmer
+            className="absolute inset-0"
+            label={
+              job.subject === "mannequin"
+                ? tr("Надеваем образ на манекен…")
+                : tr("Создаём вашу примерку…")
+            }
+          />
         )}
         {job.status === "done" && (
           <img
             src={job.image}
-            alt={tr("Вы в этом образе")}
+            alt={job.subject === "mannequin" ? tr("Манекен в этом образе") : tr("Вы в этом образе")}
             className="tryon-reveal absolute inset-0 h-full w-full object-contain"
           />
         )}
@@ -73,7 +80,9 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
               <p>
                 {tr(
                   TRYON_ERRORS[job.error] ??
-                    "Не получилось примерить. Попробуйте другое фото или ещё раз.",
+                    job.subject === "mannequin"
+                      ? "Не получилось надеть образ на манекен. Попробуйте ещё раз."
+                      : "Не получилось примерить. Попробуйте другое фото или ещё раз.",
                 )}
               </p>
               <button
@@ -90,7 +99,7 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
       </div>
       {job.status === "done" && (
         <>
-          {!job.faceKept && (
+          {job.subject === "person" && !job.faceKept && (
             <p className="rounded-xl bg-muted p-2 text-xs">
               {tr(
                 "Не получилось найти лицо на фото, поэтому ИИ мог его изменить. Попробуйте фото, где лицо видно чётче и крупнее.",
@@ -117,7 +126,7 @@ export function TryOnResult({ onRetry }: { onRetry: () => void }) {
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
             >
               <RefreshCw className="h-4 w-4" />
-              {tr("Другое фото")}
+              {job.subject === "mannequin" ? tr("На себе или ещё раз") : tr("Другое фото")}
             </button>
           </div>
         </>

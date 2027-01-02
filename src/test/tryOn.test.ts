@@ -224,3 +224,21 @@ describe("try-on: bags and full length", () => {
     expect(prompt).toMatch(/bag or backpack/);
   });
 });
+
+describe("try-on on the shop's mannequin", () => {
+  const img = "data:image/jpeg;base64,AAAA";
+  it("keeps the mannequin faceless and shows it head to base", () => {
+    const prompt = buildPrompt([{ kind: "top", name: "Hoodie" }], 0, "mannequin");
+    expect(prompt).toMatch(/faceless male display mannequin/);
+    expect(prompt).toMatch(/Do not add a face/);
+    expect(prompt).toMatch(/down to the base/);
+    expect(prompt).not.toMatch(/real person\./);
+  });
+  it("passes the mannequin choice through and treats anything else as a photo", () => {
+    const items = [{ kind: "top", name: "a", image: img }];
+    const m = validateRequest({ person: img, subject: "mannequin", items }, 3);
+    expect(m.ok && m.value.subject).toBe("mannequin");
+    const p = validateRequest({ person: img, subject: "robot", items }, 3);
+    expect(p.ok && p.value.subject).toBe("person");
+  });
+});

@@ -76,7 +76,7 @@ async function runGemini(req: TryOnRequest): Promise<string> {
         {
           role: "user",
           parts: [
-            { text: buildPrompt(req.items, 1) },
+            { text: buildPrompt(req.items, 1, req.subject) },
             ...images.map((image) => ({ inline_data: { mime_type: image.mime, data: image.base64 } })),
           ],
         },
@@ -105,7 +105,7 @@ async function runWorkersAi(req: TryOnRequest): Promise<string> {
   const ai = (await aiBinding())!;
   const model = process.env["WORKERS_AI_TRYON_MODEL"] || "@cf/black-forest-labs/flux-2-klein-4b";
   const form = new FormData();
-  form.append("prompt", buildPrompt(req.items, 0));
+  form.append("prompt", buildPrompt(req.items, 0, req.subject));
   form.append("input_image_0", toBlob(req.person));
   req.items.forEach((item, i) => form.append(`input_image_${i + 1}`, toBlob(item.image)));
   const size = outputSize(req.aspect);

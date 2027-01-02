@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
-import type { TryOnConfig, TryOnItem, TryOnKind } from "./tryOn";
+import type { TryOnConfig, TryOnItem, TryOnKind, TryOnSubject } from "./tryOn";
 import {
   addRoomBelow,
+  garmentToDataUrl,
   garmentsToDataUrl,
   keepOwnFace,
   photoToDataUrl,
@@ -15,9 +16,27 @@ import {
  */
 export type TryOnJob =
   | { status: "idle" }
-  | { status: "running"; aspect: number; startedAt: number }
-  | { status: "done"; aspect: number; image: string; faceKept: boolean; seen: boolean }
-  | { status: "error"; aspect: number; error: string };
+  | { status: "running"; subject: TryOnSubject; aspect: number; startedAt: number }
+  | {
+      status: "done";
+      subject: TryOnSubject;
+      aspect: number;
+      image: string;
+      faceKept: boolean;
+      seen: boolean;
+    }
+  | { status: "error"; subject: TryOnSubject; aspect: number; error: string };
+
+/** The shop's black display mannequin (1512x2688 original, served at 576x1024). */
+export const MANNEQUIN_SRC = "/tryon/maneken.jpg";
+export const MANNEQUIN_THUMB = "/tryon/maneken-small.jpg";
+const MANNEQUIN_ASPECT = 576 / 1024;
+
+/** What the look goes on: a photo the shopper picked, or the mannequin. */
+export type TryOnSource = { kind: "photo"; file: File } | { kind: "mannequin" };
+
+// The same look on the mannequin always gives the same kind of picture, so it is made once per visit.
+const mannequinCache = new Map<string, string>();
 
 export interface TryOnGarment {
   kind: TryOnKind;
@@ -80,14 +99,54 @@ function aspectOf(url: string): Promise<number> {
   });
 }
 
+function slotsKey(slots: TryOnSlot[]): string {
+  return JSON.stringify(slots.map((s) => [s.layout, s.garments.map((g) => [g.kind, g.src])]));
+}
+
+async function garmentItems(slots: TryOnSlot[], config: TryOnConfig): Promise<TryOnItem[]> {
+  return Promise.all(
+    slots.map(async ({ garments, layout }) => ({
+      kind: garments[0]!.kind,
+      name: garments[0]!.name,
+      image: await garmentsToDataUrl(
+        garments.map((g) => g.src),
+        layout,
+        config.maxSide,
+      ),
+      ...(garments.length > 1
+        ? { parts: garments.map((g) => ({ kind: g.kind, name: g.name })), layout }
+        : {}),
+    })),
+  );
+}
+
+async function askAi(body: {
+  person: string;
+  subject: TryOnSubject;
+  items: TryOnItem[];
+  aspect: number;
+}): Promise<string> {
+  const response = await fetch("/api/try-on", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = (await response.json().catch(() => ({}))) as { image?: string; error?: string };
+  if (!response.ok || !data.image) throw new Error(data.error || "ai_failed");
+  return data.image;
+}
+
 /** Starts a try-on and returns at once; the result arrives through useTryOnJob. */
 export async function startTryOn(
-  file: File,
+  source: TryOnSource,
   slots: TryOnSlot[],
   config: TryOnConfig,
 ): Promise<void> {
   const id = ++runId;
-  set({ status: "running", aspect: 0.75, startedAt: Date.now() });
+  if (source.kind === "mannequin") return runMannequin(id, slots, config);
+  const file = source.file;
+  const subject: TryOnSubject = "person";
+  set({ status: "running", subject, aspect: 0.75, startedAt: Date.now() });
   let aspect = 0.75;
   try {
     // A small copy goes to the AI; a sharper one stays in the browser for putting the face back.
@@ -103,37 +162,44 @@ export async function startTryOn(
     ]);
     aspect = await aspectOf(person);
     if (id !== runId) return;
-    set({ status: "running", aspect, startedAt: Date.now() });
-    const items: TryOnItem[] = await Promise.all(
-      slots.map(async ({ garments, layout }) => ({
-        kind: garments[0]!.kind,
-        name: garments[0]!.name,
-        image: await garmentsToDataUrl(
-          garments.map((g) => g.src),
-          layout,
-          config.maxSide,
-        ),
-        ...(garments.length > 1
-          ? { parts: garments.map((g) => ({ kind: g.kind, name: g.name })), layout }
-          : {}),
-      })),
-    );
-    const response = await fetch("/api/try-on", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ person, items, aspect }),
-    });
-    const data = (await response.json().catch(() => ({}))) as { image?: string; error?: string };
-    if (!response.ok || !data.image) throw new Error(data.error || "ai_failed");
+    set({ status: "running", subject, aspect, startedAt: Date.now() });
+    const items = await garmentItems(slots, config);
+    const ai = await askAi({ person, subject, items, aspect });
     // If putting the real head back fails in this browser, still show the picture, with the warning.
-    const { image, kept } = await keepOwnFace(sharp, data.image).catch(() => ({
-      image: data.image!,
+    const { image, kept } = await keepOwnFace(sharp, ai).catch(() => ({
+      image: ai,
       kept: false,
     }));
     if (id !== runId) return;
-    set({ status: "done", aspect, image, faceKept: kept, seen: false });
+    set({ status: "done", subject, aspect, image, faceKept: kept, seen: false });
   } catch (e) {
     if (id !== runId) return;
-    set({ status: "error", aspect, error: e instanceof Error ? e.message : "ai_failed" });
+    set({ status: "error", subject, aspect, error: e instanceof Error ? e.message : "ai_failed" });
+  }
+}
+
+/** The look on the shop's mannequin: no photo from the shopper, no face to keep, full length already. */
+async function runMannequin(id: number, slots: TryOnSlot[], config: TryOnConfig): Promise<void> {
+  const subject: TryOnSubject = "mannequin";
+  const aspect = MANNEQUIN_ASPECT;
+  const key = slotsKey(slots);
+  const cached = mannequinCache.get(key);
+  if (cached) {
+    set({ status: "done", subject, aspect, image: cached, faceKept: true, seen: false });
+    return;
+  }
+  set({ status: "running", subject, aspect, startedAt: Date.now() });
+  try {
+    const [person, items] = await Promise.all([
+      garmentToDataUrl(MANNEQUIN_SRC, config.maxSide),
+      garmentItems(slots, config),
+    ]);
+    const image = await askAi({ person, subject, items, aspect });
+    mannequinCache.set(key, image);
+    if (id !== runId) return;
+    set({ status: "done", subject, aspect, image, faceKept: true, seen: false });
+  } catch (e) {
+    if (id !== runId) return;
+    set({ status: "error", subject, aspect, error: e instanceof Error ? e.message : "ai_failed" });
   }
 }

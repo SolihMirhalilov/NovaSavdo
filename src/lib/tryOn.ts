@@ -24,9 +24,14 @@ export interface TryOnItem {
   layout?: "row" | "column";
 }
 
+/** Who wears the look: the shopper's own photo, or the shop's black display mannequin. */
+export type TryOnSubject = "person" | "mannequin";
+
 export interface TryOnRequest {
-  /** The shopper's photo as a JPEG data: URL. */
+  /** The shopper's photo (or the mannequin photo) as a JPEG data: URL. */
   person: string;
+  /** "mannequin" when the look goes on the shop's mannequin instead of the shopper's photo. */
+  subject?: TryOnSubject;
   items: TryOnItem[];
   /** Width divided by height of the shopper's photo, so the AI picture keeps the same framing. */
   aspect?: number;
@@ -119,6 +124,7 @@ const KIND_WORDS: Record<TryOnKind, string> = {
 export function buildPrompt(
   items: Pick<TryOnItem, "kind" | "name" | "parts" | "layout">[],
   firstIndex: 0 | 1,
+  subject: TryOnSubject = "person",
 ): string {
   const n = (i: number) => i + firstIndex;
   const word = (part: TryOnPart) =>
@@ -128,6 +134,16 @@ export function buildPrompt(
       ? `- Image ${n(i + 1)}: ${item.parts.length} separate items shown together, ${item.layout === "row" ? "side by side, left to right" : "from top to bottom"}: ${item.parts.map(word).join("; then ")}. Use every one of them.`
       : `- Image ${n(i + 1)}: ${word(item)}.`,
   );
+  if (subject === "mannequin")
+    return [
+      `Image ${n(0)} is a studio photo of a matte black, faceless male display mannequin standing straight on a flat black base in front of a plain light grey wall. The other images are clothing items from an online shop, shown on their own:`,
+      ...lines,
+      "Dress the mannequin from the first image in exactly these clothing items, like a shop window display. Keep each item's exact colour, fabric, pattern, print, logo and cut, worn the natural way with a realistic fit and folds.",
+      "Keep the mannequin itself unchanged: the same smooth matte black faceless head, the same black hands, the same straight standing pose facing the camera. Do not add a face, hair, skin or a real person.",
+      "Show the whole mannequin from the top of the head down to the base, with the shoes on its feet fully visible. Nothing may be cut off at the edges.",
+      "Keep the plain light grey background, the black base, the soft studio lighting and the same camera angle, with the mannequin the same size and in the same place.",
+      "Output one photorealistic product photo. No text, no people, no collage.",
+    ].join("\n");
   return [
     `Image ${n(0)} is a photo of a real person. The other images are clothing items from an online shop, shown on their own:`,
     ...lines,
@@ -226,7 +242,9 @@ export function validateRequest(
         }
       : {}),
   }));
-  return { ok: true, value: { person: person!, items: clean, aspect: cleanAspect } };
+  const subject: TryOnSubject =
+    (body as Partial<TryOnRequest>).subject === "mannequin" ? "mannequin" : "person";
+  return { ok: true, value: { person: person!, subject, items: clean, aspect: cleanAspect } };
 }
 
 /**

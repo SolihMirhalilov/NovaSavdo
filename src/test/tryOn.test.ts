@@ -232,7 +232,7 @@ describe("try-on on the shop's mannequin", () => {
     expect(prompt).toMatch(/faceless male display mannequin/);
     expect(prompt).toMatch(/Do not add a face/);
     expect(prompt).toMatch(/down to the base/);
-    expect(prompt).not.toMatch(/real person\./);
+    expect(prompt).not.toMatch(/photo of a real person/);
   });
   it("passes the mannequin choice through and treats anything else as a photo", () => {
     const items = [{ kind: "top", name: "a", image: img }];
